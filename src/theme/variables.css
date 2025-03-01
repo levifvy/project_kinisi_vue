@@ -1,0 +1,76 @@
+/* src/theme/variables.css */
+/* Paleta de colores principal */
+:root {
+    /* Colores base */
+    --ion-color-primary: #5A24D1;
+    --ion-color-primary-rgb: 90, 36, 209;
+    --ion-color-primary-contrast: #ffffff;
+    --ion-color-primary-contrast-rgb: 255, 255, 255;
+    --ion-color-primary-shade: #4f20b7;
+    --ion-color-primary-tint: #6b3ad6;
+  
+    --ion-color-secondary: #8F29A9;
+    --ion-color-secondary-rgb: 143, 41, 169;
+    --ion-color-secondary-contrast: #ffffff;
+    --ion-color-secondary-contrast-rgb: 255, 255, 255;
+    --ion-color-secondary-shade: #7e2495;
+    --ion-color-secondary-tint: #9a3eb2;
+  
+    --ion-color-tertiary: #C75AEF;
+    --ion-color-tertiary-rgb: 199, 90, 239;
+    --ion-color-tertiary-contrast: #000000;
+    --ion-color-tertiary-contrast-rgb: 0, 0, 0;
+    --ion-color-tertiary-shade: #af4fd2;
+    --ion-color-tertiary-tint: #cd6bf1;
+  
+    --ion-color-light: #D9D4FF;
+    --ion-color-light-rgb: 217, 212, 255;
+    --ion-color-light-contrast: #000000;
+    --ion-color-light-contrast-rgb: 0, 0, 0;
+    --ion-color-light-shade: #bfbbdf;
+    --ion-color-light-tint: #ddd8ff;
+  
+    /* Colores adicionales de la marca */
+    --ion-color-soft-lavender: #9D85FF;
+    --ion-color-deep-purple: #651076;
+    
+    /* Configuración general */
+    --ion-background-color: #ffffff;
+    --ion-text-color: #2c2c2c;
+    --ion-font-family: 'Helvetica Neue', sans-serif;
+  }
+  
+  /* Tema oscuro - Modo nativo de Ionic */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      /* Paleta oscura */
+      --ion-color-primary: #9D85FF;
+      --ion-color-primary-rgb: 157, 133, 255;
+      --ion-color-primary-contrast: #000000;
+      --ion-color-primary-contrast-rgb: 0, 0, 0;
+      --ion-color-primary-shade: #8a75e0;
+      --ion-color-primary-tint: #a791ff;
+  
+      --ion-color-secondary: #C75AEF;
+      --ion-color-secondary-rgb: 199, 90, 239;
+      --ion-color-secondary-contrast: #000000;
+      --ion-color-secondary-shade: #af4fd2;
+      --ion-color-secondary-tint: #cd6bf1;
+  
+      --ion-background-color: #1a1a1a;
+      --ion-text-color: #ffffff;
+      --ion-border-color: #333333;
+  
+      /* Ajustes específicos para modo oscuro */
+      --ion-item-background: #2a2a2a;
+      --ion-toolbar-background: #2a2a2a;
+    }
+  } -->
+  
+  /* Clase manual para forzar tema oscuro */
+  .ion-palette-dark {
+    --ion-color-primary: #9D85FF;
+    --ion-background-color: #1a1a1a;
+    --ion-text-color: #ffffff;
+    /* ... (repetir ajustes del media query) */
+  }

@@ -1,0 +1,125 @@
+<template>
+  <ion-page>
+    <ion-header>
+      <ion-toolbar>
+        <ion-title>Confirmación de Compra</ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding">
+      <!-- Datos del usuario -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Datos del Comprador</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list>
+            <ion-item>
+              <ion-label>Nombre:</ion-label>
+              <ion-text>{{ user?.displayName || 'No registrado' }}</ion-text>
+            </ion-item>
+            <ion-item>
+              <ion-label>Email:</ion-label>
+              <ion-text>{{ user?.email || 'No registrado' }}</ion-text>
+            </ion-item>
+            <ion-item>
+              <ion-label>Dirección:</ion-label>
+              <ion-text>{{ order?.shippingAddress }}</ion-text>
+            </ion-item>
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Detalles de pago -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Detalles del Pago</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-grid class="order-details">
+            <ion-row class="header-row">
+              <ion-col>Producto</ion-col>
+              <ion-col>Código</ion-col>
+              <ion-col>Talla</ion-col>
+              <ion-col>Cantidad</ion-col>
+              <ion-col>Precio Unit.</ion-col>
+              <ion-col>Total</ion-col>
+            </ion-row>
+
+            <ion-row v-for="item in order?.items" :key="item.id" class="item-row">
+              <ion-col>{{ item.name }}</ion-col>
+              <ion-col>#{{ item.id }}</ion-col>
+              <ion-col>{{ item.selectedSize }}</ion-col>
+              <ion-col>{{ item.quantity }}</ion-col>
+              <ion-col>${{ item.price.toFixed(2) }}</ion-col>
+              <ion-col>${{ (item.price * item.quantity).toFixed(2) }}</ion-col>
+            </ion-row>
+
+            <ion-row class="total-row">
+              <ion-col offset="4">Total General:</ion-col>
+              <ion-col>${{ order?.total.toFixed(2) }}</ion-col>
+            </ion-row>
+          </ion-grid>
+
+          <div class="payment-method">
+            <ion-text color="medium">Método de pago:</ion-text>
+            <ion-text>{{ order?.paymentMethod }}</ion-text>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-button expand="block" router-link="/profile">
+        Ver en Historial de Pedidos
+      </ion-button>
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+import { 
+  IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
+  IonCard, IonCardHeader, IonCardTitle, IonCardContent,
+  IonList, IonItem, IonLabel, IonText, IonGrid, IonRow, IonCol, IonButton
+} from '@ionic/vue';
+import { useOrdersStore } from '@/stores/orders';
+import { useAuthStore } from '@/stores/auth';
+import type { CartItem } from '@/types';
+import type { Product } from '@/types';
+
+const ordersStore = useOrdersStore();
+const authStore = useAuthStore();
+
+const order = computed(() => ordersStore.orders[0]);
+const user = computed(() => authStore.currentUser);
+</script>
+
+<style scoped>
+.order-details {
+  margin: 1rem 0;
+}
+
+.header-row {
+  font-weight: 600;
+  border-bottom: 2px solid var(--ion-color-medium);
+  padding: 1rem 0;
+}
+
+.item-row {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--ion-color-light-shade);
+}
+
+.total-row {
+  font-weight: 600;
+  margin-top: 1rem;
+  background: var(--ion-color-light);
+}
+
+.payment-method {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ion-color-medium);
+  text-align: right;
+}
+</style>

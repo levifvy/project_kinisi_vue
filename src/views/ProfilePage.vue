@@ -1,0 +1,275 @@
+<template>
+  <ion-page>
+    <ion-header>
+      <ion-toolbar class="profile-header">
+        <ion-buttons slot="start">
+          <ion-back-button :color="themeStore.isDark ? 'light' : 'dark'"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Mi Perfil</ion-title>
+        <ion-buttons slot="end">
+          <ion-button @click="handleLogout">
+            <ion-icon slot="icon-only" :icon="logOutOutline" />
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="profile-content">
+      <!-- Sección de información del usuario -->
+      <div class="profile-header-section">
+        <div class="avatar-container">
+          <ion-avatar class="user-avatar">
+            <img :src="user?.photoURL || '/default-avatar.png'" alt="Avatar del usuario">
+          </ion-avatar>
+          <ion-button fill="clear" class="edit-button" @click="router.push('/edit-profile')">
+            <ion-icon :icon="createOutline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+        
+        <h2 class="user-name">{{ user?.displayName || 'Usuario' }}</h2>
+        <p class="member-since">Miembro desde {{ formattedJoinDate || '2023'}}</p>
+      </div>
+
+      <!-- Sección de acciones rápidas -->
+      <ion-list class="actions-section">
+        <ion-item button @click="router.push('/update-password')">
+          <ion-icon :icon="lockClosedOutline" slot="start"></ion-icon>
+          <ion-label>Cambiar contraseña</ion-label>
+        </ion-item>
+        
+        <ion-item button @click="router.push('/order-history')">
+          <ion-icon :icon="bagHandleOutline" slot="start"></ion-icon>
+          <ion-label>Historial de pedidos</ion-label>
+        </ion-item>
+      </ion-list>
+
+      <!-- Detalles de la cuenta -->
+      <ion-list class="details-section">
+        <ion-item class="detail-item">
+          <ion-icon :icon="mailOutline" slot="start"></ion-icon>
+          <ion-label>
+            <h3>Correo electrónico</h3>
+            <p>{{ user?.email || 'No registrado'}}</p>
+          </ion-label>
+        </ion-item>
+
+        <ion-item class="detail-item" button @click="router.push('/update-phone')">
+          <ion-icon :icon="callOutline" slot="start"></ion-icon>
+          <ion-label>
+            <h3>Número de teléfono</h3>
+            <p>{{ user?.phoneNumber || 'No registrado' }}</p>
+          </ion-label>
+        </ion-item>
+
+        <ion-item class="detail-item" button @click="router.push('/update-address')">
+          <ion-icon :icon="locationOutline" slot="start"></ion-icon>
+          <ion-label>
+            <h3>Dirección de envío</h3>
+            <p>{{ user?.address || 'No registrada' }}</p>
+          </ion-label>
+        </ion-item>
+      </ion-list>
+
+      <!-- Tarjetas guardadas -->
+      <div class="payment-section">
+        <ion-list-header>
+          <ion-label>Métodos de pago</ion-label>
+          <ion-button fill="clear" @click="router.push('/payment-methods')">
+            Gestionar
+          </ion-button>
+        </ion-list-header>
+        <ion-card v-for="card in paymentMethods" :key="card.id" class="payment-card">
+          <ion-card-content>
+            <div class="card-details">
+              <ion-icon :icon="cardOutline" />
+              <span>**** {{ card.last4 }}</span>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+
+      <!-- Añadir esta sección -->
+      <ion-card>
+        <ion-card-header>
+          <ion-card-title>Historial de Pedidos</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list>
+            <ion-item v-for="order in ordersStore.orders" :key="order.id">
+              <ion-label>
+                <h2>Orden #{{ order.id }}</h2>
+                <p>{{ new Date(order.date).toLocaleDateString() }}</p>
+                <p>Total: ${{ order.total.toFixed(2) }}</p>
+              </ion-label>
+              <ion-button fill="clear" @click="viewOrder(order.id)">
+                Detalles
+              </ion-button>
+            </ion-item>
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { ref, computed } from 'vue';
+import { useRouter } from 'vue-router';
+import { 
+  IonPage, IonHeader, IonToolbar, IonTitle, IonContent, 
+  IonAvatar, IonItem, IonLabel, IonList, IonButton, 
+  IonIcon, IonCard, IonCardContent, IonBackButton, 
+  IonButtons, IonListHeader
+} from '@ionic/vue';
+import { 
+  mailOutline, callOutline, locationOutline, createOutline,
+  logOutOutline, lockClosedOutline, bagHandleOutline,
+  cardOutline // Icono genérico para tarjetas
+} from 'ionicons/icons';
+import { useThemeStore } from '@/stores/theme';
+import { useAuthStore } from '@/stores/auth';
+import { format } from 'date-fns';
+import { useOrdersStore } from '@/stores/orders';
+import type { Product } from '@/types';
+
+const router = useRouter();
+const themeStore = useThemeStore();
+const authStore = useAuthStore();
+
+// Datos del usuario
+const user = computed(() => authStore.currentUser);
+const formattedJoinDate = computed(() => 
+  user.value?.metadata?.creationTime 
+    ? format(new Date(user.value.metadata.creationTime), 'dd MMM yyyy')
+    : '2023'
+);
+
+// Métodos de pago de ejemplo
+const paymentMethods = ref([
+  { id: 1, type: 'visa', last4: '1234' },
+  { id: 2, type: 'mastercard', last4: '5678' }
+]);
+
+
+const ordersStore = useOrdersStore();
+
+const viewOrder = (orderId: string) => {
+  router.push(`/order/${orderId}`);
+};
+
+const handleLogout = async () => {
+  try {
+    await authStore.logout();
+    router.push('/login');
+  } catch (error) {
+    console.error('Error al cerrar sesión:', error);
+  }
+};
+</script>
+
+<style scoped>
+/* Variables de tema */
+.profile-content {
+  --background-primary: #5A24D1;
+  --background-secondary: #D9D4FF;
+  --text-primary: #2A1157;
+  --text-secondary: #651076;
+  --card-background: #FFFFFF;
+}
+
+[data-theme="dark"] .profile-content {
+  --background-primary: #2A1157;
+  --background-secondary: #1A0B30;
+  --text-primary: #D9D4FF;
+  --text-secondary: #9D85FF;
+  --card-background: #3B1E6B;
+}
+
+/* Estilos del encabezado */
+.profile-header {
+  --background: linear-gradient(135deg, #5A24D1 0%, #8F29A9 100%);
+  --color: var(--text-primary);
+}
+
+.profile-header-section {
+  background: var(--background-primary);
+  padding: 2rem 1rem;
+  text-align: center;
+  position: relative;
+}
+
+.user-avatar {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 1rem;
+  border: 3px solid var(--text-primary);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.user-name {
+  color: var(--text-primary);
+  font-size: 1.8rem;
+  margin: 0.5rem 0;
+}
+
+.member-since {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+/* Secciones interactivas */
+.actions-section,
+.details-section,
+.payment-section {
+  background: var(--card-background);
+  margin: 1rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.detail-item {
+  --padding-start: 1rem;
+  --padding-end: 1rem;
+  --min-height: 64px;
+}
+
+.payment-card {
+  margin: 0.5rem;
+  background: var(--background-secondary);
+  border-radius: 8px;
+  
+  ion-icon {
+    font-size: 2rem;
+    margin-right: 1rem;
+    color: var(--text-secondary);
+  }
+}
+
+/* Botones y acciones */
+.edit-button {
+  position: absolute;
+  right: calc(50% - 60px);
+  bottom: 10px;
+  --color: var(--text-secondary);
+}
+
+ion-button[slot="end"] {
+  --color: var(--text-primary);
+}
+
+@media (max-width: 768px) {
+  .profile-header-section {
+    padding: 1rem;
+  }
+  
+  .user-avatar {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .user-name {
+    font-size: 1.4rem;
+  }
+}
+</style>

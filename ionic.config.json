@@ -1,0 +1,7 @@
+{
+  "name": "proyecto-tienda-kinisi",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "vue-vite"
+}
