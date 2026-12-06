@@ -5,7 +5,7 @@
     </ion-buttons>
 
     <ion-segment 
-      value="home" 
+      :value="activeSegment"
       class="nav-segment"
       :scrollable="true"
     >
@@ -45,24 +45,36 @@ import {
   personOutline, 
   logOutOutline 
 } from 'ionicons/icons';
-import { useRouter } from 'vue-router';
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
 
 const router = useRouter();
+const route = useRoute();
+const authStore = useAuthStore();
 
 const navItems = [
-  { value: 'home', path: '/', icon: homeOutline, label: 'Inicio' },
+  { value: 'home', path: '/home', icon: homeOutline, label: 'Inicio' },
   { value: 'catalog', path: '/catalog', icon: shirtOutline, label: 'Ropa' },
   { value: 'cart', path: '/cart', icon: cartOutline, label: 'Tienda' },
   { value: 'profile', path: '/profile', icon: personOutline, label: 'Perfil' }
 ];
 
+const activeSegment = computed(() =>
+  navItems.find(item => route.path.startsWith(item.path))?.value ?? 'home'
+);
+
 const navigateTo = (path: string) => {
   router.push(path);
 };
 
-const logout = () => {
-  console.log('Cerrar sesión');
-  // Lógica de logout aquí
+const logout = async () => {
+  try {
+    await authStore.logout();
+  } catch (error) {
+    console.error('Error al cerrar sesión:', error);
+  }
+  router.push('/login');
 };
 </script>
 

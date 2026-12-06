@@ -17,6 +17,14 @@
           ></ion-input>
         </ion-item>
 
+        <ion-text v-if="errorMessage" color="danger">
+          <p class="auth-message">{{ errorMessage }}</p>
+        </ion-text>
+
+        <ion-text v-if="successMessage" color="success">
+          <p class="auth-message">{{ successMessage }}</p>
+        </ion-text>
+
         <ion-button 
           expand="block" 
           @click="sendResetEmail"
@@ -27,7 +35,7 @@
         </ion-button>
 
         <div class="auth-links ion-margin-top">
-          <router-link to="/auth/login">
+          <router-link to="/login">
             Volver al login
           </router-link>
         </div>
@@ -38,15 +46,14 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { 
+import {
   IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-  IonItem, IonInput, IonButton, IonSpinner
+  IonItem, IonLabel, IonInput, IonButton, IonSpinner, IonText
 } from '@ionic/vue';
+import AuthLayout from '@/layouts/AuthLayout.vue';
 import { auth } from '@/firebase';
 import { sendPasswordResetEmail } from 'firebase/auth';
 
-const router = useRouter();
 const email = ref('');
 const loading = ref(false);
 const successMessage = ref('');
@@ -59,8 +66,8 @@ const sendResetEmail = async () => {
     await sendPasswordResetEmail(auth, email.value);
     successMessage.value = '¡Correo enviado! Revisa tu bandeja de entrada';
     errorMessage.value = '';
-  } catch (error: any) {
-    handleAuthError(error.code);
+  } catch (error) {
+    handleAuthError((error as { code?: string }).code ?? 'unknown');
     successMessage.value = '';
   } finally {
     loading.value = false;
@@ -78,6 +85,12 @@ const handleAuthError = (code: string) => {
 </script>
 
 <style scoped>
+.auth-message {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 .auth-card {
   max-width: 500px;
   margin: 2rem auto;

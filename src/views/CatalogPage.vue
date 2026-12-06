@@ -32,7 +32,7 @@
           >
             <ion-card class="product-card">
               <!-- Área clickable solo para la imagen y título -->
-              <div class="image-container" @click="goToProductDetail(product.id)">
+              <div @click="goToProductDetail(product.id)">
                 <div class="image-container">
                   <img :src="product.image" alt="Producto" class="product-image" />
                   
@@ -58,7 +58,7 @@
                   <ion-badge class="price-tag">€ {{ product.price.toFixed(2) }}</ion-badge>
                 </div>
 
-                <ion-card-header @click="goToProductDetail(product.id)">
+                <ion-card-header>
                   <ion-card-title class="product-title">{{ product.name }}</ion-card-title>
                   <ion-card-subtitle class="product-category">{{ product.category }}</ion-card-subtitle>
                 </ion-card-header>
@@ -68,7 +68,7 @@
                 <ion-button 
                   fill="clear" 
                   @click.stop="adjustQuantity(product.id, -1)"
-                  :disabled="quantities[product.id] <= 1"
+                  :disabled="(quantities[product.id] || 1) <= 1"
                 >
                   -
                 </ion-button>
@@ -87,7 +87,7 @@
                 @click.stop="addToCart(product)"
                 :disabled="!selectedSizes[product.id.toString()] || cartStore.isItemInCart(product.id, selectedSizes[product.id.toString()])"
               >
-                <ion-icon :icon="cartStore.isItemInCart(product.id, selectedSizes[product.id]) ? checkmark : bagAddOutline"></ion-icon>
+                <ion-icon :icon="cartStore.isItemInCart(product.id, selectedSizes[product.id.toString()]) ? checkmark : bagAddOutline"></ion-icon>
                 {{ cartStore.isItemInCart(product.id, selectedSizes[product.id.toString()]) ? 'En el carrito' : `Añadir al carrito (${quantities[product.id] || 1})` }}
               </ion-button>
             </ion-card>
@@ -100,24 +100,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
-import { 
-  IonPage, IonContent, IonGrid, IonRow, IonCol, IonCard,  IonCardSubtitle,  
-  IonChip, IonBadge, IonIcon, IonSelect, IonSelectOption 
+import { ref, computed, onBeforeUnmount } from 'vue';
+import {
+  IonPage, IonContent, IonGrid, IonRow, IonCol, IonCard, IonCardHeader,
+  IonCardTitle, IonCardSubtitle, IonChip, IonBadge, IonIcon, IonButton,
+  IonSelect, IonSelectOption, alertController
 } from '@ionic/vue';
 import { bagAddOutline, checkmark } from 'ionicons/icons';
 import { useCartStore } from '@/stores/cart';
-import { alertController } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { products } from '@/data/products';
-import type { Product } from '@/types';
-import type { IonButton } from '@ionic/vue';
-import type { IonFooter } from '@ionic/vue';
-import type { IonCardHeader } from '@ionic/vue';
-import type { IonCardTitle } from '@ionic/vue';
+import type { CartItem, Product } from '@/types';
 import FooterCustom from '@/layouts/partials/Footer.vue';
 
-const ionButtonRef = ref<typeof IonButton>();
 const router = useRouter();
 const cartStore = useCartStore();
 
@@ -182,7 +177,7 @@ const addToCart = async (product: Product) => {
     return;
   }
   stopReminder();
-  const cartItem = {
+  const cartItem: CartItem = {
     ...product,
     quantity: quantities.value[product.id] || 1,
     selectedSize: selectedSizes.value[product.id]

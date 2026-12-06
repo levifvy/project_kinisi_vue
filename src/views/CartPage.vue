@@ -10,34 +10,34 @@
       <div class="cart-container">
         <div v-if="cartStore.items.length > 0">
           <div 
-            v-for="(item, index) in cartStore.items" 
-            :key="index" 
+            v-for="item in cartStore.items" 
+            :key="`${item.id}-${item.selectedSize}`"
             class="cart-item"
           >
-            <img :src="item.image" class="product-image" />
+            <img :src="item.image" :alt="item.name" class="product-image" />
             <div class="product-info">
-              <h2 class="product-title">{{ item?.name }}</h2> <!-- Cambiar title -> name -->
-              <p class="product-price">${{ item?.price?.toFixed(2) }}</p>
-              <p>Cantidad: {{ item?.quantity }}</p>
-              <p>Talla: {{ item?.selectedSize }}</p>
+              <h2 class="product-title">{{ item.name }}</h2>
+              <p class="product-price">€ {{ item.price.toFixed(2) }}</p>
+              <p>Cantidad: {{ item.quantity }}</p>
+              <p>Talla: {{ item.selectedSize }}</p>
             </div>
             <ion-button 
               fill="clear" 
-              @click="cartStore.removeItem(item.id)"
+              @click="cartStore.removeItem(item.id, item.selectedSize)"
               class="remove-button"
             >
               ❌
             </ion-button>
           </div>
           <div class="total-section">
-            <p class="total-text">Total: ${{ cartStore.totalPrice.toFixed(2) }}</p>
+            <p class="total-text">Total: € {{ cartStore.totalPrice.toFixed(2) }}</p>
             
             <ion-button 
               expand="full" 
               class="checkout-button"
               @click="handleCheckout"
             >
-              Pagar (${{ cartStore.totalPrice.toFixed(2) }})
+              Pagar (€ {{ cartStore.totalPrice.toFixed(2) }})
             </ion-button>
           </div>
         </div>
@@ -48,31 +48,26 @@
 </template>
 
 <script setup lang="ts">
-import { 
-  IonPage, IonHeader, IonToolbar, IonTitle, 
-  IonContent, IonButton, alertController // 1. Importar alertController
+import {
+  IonPage, IonHeader, IonToolbar, IonTitle,
+  IonContent, IonButton
 } from '@ionic/vue';
+import { useRouter } from 'vue-router';
 import { useCartStore } from '@/stores/cart';
-import { useRouter } from 'vue-router'; // 2. Importar router
 import { useOrdersStore } from '@/stores/orders';
+import type { Order } from '@/stores/orders';
 import { useAuthStore } from '@/stores/auth';
-import type { Order } from '@/stores/orders'; // Importar tipo Order
-// Añadir importación de tipo
-import type { CartItem } from '@/types';
-import type { Product } from '@/types';
-
 
 const cartStore = useCartStore();
 const router = useRouter();
 const authStore = useAuthStore();
 const ordersStore = useOrdersStore();
 
-
-const handleCheckout = async () => {
+const handleCheckout = () => {
   const order: Order = {
     id: `ORD-${Date.now()}`,
     date: new Date().toISOString(),
-    items: [...cartStore.items],
+    items: cartStore.items.map(item => ({ ...item })),
     total: cartStore.totalPrice,
     paymentMethod: 'Tarjeta crédito **** 1234',
     shippingAddress: authStore.currentUser?.address || 'No especificada'
@@ -82,25 +77,6 @@ const handleCheckout = async () => {
   cartStore.clearCart();
   router.push('/checkout');
 };
-
-/*const cartStore = useCartStore();
-const router = useRouter(); // 3. Inicializar router
-const handleCheckout = async () => {
-  const alert = await alertController.create({
-    header: '¡Compra Exitosa!',
-    message: `Gracias por tu compra de $${cartStore.totalPrice.toFixed(2)}`,
-    buttons: [
-      {
-        text: 'OK',
-        handler: () => {
-          cartStore.clearCart();
-          router.push('/'); // 4. Usar router inicializado
-        }
-      }
-    ]
-  });
-  await alert.present();
-}; */
 </script>
 
 <style scoped>

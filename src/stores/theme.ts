@@ -1,18 +1,27 @@
 // src/stores/theme.ts
 import { defineStore } from 'pinia';
-import type { Product } from '@/types';
+
+const STORAGE_KEY = 'themePreference';
 
 export const useThemeStore = defineStore('theme', {
   state: () => ({
-    isDark: false // Estado añadido
+    isDark: false
   }),
   actions: {
-    toggleDarkMode(enable: boolean) {
-      this.isDark = enable; // Actualiza el estado
-      if (enable) {
-        document.body.classList.add('ion-palette-dark');
-      } else {
-        document.body.classList.remove('ion-palette-dark');
+    /** Aplica la preferencia guardada o, si no hay, la del sistema. */
+    init() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+      this.applyTheme(saved ? saved === 'dark' : prefersDark, false);
+    },
+    toggleDarkMode(enable: boolean = !this.isDark) {
+      this.applyTheme(enable, true);
+    },
+    applyTheme(enable: boolean, persist: boolean) {
+      this.isDark = enable;
+      document.documentElement.classList.toggle('ion-palette-dark', enable);
+      if (persist) {
+        localStorage.setItem(STORAGE_KEY, enable ? 'dark' : 'light');
       }
     }
   }

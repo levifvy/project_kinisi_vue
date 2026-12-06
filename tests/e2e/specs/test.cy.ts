@@ -1,6 +1,7 @@
-describe('My First Test', () => {
-  it('Visits the app root url', () => {
+describe('Página de inicio', () => {
+  it('redirige a /home y muestra la marca', () => {
     cy.visit('/')
-    cy.contains('#container', 'Ready to create an app?')
+    cy.url().should('include', '/home')
+    cy.contains('.brand-title', 'Κίνηση')
   })
 })

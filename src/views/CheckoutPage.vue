@@ -46,18 +46,18 @@
               <ion-col>Total</ion-col>
             </ion-row>
 
-            <ion-row v-for="item in order?.items" :key="item.id" class="item-row">
+            <ion-row v-for="item in order?.items" :key="`${item.id}-${item.selectedSize}`" class="item-row">
               <ion-col>{{ item.name }}</ion-col>
               <ion-col>#{{ item.id }}</ion-col>
               <ion-col>{{ item.selectedSize }}</ion-col>
               <ion-col>{{ item.quantity }}</ion-col>
-              <ion-col>${{ item.price.toFixed(2) }}</ion-col>
-              <ion-col>${{ (item.price * item.quantity).toFixed(2) }}</ion-col>
+              <ion-col>€ {{ item.price.toFixed(2) }}</ion-col>
+              <ion-col>€ {{ (item.price * item.quantity).toFixed(2) }}</ion-col>
             </ion-row>
 
             <ion-row class="total-row">
-              <ion-col offset="4">Total General:</ion-col>
-              <ion-col>${{ order?.total.toFixed(2) }}</ion-col>
+              <ion-col size="2" offset="8">Total General:</ion-col>
+              <ion-col size="2">€ {{ order?.total.toFixed(2) }}</ion-col>
             </ion-row>
           </ion-grid>
 
@@ -77,6 +77,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import { 
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
   IonCard, IonCardHeader, IonCardTitle, IonCardContent,
@@ -84,13 +85,16 @@ import {
 } from '@ionic/vue';
 import { useOrdersStore } from '@/stores/orders';
 import { useAuthStore } from '@/stores/auth';
-import type { CartItem } from '@/types';
-import type { Product } from '@/types';
 
 const ordersStore = useOrdersStore();
 const authStore = useAuthStore();
 
-const order = computed(() => ordersStore.orders[0]);
+const route = useRoute();
+
+// Pedido indicado en ?id=..., o el más reciente
+const order = computed(() =>
+  ordersStore.orders.find(o => o.id === route.query.id) ?? ordersStore.orders[0]
+);
 const user = computed(() => authStore.currentUser);
 </script>
 

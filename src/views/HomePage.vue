@@ -4,13 +4,11 @@
       <NavBar />
       <!-- Hero Section -->
       <div class="hero-section">
-      <!-- Modificar las líneas 7 y 8 del template -->
-      <video autoplay muted loop class="hero-video">
+      <video autoplay muted loop playsinline class="hero-video">
         <source src="/assets/hero-video.webm" type="video/webm">
         <source src="/assets/hero-video-optimized.mp4" type="video/mp4">
         <img src="/jersey_ambar.jpg" alt="Colección principal">
       </video>
-      <!-- Fin de la modificación -->  
 
         <div class="hero-content">
           <h1 class="brand-title">Κίνηση</h1>
@@ -32,14 +30,14 @@
         
         <div class="products-grid">
           <div 
-            v-for="(product, index) in featuredProducts" 
-            :key="index" 
+            v-for="product in featuredProducts"
+            :key="product.name" 
             class="product-card"
             :style="{ 'background-image': `url(${product.image})` }"
           >
             <div class="product-overlay">
               <h3 class="product-title">{{ product.name }}</h3>
-              <ion-button fill="clear" class="shop-button">
+              <ion-button fill="clear" class="shop-button" @click="goToCatalog">
                 Ver Detalles
               </ion-button>
             </div>
@@ -78,12 +76,7 @@ import { IonPage, IonContent, IonButton, IonIcon } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { arrowForward, shieldCheckmark, rocket, leaf } from 'ionicons/icons';
 import FooterCustom from '@/layouts/partials/Footer.vue';
-import type { Product } from '@/types';
 import NavBar from '@/components/NavBar.vue';
-
-// En el script setup, agregar para mejor manejo de assets
-const videoPath = new URL('/assets/hero-video.mp4', import.meta.url).href;
-const fallbackImage = new URL('/jersey_ambar.jpg', import.meta.url).href;
 
 const router = useRouter();
 const goToCatalog = () => router.push('/catalog');

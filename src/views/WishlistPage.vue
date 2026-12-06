@@ -7,6 +7,5 @@
 </template>
 
 <script setup lang="ts">
-import type { Product } from '@/types';
-// Lógica básica (opcional)
+import { IonPage, IonContent } from '@ionic/vue';
 </script>

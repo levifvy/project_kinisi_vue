@@ -4,7 +4,7 @@
       <ion-header>
         <ion-toolbar>
           <ion-buttons slot="start">
-            <ion-back-button></ion-back-button>
+            <ion-back-button default-href="/profile"></ion-back-button>
           </ion-buttons>
           <ion-title>Editar Perfil</ion-title>
         </ion-toolbar>
@@ -31,6 +31,8 @@
     IonButtons, IonBackButton, IonItem, IonLabel, IonInput, IonButton
   } from '@ionic/vue';
   
+  import { computed } from 'vue';
+
   const authStore = useAuthStore();
-  const user = authStore.currentUser;
+  const user = computed(() => authStore.currentUser);
   </script>

@@ -18,9 +18,6 @@
 
 <script setup>
 import { IonApp, IonContent, IonRouterOutlet } from '@ionic/vue';
-import HeaderCustom from '@/layouts/partials/Header.vue';
-import FooterCustom from '@/layouts/partials/Footer.vue';
-import Navbar from '@/components/NavBar.vue';
 </script>
 
 <style scoped>

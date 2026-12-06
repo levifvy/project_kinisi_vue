@@ -3,7 +3,7 @@
     <ion-header>
       <ion-toolbar class="profile-header">
         <ion-buttons slot="start">
-          <ion-back-button :color="themeStore.isDark ? 'light' : 'dark'"></ion-back-button>
+          <ion-back-button default-href="/home" :color="themeStore.isDark ? 'light' : 'dark'"></ion-back-button>
         </ion-buttons>
         <ion-title>Mi Perfil</ion-title>
         <ion-buttons slot="end">
@@ -37,7 +37,7 @@
           <ion-label>Cambiar contraseña</ion-label>
         </ion-item>
         
-        <ion-item button @click="router.push('/order-history')">
+        <ion-item button @click="scrollToOrders">
           <ion-icon :icon="bagHandleOutline" slot="start"></ion-icon>
           <ion-label>Historial de pedidos</ion-label>
         </ion-item>
@@ -88,18 +88,20 @@
         </ion-card>
       </div>
 
-      <!-- Añadir esta sección -->
-      <ion-card>
+      <ion-card id="order-history">
         <ion-card-header>
           <ion-card-title>Historial de Pedidos</ion-card-title>
         </ion-card-header>
         <ion-card-content>
           <ion-list>
+            <ion-item v-if="ordersStore.orders.length === 0" lines="none">
+              <ion-label>Aún no tienes pedidos</ion-label>
+            </ion-item>
             <ion-item v-for="order in ordersStore.orders" :key="order.id">
               <ion-label>
                 <h2>Orden #{{ order.id }}</h2>
                 <p>{{ new Date(order.date).toLocaleDateString() }}</p>
-                <p>Total: ${{ order.total.toFixed(2) }}</p>
+                <p>Total: € {{ order.total.toFixed(2) }}</p>
               </ion-label>
               <ion-button fill="clear" @click="viewOrder(order.id)">
                 Detalles
@@ -119,8 +121,8 @@ import { useRouter } from 'vue-router';
 import { 
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, 
   IonAvatar, IonItem, IonLabel, IonList, IonButton, 
-  IonIcon, IonCard, IonCardContent, IonBackButton, 
-  IonButtons, IonListHeader
+  IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent,
+  IonBackButton, IonButtons, IonListHeader
 } from '@ionic/vue';
 import { 
   mailOutline, callOutline, locationOutline, createOutline,
@@ -131,7 +133,6 @@ import { useThemeStore } from '@/stores/theme';
 import { useAuthStore } from '@/stores/auth';
 import { format } from 'date-fns';
 import { useOrdersStore } from '@/stores/orders';
-import type { Product } from '@/types';
 
 const router = useRouter();
 const themeStore = useThemeStore();
@@ -154,8 +155,12 @@ const paymentMethods = ref([
 
 const ordersStore = useOrdersStore();
 
+const scrollToOrders = () => {
+  document.getElementById('order-history')?.scrollIntoView({ behavior: 'smooth' });
+};
+
 const viewOrder = (orderId: string) => {
-  router.push(`/order/${orderId}`);
+  router.push({ path: '/checkout', query: { id: orderId } });
 };
 
 const handleLogout = async () => {

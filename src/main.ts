@@ -15,6 +15,7 @@ import {
 import App from './App.vue';
 import router from './router';
 import { createPinia } from 'pinia';
+import { useThemeStore } from './stores/theme';
 
 // ======================
 // Importaciones de estilos
@@ -45,13 +46,14 @@ import './theme/variables.css';
  * Para más información, visita:
  * https://ionicframework.com/docs/theming/dark-mode
  */
-import '@ionic/vue/css/palettes/dark.system.css';
+import '@ionic/vue/css/palettes/dark.class.css';
 
 // ======================
 // Configuración principal
 // ======================
+const pinia = createPinia();
 const app = createApp(App)
-  .use(createPinia())
+  .use(pinia)
   .use(IonicVue, {
     hardwareBackButton: false // Controla el botón de retroceso en dispositivos móviles
   })
@@ -80,6 +82,8 @@ Object.entries(components).forEach(([name, component]) => {
 // ======================
 // Inicialización de la app
 // ======================
+useThemeStore(pinia).init();
+
 router.isReady().then(() => {
   app.mount('#app');
 });

@@ -20,8 +20,10 @@ export const useCartStore = defineStore('cart', {
       this.saveToLocalStorage();
     },
     
-    removeItem(id: number) {  
-      this.items = this.items.filter((i: CartItem) => i.id !== id);
+    removeItem(id: number, size: string) {
+      this.items = this.items.filter((i: CartItem) =>
+        !(i.id === id && i.selectedSize === size)
+      );
       this.saveToLocalStorage();
     },
     

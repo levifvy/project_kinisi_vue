@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
-import { RouteRecordRaw } from 'vue-router';
+import type { RouteRecordRaw } from 'vue-router';
 import HomePage from '../views/HomePage.vue';
 
 
@@ -9,8 +9,9 @@ const routes: Array<RouteRecordRaw> = [
     redirect: '/home'
   },
   { 
-    path: '/home', 
-    component: () => import('@/views/HomePage.vue'),
+    path: '/home',
+    name: 'HomePage',
+    component: HomePage,
     meta: { layout: 'MainLayout' } // Usar string como identificador
   },
   { 
@@ -81,6 +82,11 @@ const routes: Array<RouteRecordRaw> = [
     path: '/authLayout',
     name: 'AuthLayout',
     component: () => import('@/layouts/AuthLayout.vue')
+  },
+  {
+    // Cualquier ruta desconocida vuelve al inicio
+    path: '/:pathMatch(.*)*',
+    redirect: '/home'
   }
 ]
 

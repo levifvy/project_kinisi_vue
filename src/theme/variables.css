@@ -40,37 +40,26 @@
     --ion-font-family: 'Helvetica Neue', sans-serif;
   }
   
-  /* Tema oscuro - Modo nativo de Ionic */
-  @media (prefers-color-scheme: dark) {
-    :root {
-      /* Paleta oscura */
-      --ion-color-primary: #9D85FF;
-      --ion-color-primary-rgb: 157, 133, 255;
-      --ion-color-primary-contrast: #000000;
-      --ion-color-primary-contrast-rgb: 0, 0, 0;
-      --ion-color-primary-shade: #8a75e0;
-      --ion-color-primary-tint: #a791ff;
-  
-      --ion-color-secondary: #C75AEF;
-      --ion-color-secondary-rgb: 199, 90, 239;
-      --ion-color-secondary-contrast: #000000;
-      --ion-color-secondary-shade: #af4fd2;
-      --ion-color-secondary-tint: #cd6bf1;
-  
-      --ion-background-color: #1a1a1a;
-      --ion-text-color: #ffffff;
-      --ion-border-color: #333333;
-  
-      /* Ajustes específicos para modo oscuro */
-      --ion-item-background: #2a2a2a;
-      --ion-toolbar-background: #2a2a2a;
-    }
-  } -->
-  
-  /* Clase manual para forzar tema oscuro */
-  .ion-palette-dark {
+  /* Tema oscuro: se activa con la clase .ion-palette-dark en <html> (ver stores/theme.ts) */
+  :root.ion-palette-dark {
     --ion-color-primary: #9D85FF;
+    --ion-color-primary-rgb: 157, 133, 255;
+    --ion-color-primary-contrast: #000000;
+    --ion-color-primary-contrast-rgb: 0, 0, 0;
+    --ion-color-primary-shade: #8a75e0;
+    --ion-color-primary-tint: #a791ff;
+
+    --ion-color-secondary: #C75AEF;
+    --ion-color-secondary-rgb: 199, 90, 239;
+    --ion-color-secondary-contrast: #000000;
+    --ion-color-secondary-contrast-rgb: 0, 0, 0;
+    --ion-color-secondary-shade: #af4fd2;
+    --ion-color-secondary-tint: #cd6bf1;
+
     --ion-background-color: #1a1a1a;
     --ion-text-color: #ffffff;
-    /* ... (repetir ajustes del media query) */
+    --ion-border-color: #333333;
+
+    --ion-item-background: #2a2a2a;
+    --ion-toolbar-background: #2a2a2a;
   }

@@ -27,10 +27,14 @@
           <ion-input type="password" v-model="confirmPassword" required></ion-input>
         </ion-item>
 
+        <ion-text v-if="errorMessage" color="danger">
+          <p class="auth-message">{{ errorMessage }}</p>
+        </ion-text>
+
         <ion-button 
           expand="block" 
           @click="handleRegister"
-          :disabled="loading || password !== confirmPassword"
+          :disabled="loading"
         >
           <ion-spinner v-if="loading"></ion-spinner>
           <span v-else>Registrarse</span>
@@ -38,7 +42,7 @@
 
         <div class="auth-links ion-margin-top">
           <span>¿Ya tienes cuenta?</span>
-          <ion-router-link @click="router.push('/auth/login')">
+          <ion-router-link router-link="/login">
             Inicia sesión
           </ion-router-link>
         </div>
@@ -48,17 +52,19 @@
 </template>
 
 <script setup lang="ts">
-// Importación corregida (SOLUCIÓN ERROR TS2305)
-import { ref,  computed} from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
-import { 
+import {
   IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-  IonItem, IonInput, IonButton, IonSpinner
+  IonItem, IonLabel, IonInput, IonButton, IonSpinner, IonText, IonRouterLink
 } from '@ionic/vue';
+import AuthLayout from '@/layouts/AuthLayout.vue';
 import { auth } from '@/firebase';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { useAuthStore } from '@/stores/auth';
 
 const router = useRouter();
+const authStore = useAuthStore();
 const name = ref('');
 const email = ref('');
 const password = ref('');
@@ -91,11 +97,10 @@ const handleRegister = async () => {
       displayName: name.value
     });
 
-    router.push('/profile'); // Redirigir a perfil
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      handleAuthError(error.message);
-    }
+    authStore.setUser(userCredential.user);
+    router.push('/profile');
+  } catch (error) {
+    handleAuthError((error as { code?: string }).code ?? 'unknown');
   } finally {
     loading.value = false;
   }
@@ -113,6 +118,12 @@ const handleAuthError = (code: string) => {
 </script>
 
 <style scoped>
+.auth-message {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 .auth-card {
   max-width: 500px;
   margin: 2rem auto;

@@ -1,4 +1,4 @@
-<!-- src/components/LayoutWrapper.vue -->
+<!-- src/layouts/LayoutWrapper.vue -->
 <template>
     <component :is="layout">
       <router-view />

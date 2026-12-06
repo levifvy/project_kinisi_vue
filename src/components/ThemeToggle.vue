@@ -13,30 +13,18 @@
 </template>
 
 <script setup lang="ts">
-// Importaciones corregidas
-import { ref, computed, onMounted } from 'vue';
+import { computed } from 'vue';
 import { IonButton, IonIcon } from '@ionic/vue';
 import { moonOutline, sunnyOutline } from 'ionicons/icons';
+import { useThemeStore } from '@/stores/theme';
 
-// Estado reactivo con tipado explícito
-const isDarkMode = ref(false);
+const themeStore = useThemeStore();
 
-// Detectar tema inicial
-onMounted(() => {
-  isDarkMode.value = document.body.classList.contains('ion-palette-dark');
-});
+const currentThemeIcon = computed(() =>
+  themeStore.isDark ? sunnyOutline : moonOutline
+);
 
-// Computed con tipo correcto para iconos
-const currentThemeIcon = computed(() => {
-  return isDarkMode.value ? sunnyOutline : moonOutline;
-});
-
-// Función para alternar tema
-const toggleTheme = () => {
-  isDarkMode.value = !isDarkMode.value;
-  document.body.classList.toggle('ion-palette-dark', isDarkMode.value);
-  localStorage.setItem('themePreference', isDarkMode.value ? 'dark' : 'light');
-};
+const toggleTheme = () => themeStore.toggleDarkMode();
 </script>
 
 <style scoped>

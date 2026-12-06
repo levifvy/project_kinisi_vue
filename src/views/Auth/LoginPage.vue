@@ -29,6 +29,11 @@
           ></ion-input>
         </ion-item>
 
+        <!-- Mensaje de error -->
+        <ion-text v-if="errorMessage" color="danger">
+          <p class="auth-message">{{ errorMessage }}</p>
+        </ion-text>
+
         <!-- Botones de acción -->
         <ion-button 
           expand="block" 
@@ -52,10 +57,10 @@
 
         <!-- Enlaces adicionales -->
         <div class="auth-links ion-margin-top">
-          <ion-router-link @click="router.push('/auth/register')">
+          <ion-router-link router-link="/register">
             Crear cuenta
           </ion-router-link>
-          <ion-router-link @click="router.push('/auth/forgot-password')">
+          <ion-router-link router-link="/forgot-password">
             ¿Olvidaste tu contraseña?
           </ion-router-link>
         </div>
@@ -65,24 +70,25 @@
 </template>
 
 <script setup lang="ts">
-// Importación corregida (SOLUCIÓN ERROR TS2305)
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { 
+import {
   IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-  IonItem, IonInput, IonButton, IonSpinner, IonIcon
+  IonItem, IonLabel, IonInput, IonButton, IonSpinner, IonIcon, IonText,
+  IonRouterLink
 } from '@ionic/vue';
 import { logoGoogle, logoFacebook } from 'ionicons/icons';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { auth } from '@/firebase';
-import { 
-  signInWithEmailAndPassword, 
-  GoogleAuthProvider, 
+import { auth, googleProvider } from '@/firebase';
+import {
+  signInWithEmailAndPassword,
   FacebookAuthProvider,
-  signInWithPopup 
+  signInWithPopup
 } from 'firebase/auth';
+import { useAuthStore } from '@/stores/auth';
 
 const router = useRouter();
+const authStore = useAuthStore();
 const email = ref('');
 const password = ref('');
 const loading = ref(false);
@@ -97,38 +103,36 @@ const handleLogin = async () => {
 
   try {
     loading.value = true;
-    await signInWithEmailAndPassword(auth, email.value, password.value);
-    router.push('/'); // Redirigir al home después de login
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      handleAuthError(error.message);
-    }
+    errorMessage.value = '';
+    const { user } = await signInWithEmailAndPassword(auth, email.value, password.value);
+    authStore.setUser(user);
+    router.push('/home');
+  } catch (error) {
+    handleAuthError((error as { code?: string }).code ?? 'unknown');
   } finally {
     loading.value = false;
   }
 };
 
-// Autenticación con Google - Versión corregida
+// Autenticación con Google
 const signInWithGoogle = async () => {
-  const provider = new GoogleAuthProvider();
   try {
-    await signInWithPopup(auth, provider);
-    router.push('/');
+    const { user } = await signInWithPopup(auth, googleProvider);
+    authStore.setUser(user);
+    router.push('/home');
   } catch (error) {
-    const errorCode = (error as { code?: string }).code || 'unknown';
-    handleAuthError(errorCode); // <- Usar errorCode en lugar de error.code
+    handleAuthError((error as { code?: string }).code ?? 'unknown');
   }
 };
 
-// Autenticación con Facebook - Versión corregida
+// Autenticación con Facebook
 const signInWithFacebook = async () => {
-  const provider = new FacebookAuthProvider();
   try {
-    await signInWithPopup(auth, provider);
-    router.push('/');
+    const { user } = await signInWithPopup(auth, new FacebookAuthProvider());
+    authStore.setUser(user);
+    router.push('/home');
   } catch (error) {
-    const errorCode = (error as { code?: string }).code || 'unknown';
-    handleAuthError(errorCode); // <- Usar errorCode en lugar de error.code
+    handleAuthError((error as { code?: string }).code ?? 'unknown');
   }
 };
 
@@ -139,6 +143,7 @@ const handleAuthError = (code: string) => {
     'auth/user-disabled': 'Cuenta deshabilitada',
     'auth/user-not-found': 'Usuario no registrado',
     'auth/wrong-password': 'Contraseña incorrecta',
+    'auth/invalid-credential': 'Correo o contraseña incorrectos',
     'auth/popup-closed-by-user': 'Popup de autenticación cerrado'
   };
   errorMessage.value = errors[code] || 'Error al autenticar';
@@ -146,6 +151,12 @@ const handleAuthError = (code: string) => {
 </script>
 
 <style scoped>
+.auth-message {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 .auth-card {
   max-width: 500px;
   margin: 2rem auto;

@@ -3,7 +3,7 @@
       <ion-content class="auth-content">
         <div class="brand-section">
           <ion-img 
-            src="/public/favicon.png" 
+            src="/favicon.png" 
             alt="Κίνηση Logo"
             class="logo"
           />

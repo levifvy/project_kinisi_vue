@@ -1,7 +1,5 @@
 import { defineStore } from 'pinia';
-import type { CartItem } from '@/types'; // Importación corregida
-import type { Product } from '@/types';
-
+import type { CartItem } from '@/types';
 
 export interface Order {
   id: string;
@@ -14,11 +12,12 @@ export interface Order {
 
 export const useOrdersStore = defineStore('orders', {
   state: () => ({
-    orders: [] as Order[],
+    orders: JSON.parse(localStorage.getItem('orders') || '[]') as Order[],
   }),
   actions: {
     addOrder(order: Order) {
       this.orders.unshift(order);
+      localStorage.setItem('orders', JSON.stringify(this.orders));
     }
   }
 });
