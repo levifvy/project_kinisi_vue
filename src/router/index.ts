@@ -67,11 +67,6 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('@/views/PresentationPage.vue')
   },
   {
-    path: '/authLayout',
-    name: 'AuthLayout',
-    component: () => import('@/layouts/AuthLayout.vue')
-  },
-  {
     // Cualquier ruta desconocida vuelve al inicio
     path: '/:pathMatch(.*)*',
     redirect: '/home'
