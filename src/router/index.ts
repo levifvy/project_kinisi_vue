@@ -11,67 +11,55 @@ const routes: Array<RouteRecordRaw> = [
   { 
     path: '/home',
     name: 'HomePage',
-    component: HomePage,
-    meta: { layout: 'MainLayout' } // Usar string como identificador
+    component: HomePage
   },
   { 
     path: '/catalog', 
     name: 'CatalogPage',
-    component: () => import('@/views/CatalogPage.vue'),
-    meta: { layout: 'MainLayout' }
+    component: () => import('@/views/CatalogPage.vue')
   },
   {
     path: '/product/:id',
     name: 'ProductDetail',
     component: () => import('@/views/ProductDetail.vue'),
-    meta: { layout: 'MainLayout' },
     props: true
   },
   { 
     path: '/cart', 
     name: 'CartPage',
-    component: () => import('@/views/CartPage.vue'),
-    meta: { layout: 'MainLayout' }
+    component: () => import('@/views/CartPage.vue')
   },
   { 
     path: '/profile', 
-    component: () => import('@/views/ProfilePage.vue'),
-    meta: { layout: 'MainLayout' }
+    component: () => import('@/views/ProfilePage.vue')
   },
   { 
     path: '/checkout', 
-    component: () => import('@/views/CheckoutPage.vue'),
-    meta: { layout: 'MainLayout' }
+    component: () => import('@/views/CheckoutPage.vue')
   },
   { 
     path: '/wishlist', 
-    component: () => import('@/views/WishlistPage.vue'),
-    meta: { layout: 'MainLayout' }
+    component: () => import('@/views/WishlistPage.vue')
   },
   { 
     path: '/login', 
-    component: () => import('@/views/Auth/LoginPage.vue'),
-    meta: { layout: 'AuthLayout' } // Ejemplo de layout alternativo
+    component: () => import('@/views/Auth/LoginPage.vue')
   },
   { 
     path: '/register', 
-    component: () => import('@/views/Auth/RegisterPage.vue'),
-    meta: { layout: 'AuthLayout' }
+    component: () => import('@/views/Auth/RegisterPage.vue')
   },
   { 
     path: '/forgot-password', 
-    component: () => import('@/views/Auth/ForgotPassword.vue'),
-    meta: { layout: 'AuthLayout' }
+    component: () => import('@/views/Auth/ForgotPassword.vue')
   },
   {
     path: '/edit-profile',
-    component: () => import('@/views/Auth/EditProfile.vue'),
-    meta: { layout: 'MainLayout' }
+    component: () => import('@/views/Auth/EditProfile.vue')
   },
   {
     path: '/update-password',
-    component: () => import('@/views/Auth/ForgotPassword.vue'),
-    meta: { layout: 'AuthLayout' }
+    component: () => import('@/views/Auth/ForgotPassword.vue')
   },
   {
     path: '/presentation',
