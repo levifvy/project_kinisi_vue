@@ -111,7 +111,7 @@ import { useCartStore } from '@/stores/cart';
 import { useRouter } from 'vue-router';
 import { products } from '@/data/products';
 import type { CartItem, Product } from '@/types';
-import FooterCustom from '@/layouts/partials/Footer.vue';
+import FooterCustom from '@/layouts/partials/AppFooter.vue';
 
 const router = useRouter();
 const cartStore = useCartStore();

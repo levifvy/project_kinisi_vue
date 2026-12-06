@@ -14,8 +14,8 @@ export const useThemeStore = defineStore('theme', {
       const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
       this.applyTheme(saved ? saved === 'dark' : prefersDark, false);
     },
-    toggleDarkMode(enable: boolean = !this.isDark) {
-      this.applyTheme(enable, true);
+    toggleDarkMode(enable?: boolean) {
+      this.applyTheme(enable ?? !this.isDark, true);
     },
     applyTheme(enable: boolean, persist: boolean) {
       this.isDark = enable;

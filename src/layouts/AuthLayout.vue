@@ -34,7 +34,7 @@
     IonCol, 
     IonImg 
   } from '@ionic/vue';
-  import AppFooter from '@/layouts/partials/Footer.vue';
+  import AppFooter from '@/layouts/partials/AppFooter.vue';
   </script>
   
   <style scoped>

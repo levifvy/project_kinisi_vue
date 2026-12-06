@@ -127,7 +127,7 @@ import { useCartStore } from '@/stores/cart';
 import { alertController } from '@ionic/vue';
 import { products } from '@/data/products';
 import type { Product, CartItem } from '@/types';
-import FooterCustom from '@/layouts/partials/Footer.vue';
+import FooterCustom from '@/layouts/partials/AppFooter.vue';
 
 const router = useRouter();
 const route = useRoute();

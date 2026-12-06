@@ -57,12 +57,12 @@
 
         <!-- Enlaces adicionales -->
         <div class="auth-links ion-margin-top">
-          <ion-router-link router-link="/register">
+          <router-link to="/register">
             Crear cuenta
-          </ion-router-link>
-          <ion-router-link router-link="/forgot-password">
+          </router-link>
+          <router-link to="/forgot-password">
             ¿Olvidaste tu contraseña?
-          </ion-router-link>
+          </router-link>
         </div>
       </ion-card-content>
     </ion-card>
@@ -74,8 +74,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-  IonItem, IonLabel, IonInput, IonButton, IonSpinner, IonIcon, IonText,
-  IonRouterLink
+  IonItem, IonLabel, IonInput, IonButton, IonSpinner, IonIcon, IonText
 } from '@ionic/vue';
 import { logoGoogle, logoFacebook } from 'ionicons/icons';
 import AuthLayout from '@/layouts/AuthLayout.vue';

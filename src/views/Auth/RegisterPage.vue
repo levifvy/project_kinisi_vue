@@ -42,9 +42,9 @@
 
         <div class="auth-links ion-margin-top">
           <span>¿Ya tienes cuenta?</span>
-          <ion-router-link router-link="/login">
+          <router-link to="/login">
             Inicia sesión
-          </ion-router-link>
+          </router-link>
         </div>
       </ion-card-content>
     </ion-card>
@@ -56,7 +56,7 @@ import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-  IonItem, IonLabel, IonInput, IonButton, IonSpinner, IonText, IonRouterLink
+  IonItem, IonLabel, IonInput, IonButton, IonSpinner, IonText
 } from '@ionic/vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { auth } from '@/firebase';

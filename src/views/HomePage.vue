@@ -75,7 +75,7 @@
 import { IonPage, IonContent, IonButton, IonIcon } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { arrowForward, shieldCheckmark, rocket, leaf } from 'ionicons/icons';
-import FooterCustom from '@/layouts/partials/Footer.vue';
+import FooterCustom from '@/layouts/partials/AppFooter.vue';
 import NavBar from '@/components/NavBar.vue';
 
 const router = useRouter();
