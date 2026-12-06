@@ -48,7 +48,7 @@
     </IonPage>
   </template>
     
-  <script setup>
+  <script setup lang="ts">
   import { IonPage, IonContent, IonButton } from '@ionic/vue';
   import { useRouter } from 'vue-router';
     
