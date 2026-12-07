@@ -1,209 +1,576 @@
 <template>
-    <IonPage>
-      <AppHeader />
-      <IonContent :fullscreen="true" class="presentation-container">
-        <!-- Sección principal con grid responsivo -->
-        <div class="main-grid">
-          <!-- Columna de video con overlay y efectos -->
-          <div class="video-column">
-            <div class="video-overlay"></div>
-            <video autoplay loop muted playsinline class="hero-video">
-              <source src="/assets/presentation.mp4" type="video/mp4" />
-              <source src="/assets/presentation.webm" type="video/webm" />
-              
-            </video>
+  <ion-page>
+    <AppHeader />
+    <ion-content class="brand">
+      <!-- Portada de marca: texto a un lado y el vídeo enmarcado al otro -->
+      <section class="brand-hero">
+        <div class="glow glow-a" aria-hidden="true"></div>
+        <div class="glow glow-b" aria-hidden="true"></div>
+
+        <div class="brand-inner">
+          <div class="brand-copy">
+            <p class="eyebrow">La marca · Colección 2026</p>
+            <h1 class="brand-title">
+              Muévete con estilo, <em>vive con pasión</em>.
+            </h1>
+            <p class="brand-text">
+              Bienvenidos a <strong class="brand-name">Κίνηση</strong>, donde el movimiento encuentra su expresión.
+              Diseñamos prendas que se adaptan a tu arte, desde los giros más suaves hasta los breaks más intensos.
+            </p>
+
+            <ul class="brand-stats">
+              <li>
+                <span class="stat-value">+30%</span>
+                <span class="stat-label">de flexibilidad en el tejido</span>
+              </li>
+              <li>
+                <span class="stat-value">360°</span>
+                <span class="stat-label">patronaje ergonómico</span>
+              </li>
+              <li>
+                <span class="stat-value">24-48 h</span>
+                <span class="stat-label">envío a tu estudio</span>
+              </li>
+            </ul>
+
+            <div class="brand-actions">
+              <ion-button shape="round" class="btn-primary" @click="goTo('/catalog')">
+                Explorar la colección
+                <ion-icon slot="end" :icon="arrowForward" />
+              </ion-button>
+              <ion-button shape="round" fill="outline" class="btn-ghost" @click="goTo('/home')">
+                Volver al inicio
+              </ion-button>
+            </div>
           </div>
-    
-          <!-- Columna de contenido con escalado responsivo -->
-          <div class="content-column">
-            <div class="content-card">
-              <h1 class="main-heading">
-                <span class="gradient-text">¡Muévete con estilo, vive con pasión!</span>
-                <span class="gradient-text"></span>
-              </h1>
-    
-              <div class="text-container">
-                <p class="paragraph animate-fade-in">
-                  Bienvenidos a <span class="brand-name">Κίνηση</span>, donde el movimiento encuentra su expresión.
-                  Diseñamos prendas que se adaptan a tu arte, desde los giros más suaves hasta los breakdances más intensos.
-                </p>
-    
-                <div class="divider"></div>
-    
-                <p class="paragraph animate-fade-in">
-                  Colección 2025: Tecnología textil meets expresión urbana.<br>
-                  <span class="highlight">+30% flexibilidad</span> • <span class="highlight">Diseño ergonómico</span>
-                </p>
+
+          <figure class="brand-visual">
+            <div class="frame-wrap">
+              <div class="frame">
+                <video
+                  ref="videoRef"
+                  class="frame-video"
+                  :autoplay="!prefersReducedMotion"
+                  muted
+                  loop
+                  playsinline
+                  poster="/assets/presentation-poster.jpg"
+                  aria-hidden="true"
+                >
+                  <source src="/assets/presentation.webm" type="video/webm">
+                  <source src="/assets/presentation.mp4" type="video/mp4">
+                </video>
+                <div class="frame-shade" aria-hidden="true"></div>
               </div>
-    
-              <IonButton class="cta-button" @click="goToCatalog">
-                <span class="button-content">
-                  <span class="button-text">Explora la colección</span>
-                  <span class="button-icon">→</span>
-                </span>
-              </IonButton>
+              <figcaption class="frame-badge">
+                <span class="badge-dot" aria-hidden="true"></span>
+                Nueva colección · Edición París
+              </figcaption>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Significado del nombre y pilares de la marca -->
+      <section class="brand-story">
+        <p class="story-word" aria-hidden="true">Κίνηση</p>
+        <div class="story-inner">
+          <p class="section-kicker">Nuestra historia</p>
+          <h2 class="section-title">«Κίνηση» significa <em>movimiento</em> en griego</h2>
+          <p class="section-lead">
+            Nacimos en la pista: cada prenda se prueba bailando antes de llegar a tu armario.
+          </p>
+
+          <div class="pillars">
+            <div v-for="pillar in pillars" :key="pillar.title" class="pillar">
+              <div class="pillar-icon"><ion-icon :icon="pillar.icon" /></div>
+              <h3>{{ pillar.title }}</h3>
+              <p>{{ pillar.text }}</p>
             </div>
           </div>
         </div>
-      </IonContent>
-    </IonPage>
-  </template>
-    
-  <script setup lang="ts">
-  import { IonPage, IonContent, IonButton } from '@ionic/vue';
-  import { useRouter } from 'vue-router';
-  import AppHeader from '@/layouts/partials/AppHeader.vue';
-    
-  const router = useRouter();
-    
-  const goToCatalog = () => {
-    router.push('/catalog');
-  };
-  </script>
-    
-  <style scoped lang="postcss">
-  /* Estilos base responsivos */
-  .presentation-container {
-    --primary-gradient: linear-gradient(135deg, #5A24D1 0%, #8F29A9 50%, #C75AEF 100%);
-    --text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      </section>
+
+      <FooterCustom />
+    </ion-content>
+  </ion-page>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
+import { IonPage, IonContent, IonButton, IonIcon } from '@ionic/vue';
+import { useRouter } from 'vue-router';
+import { arrowForward, sparklesOutline, bodyOutline, leafOutline } from 'ionicons/icons';
+import AppHeader from '@/layouts/partials/AppHeader.vue';
+import FooterCustom from '@/layouts/partials/AppFooter.vue';
+
+const router = useRouter();
+const goTo = (path: string) => router.push(path);
+
+// Si el sistema pide reducir el movimiento, el vídeo se queda quieto en el póster
+const prefersReducedMotion = typeof window !== 'undefined'
+  && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const videoRef = ref<HTMLVideoElement | null>(null);
+
+onMounted(() => {
+  if (prefersReducedMotion) videoRef.value?.pause();
+});
+
+const pillars = [
+  {
+    icon: bodyOutline,
+    title: 'Hecho para moverse',
+    text: 'Cortes que acompañan cada giro, salto y caída sin perder la forma.'
+  },
+  {
+    icon: sparklesOutline,
+    title: 'Estilo de escenario',
+    text: 'Brillo, textura y color violeta para que se te vea desde la última fila.'
+  },
+  {
+    icon: leafOutline,
+    title: 'Tejidos que respiran',
+    text: 'Materiales elásticos y transpirables para ensayos largos.'
   }
-    
-  .main-grid {
-    @apply min-h-screen grid grid-cols-1 lg:grid-cols-2 relative;
+];
+</script>
+
+<style scoped>
+/* Misma paleta violeta oscuro que la portada del inicio */
+.brand {
+  --k-night: #12061f;
+  --k-plum: #2a0d45;
+  --k-violet: #4b1a7a;
+  --k-orchid: #c75aef;
+
+  --k-surface: #ffffff;
+  --k-surface-alt: #f5f1ff;
+  --k-text: #1f1430;
+  --k-muted: #5d5470;
+  --k-accent: #5a24d1;
+  --k-border: rgba(75, 26, 122, 0.12);
+  --k-watermark: rgba(90, 36, 209, 0.05);
+
+  --background: var(--k-surface);
+  color: var(--k-text);
+}
+
+:root.ion-palette-dark .brand {
+  --k-surface: #140a20;
+  --k-surface-alt: #1c0f2d;
+  --k-text: #f3eefc;
+  --k-muted: #b7abcb;
+  --k-accent: #c7a8ff;
+  --k-border: rgba(199, 168, 255, 0.14);
+  --k-watermark: rgba(199, 168, 255, 0.05);
+}
+
+/* ---------- Portada ---------- */
+.brand-hero {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(135deg, var(--k-night) 0%, var(--k-plum) 55%, var(--k-violet) 100%);
+}
+
+.glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+}
+
+.glow-a {
+  width: 520px;
+  height: 520px;
+  right: -120px;
+  top: -140px;
+  background: rgba(199, 90, 239, 0.35);
+}
+
+.glow-b {
+  width: 420px;
+  height: 420px;
+  left: -160px;
+  bottom: -200px;
+  background: rgba(90, 36, 209, 0.4);
+}
+
+.brand-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 4.5rem 2rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 4rem;
+  min-height: calc(100vh - 72px);
+  box-sizing: border-box;
+}
+
+.eyebrow,
+.section-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 0 0 1rem;
+}
+
+.eyebrow {
+  color: var(--k-orchid);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.eyebrow::before {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+}
+
+.brand-title {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  font-size: clamp(2.5rem, 5.2vw, 4.6rem);
+  line-height: 1.05;
+  margin: 0 0 1.5rem;
+  max-width: 13ch;
+}
+
+.brand-title em {
+  font-style: italic;
+  background: linear-gradient(90deg, #e4c8ff, var(--k-orchid));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.brand-text {
+  max-width: 34rem;
+  font-size: 1.15rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.82);
+  margin: 0 0 2.25rem;
+}
+
+.brand-name {
+  color: #e4c8ff;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.brand-stats {
+  list-style: none;
+  margin: 0 0 2.5rem;
+  padding: 1.5rem 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  max-width: 34rem;
+}
+
+.brand-stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.stat-value {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.75rem;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  color: #fff;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.brand-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.btn-primary {
+  --background: linear-gradient(135deg, #6b2bd9, #8f29a9);
+  --background-hover: linear-gradient(135deg, #7a3de6, #a233bf);
+  --color: #fff;
+  --box-shadow: 0 10px 30px rgba(143, 41, 169, 0.45);
+  --padding-start: 1.75rem;
+  --padding-end: 1.5rem;
+  height: 52px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-size: 1rem;
+}
+
+.btn-ghost {
+  --border-color: rgba(255, 255, 255, 0.55);
+  --color: #fff;
+  --background-hover: rgba(255, 255, 255, 0.1);
+  --padding-start: 1.75rem;
+  --padding-end: 1.75rem;
+  height: 52px;
+  font-weight: 600;
+  text-transform: none;
+  font-size: 1rem;
+}
+
+/* Vídeo vertical dentro de un marco con proporción fija: nunca desborda */
+.brand-visual {
+  position: relative;
+  margin: 0;
+  justify-self: center;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  justify-content: center;
+}
+
+.frame-wrap {
+  position: relative;
+  /* El ancho se limita por la altura disponible para mantener el formato vertical */
+  width: min(100%, calc((100vh - 72px - 9rem) * 9 / 16));
+}
+
+.frame-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 1.25rem -1.25rem -1.25rem 1.25rem;
+  border: 1px solid rgba(228, 200, 255, 0.35);
+  border-radius: 28px;
+}
+
+.frame {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  width: 100%;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--k-plum);
+  box-shadow: 0 30px 70px rgba(10, 2, 20, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.frame-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+.frame-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(18, 6, 31, 0.55) 0%, transparent 35%);
+}
+
+.frame-badge {
+  position: absolute;
+  left: -1.5rem;
+  bottom: 2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(42, 13, 69, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px rgba(10, 2, 20, 0.4);
+}
+
+.badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--k-orchid);
+  box-shadow: 0 0 0 4px rgba(199, 90, 239, 0.25);
+}
+
+/* ---------- Historia y pilares ---------- */
+.brand-story {
+  position: relative;
+  overflow: hidden;
+  padding: 6rem 2rem;
+  background: var(--k-surface);
+}
+
+.story-word {
+  position: absolute;
+  top: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(5rem, 18vw, 14rem);
+  line-height: 1;
+  color: var(--k-watermark);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.story-inner {
+  position: relative;
+  max-width: 1100px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.section-kicker {
+  color: var(--k-accent);
+}
+
+.section-title {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+  line-height: 1.15;
+  margin: 0 0 1rem;
+  color: var(--k-text);
+}
+
+.section-title em {
+  font-style: italic;
+  color: var(--k-accent);
+}
+
+.section-lead {
+  max-width: 36rem;
+  margin: 0 auto 3.5rem;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--k-muted);
+}
+
+.pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  text-align: left;
+}
+
+.pillar {
+  padding: 2rem;
+  border-radius: 16px;
+  background: var(--k-surface-alt);
+  border: 1px solid var(--k-border);
+}
+
+.pillar-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--k-violet), #8f29a9);
+  color: #fff;
+  font-size: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.pillar h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+  color: var(--k-text);
+}
+
+.pillar p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--k-muted);
+}
+
+/* ---------- Adaptación a pantallas ---------- */
+@media (max-width: 960px) {
+  .brand-inner {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    min-height: 0;
+    padding: 3rem 1.5rem 4rem;
   }
-    
-  /* Columna de video con efectos */
-  .video-column {
-    @apply relative h-[60vh] lg:h-screen overflow-hidden;
+
+  .brand-visual {
+    order: -1;
+    max-width: 360px;
   }
-    
-  .hero-video {
-    @apply w-full h-full object-cover object-center;
-    filter: grayscale(20%) contrast(110%);
+
+  .frame-wrap {
+    width: 100%;
   }
-    
-  .video-overlay {
-    @apply absolute inset-0 z-10;
-    background: linear-gradient(45deg, rgba(90, 36, 209, 0.15) 0%, rgba(199, 90, 239, 0.1) 100%);
+
+  .frame {
+    aspect-ratio: 4 / 5;
   }
-    
-  /* Columna de contenido */
-  .content-column {
-    @apply flex items-center justify-center p-6 lg:p-12 xl:p-20 bg-[#5A24D1];
+
+  .pillars {
+    grid-template-columns: 1fr;
+    max-width: 32rem;
+    margin: 0 auto;
   }
-    
-  .content-card {
-    @apply bg-[#D9D4FF] text-[#1A1A1A] p-8 lg:p-12 rounded-2xl shadow-2xl;
-    max-width: 680px;
-    transition: transform 0.3s ease;
+}
+
+@media (max-width: 640px) {
+  .brand-inner {
+    padding: 2rem 1.25rem 3.5rem;
   }
-    
-  .content-card:hover {
-    transform: translateY(-5px);
+
+  .brand-visual {
+    max-width: none;
   }
-    
-  /* Tipografía y efectos de texto */
-  .main-heading {
-    @apply text-4xl xl:text-5xl font-bold mb-8 leading-tight;
+
+  .frame-wrap::before {
+    display: none;
   }
-    
-  .gradient-text {
-    background: linear-gradient(45deg, #651076, #C75AEF);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    display: block;
-    text-shadow: var(--text-shadow);
+
+  .frame {
+    border-radius: 22px;
   }
-    
-  .paragraph {
-    @apply text-lg xl:text-xl leading-relaxed mb-6;
-    color: rgba(0, 0, 0, 0.85);
+
+  .frame-badge {
+    left: 1rem;
+    bottom: 1rem;
   }
-    
-  .brand-name {
-    @apply font-bold text-[#651076] tracking-wide;
-    text-shadow: var(--text-shadow);
+
+  .brand-text {
+    font-size: 1rem;
   }
-    
-  /* Elementos decorativos */
-  .divider {
-    @apply w-24 h-1 bg-[#9D85FF] my-8 rounded-full;
-    opacity: 0.8;
+
+  .brand-stats {
+    gap: 1rem;
   }
-    
-  .highlight {
-    @apply font-semibold text-[#5A24D1] whitespace-nowrap;
+
+  .stat-value {
+    font-size: 1.4rem;
   }
-    
-  /* Botón CTA mejorado */
-  .cta-button {
-    @apply w-full mt-8 overflow-hidden;
-    --background: #9D85FF;
-    --border-radius: 12px;
-    --padding: 18px;
-    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  .stat-label {
+    font-size: 0.78rem;
   }
-    
-  .button-content {
-    @apply flex items-center justify-center space-x-3;
+
+  .brand-actions ion-button {
+    flex: 1 1 100%;
   }
-    
-  .button-text {
-    @apply text-lg font-semibold;
-    color: #1A1A1A;
+
+  .brand-story {
+    padding: 4.5rem 1.25rem;
   }
-    
-  .button-icon {
-    @apply text-xl transition-transform;
-  }
-    
-  .cta-button:hover .button-icon {
-    transform: translateX(3px);
-  }
-    
-  .cta-button::part(native) {
-    transition: var(--transition);
-  }
-    
-  .cta-button:hover::part(native) {
-    background: #8F29A9;
-    transform: scale(1.02);
-  }
-    
-  /* Animaciones */
-  @keyframes fade-in {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-    
-  .animate-fade-in {
-    animation: fade-in 1s ease-out both;
-  }
-    
-  /* Media queries para responsividad */
-  @media (max-width: 1024px) {
-    .content-card {
-      @apply p-6;
-    }
-    
-    .main-heading {
-      @apply text-3xl;
-    }
-  }
-    
-  @media (max-width: 768px) {
-    .video-column {
-      height: 45vh;
-    }
-    
-    .content-column {
-      @apply px-4 py-12;
-    }
-    
-    .paragraph {
-      @apply text-base;
-    }
-  }
-  </style>
-  
+}
+</style>
