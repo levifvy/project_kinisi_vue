@@ -1,7 +1,7 @@
 <template>
   <ion-page>
+    <AppHeader />
     <ion-content class="main-content">
-      <NavBar />
       <!-- Hero Section -->
       <div class="hero-section">
       <video autoplay muted loop playsinline class="hero-video">
@@ -76,7 +76,7 @@ import { IonPage, IonContent, IonButton, IonIcon } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { arrowForward, shieldCheckmark, rocket, leaf } from 'ionicons/icons';
 import FooterCustom from '@/layouts/partials/AppFooter.vue';
-import NavBar from '@/components/NavBar.vue';
+import AppHeader from '@/layouts/partials/AppHeader.vue';
 
 const router = useRouter();
 const goToCatalog = () => router.push('/catalog');

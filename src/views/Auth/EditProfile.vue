@@ -1,14 +1,14 @@
 <!-- src/views/Auth/EditProfile.vue -->
 <template>
     <ion-page>
-      <ion-header>
+      <AppHeader>
         <ion-toolbar>
           <ion-buttons slot="start">
             <ion-back-button default-href="/profile"></ion-back-button>
           </ion-buttons>
           <ion-title>Editar Perfil</ion-title>
         </ion-toolbar>
-      </ion-header>
+      </AppHeader>
   
       <ion-content class="ion-padding">
         <!-- Contenido del formulario de edición -->
@@ -25,9 +25,10 @@
   </template>
   
   <script setup lang="ts">
+import AppHeader from '@/layouts/partials/AppHeader.vue';
   import { useAuthStore } from '@/stores/auth';
   import { 
-    IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
+    IonPage, IonToolbar, IonTitle, IonContent,
     IonButtons, IonBackButton, IonItem, IonLabel, IonInput, IonButton
   } from '@ionic/vue';
   

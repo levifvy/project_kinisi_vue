@@ -1,11 +1,13 @@
 <template>
   <ion-button 
     @click="toggleTheme"
-    color="primary"
+    fill="clear"
     class="theme-toggle"
-    aria-label="Alternar tema"
+    :aria-label="themeStore.isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+    :title="themeStore.isDark ? 'Tema claro' : 'Tema oscuro'"
   >
     <ion-icon 
+      slot="icon-only"
       :icon="currentThemeIcon" 
       class="theme-icon"
     />
@@ -28,25 +30,20 @@ const toggleTheme = () => themeStore.toggleDarkMode();
 </script>
 
 <style scoped>
-/* Tus estilos se mantienen igual */
+/* Sin color propio: hereda el color de texto de la barra donde se coloca */
 .theme-toggle {
   --padding-start: 8px;
   --padding-end: 8px;
   --border-radius: 50%;
-  width: 48px;
-  height: 48px;
+  --color: inherit;
 }
 
 .theme-icon {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   transition: transform 0.3s ease;
 }
 
 .theme-toggle:hover .theme-icon {
   transform: rotate(20deg);
-}
-
-body.ion-palette-dark .theme-icon {
-  color: var(--ion-color-secondary);
 }
 </style>

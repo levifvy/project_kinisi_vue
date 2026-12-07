@@ -1,5 +1,6 @@
 <template>
   <ion-page>
+    <AppHeader />
 
      <!-- Mensaje intermitente -->
      <div v-if="showSizeReminder" class="size-reminder">
@@ -100,6 +101,7 @@
 </template>
 
 <script setup lang="ts">
+import AppHeader from '@/layouts/partials/AppHeader.vue';
 import { ref, computed, onBeforeUnmount } from 'vue';
 import {
   IonPage, IonContent, IonGrid, IonRow, IonCol, IonCard, IonCardHeader,
