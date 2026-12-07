@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
 import HomePage from '../views/HomePage.vue';
+import { useAuthStore } from '@/stores/auth';
 
 
 const routes: Array<RouteRecordRaw> = [
@@ -30,7 +31,8 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('@/views/CartPage.vue')
   },
   { 
-    path: '/profile', 
+    path: '/profile',
+    meta: { requiresAuth: true },
     component: () => import('@/views/ProfilePage.vue')
   },
   { 
@@ -42,11 +44,13 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('@/views/WishlistPage.vue')
   },
   { 
-    path: '/login', 
+    path: '/login',
+    meta: { guestOnly: true },
     component: () => import('@/views/Auth/LoginPage.vue')
   },
   { 
-    path: '/register', 
+    path: '/register',
+    meta: { guestOnly: true },
     component: () => import('@/views/Auth/RegisterPage.vue')
   },
   { 
@@ -55,6 +59,7 @@ const routes: Array<RouteRecordRaw> = [
   },
   {
     path: '/edit-profile',
+    meta: { requiresAuth: true },
     component: () => import('@/views/Auth/EditProfile.vue')
   },
   {
@@ -77,5 +82,21 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes
 })
+
+// Espera a que Firebase restaure la sesión antes de decidir el acceso
+router.beforeEach(async (to) => {
+  if (!to.meta.requiresAuth && !to.meta.guestOnly) return true;
+
+  const authStore = useAuthStore();
+  await authStore.init();
+
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    return { path: '/login', query: { redirect: to.fullPath } };
+  }
+  if (to.meta.guestOnly && authStore.isAuthenticated) {
+    return { path: '/profile' };
+  }
+  return true;
+});
 
 export default router
