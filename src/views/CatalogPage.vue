@@ -102,7 +102,7 @@
 
 <script setup lang="ts">
 import AppHeader from '@/layouts/partials/AppHeader.vue';
-import { ref, computed, onBeforeUnmount } from 'vue';
+import { ref, computed, watch, onBeforeUnmount } from 'vue';
 import {
   IonPage, IonContent, IonGrid, IonRow, IonCol, IonCard, IonCardHeader,
   IonCardTitle, IonCardSubtitle, IonChip, IonBadge, IonIcon, IonButton,
@@ -110,16 +110,26 @@ import {
 } from '@ionic/vue';
 import { bagAddOutline, checkmark } from 'ionicons/icons';
 import { useCartStore } from '@/stores/cart';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { products } from '@/data/products';
 import type { CartItem, Product } from '@/types';
 import FooterCustom from '@/layouts/partials/AppFooter.vue';
 
 const router = useRouter();
+const route = useRoute();
 const cartStore = useCartStore();
 
-const selectedCategory = ref('Todos');
 const categories = ['Todos', 'Jersey', 'Pantalones', 'Vestidos', 'Camisas', 'Accesorios', 'Zapatos','Sombreros'];
+const categoryFromQuery = () => {
+  const category = route.query.category;
+  return typeof category === 'string' && categories.includes(category) ? category : 'Todos';
+};
+// Permite llegar desde el inicio con una categoría ya elegida (/catalog?category=Vestidos)
+const selectedCategory = ref(categoryFromQuery());
+// La página queda en caché: se sincroniza cada vez que se vuelve a /catalog o cambia la consulta
+watch([() => route.path, () => route.query.category], () => {
+  if (route.path === '/catalog') selectedCategory.value = categoryFromQuery();
+});
 
 const selectedSizes = ref<{ [key: string]: string }>({}); // Cambiar number por string
 
