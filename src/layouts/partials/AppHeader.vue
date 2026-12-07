@@ -1,11 +1,13 @@
 <template>
   <ion-header class="app-header">
-    <!-- Barra de marca: logo, tema y sesión -->
+    <!-- Una sola barra: logo, pestañas de navegación, tema y sesión -->
     <ion-toolbar color="primary" class="brand-toolbar">
       <div slot="start" class="logo-section" @click="goToPresentation">
         <logo-component class="logo-img" />
         <span class="logo-text">Κίνηση</span>
       </div>
+
+      <NavBar />
 
       <ion-buttons slot="end" class="controls-section">
         <ThemeToggle />
@@ -34,9 +36,6 @@
         </template>
       </ion-buttons>
     </ion-toolbar>
-
-    <!-- Barra de navegación entre páginas -->
-    <NavBar />
 
     <!-- Barras propias de cada página (título, botón atrás...) -->
     <slot />
@@ -105,14 +104,22 @@ const logout = async () => {
   text-transform: none;
 }
 
-@media (max-width: 480px) {
-  .logo-text {
-    font-size: 1.2rem;
-  }
-
-  /* En móvil solo se muestra el icono */
+/* En pantallas medianas se ocultan los textos para dejar sitio a las pestañas */
+@media (max-width: 760px) {
+  .logo-text,
   .session-label {
     display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand-toolbar {
+    --padding-start: 0.5rem;
+    --padding-end: 0.25rem;
+  }
+
+  .controls-section {
+    gap: 0;
   }
 }
 </style>
