@@ -1,25 +1,24 @@
 <template>
-  <ion-toolbar color="secondary" class="nav-toolbar">
-    <ion-segment
-      :value="activeSegment"
-      class="nav-segment"
-      :scrollable="true"
+  <ion-segment
+    :value="activeSegment"
+    class="nav-segment"
+    :scrollable="true"
+  >
+    <ion-segment-button
+      v-for="item in navItems"
+      :key="item.value"
+      :value="item.value"
+      :title="item.label"
+      @click="navigateTo(item.path)"
     >
-      <ion-segment-button
-        v-for="item in navItems"
-        :key="item.value"
-        :value="item.value"
-        @click="navigateTo(item.path)"
-      >
-        <ion-icon :icon="item.icon" />
-        <ion-label class="nav-label">{{ item.label }}</ion-label>
-      </ion-segment-button>
-    </ion-segment>
-  </ion-toolbar>
+      <ion-icon :icon="item.icon" />
+      <ion-label class="nav-label">{{ item.label }}</ion-label>
+    </ion-segment-button>
+  </ion-segment>
 </template>
 
 <script setup lang="ts">
-import { IonToolbar, IonSegment, IonSegmentButton, IonIcon, IonLabel } from '@ionic/vue';
+import { IonSegment, IonSegmentButton, IonIcon, IonLabel } from '@ionic/vue';
 import {
   homeOutline,
   shirtOutline,
@@ -52,24 +51,46 @@ const navigateTo = (path: string) => {
 </script>
 
 <style scoped>
+/* Va dentro de la barra principal (AppHeader), sin barra propia */
 .nav-segment {
-  max-width: 800px;
+  max-width: 560px;
   margin: 0 auto;
   --background: transparent;
 }
 
 ion-segment-button {
-  --color: rgba(var(--ion-color-secondary-contrast-rgb), 0.75);
-  --color-checked: var(--ion-color-secondary-contrast);
-  --indicator-color: var(--ion-color-secondary-contrast);
-  --padding-top: 6px;
-  --padding-bottom: 6px;
-  min-width: 72px;
+  --color: rgba(var(--ion-color-primary-contrast-rgb), 0.75);
+  --color-checked: var(--ion-color-primary-contrast);
+  --indicator-color: var(--ion-color-primary-contrast);
+  --padding-top: 4px;
+  --padding-bottom: 4px;
+  --padding-start: 6px;
+  --padding-end: 6px;
+  min-width: 64px;
+  min-height: 52px;
   text-transform: none;
 }
 
+ion-segment-button ion-icon {
+  font-size: 1.2rem;
+  margin: 0;
+}
+
 .nav-label {
-  font-size: 0.75rem;
-  margin-top: 2px;
+  font-size: 0.7rem;
+  margin: 2px 0 0;
+}
+
+/* En pantallas estrechas solo iconos, para que todo quepa en una línea */
+@media (max-width: 640px) {
+  ion-segment-button {
+    min-width: 44px;
+    --padding-start: 4px;
+    --padding-end: 4px;
+  }
+
+  .nav-label {
+    display: none;
+  }
 }
 </style>
