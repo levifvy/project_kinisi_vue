@@ -1,284 +1,806 @@
 <template>
   <ion-page>
     <AppHeader />
-    <ion-content class="main-content">
-      <!-- Hero Section -->
-      <div class="hero-section">
-      <video autoplay muted loop playsinline class="hero-video">
-        <source src="/assets/hero-video.webm" type="video/webm">
-        <source src="/assets/hero-video-optimized.mp4" type="video/mp4">
-        <img src="/jersey_ambar.jpg" alt="Colección principal">
-      </video>
+    <ion-content class="home">
+      <!-- Portada: deja claro desde el primer vistazo que es ropa para bailar -->
+      <section class="hero">
+        <video autoplay muted loop playsinline class="hero-video" aria-hidden="true">
+          <source src="/assets/hero-video.webm" type="video/webm">
+          <source src="/assets/hero-video-optimized.mp4" type="video/mp4">
+        </video>
+        <div class="hero-shade"></div>
 
-        <div class="hero-content">
-          <h1 class="brand-title">Κίνηση</h1>
-          <p class="brand-subtitle">Donde el movimiento se encuentra con la elegancia</p>
-          <ion-button 
-            shape="round" 
-            class="cta-button"
-            @click="goToCatalog"
+        <div class="hero-inner">
+          <p class="eyebrow">Ropa y calzado para bailarines</p>
+          <h1 class="hero-title">
+            Viste tu <em>movimiento</em>.
+          </h1>
+          <p class="hero-text">
+            Prendas que se mueven contigo en la pista, el ensayo y el escenario.
+            De la salsa al tango, del salón al estudio urbano, en nuestra paleta violeta de noche.
+          </p>
+          <div class="hero-actions">
+            <ion-button shape="round" class="btn-primary" @click="goToCatalog()">
+              Comprar la colección
+              <ion-icon slot="end" :icon="arrowForward" />
+            </ion-button>
+            <ion-button shape="round" fill="outline" class="btn-ghost" @click="scrollToStyles">
+              Elegir por estilo
+            </ion-button>
+          </div>
+          <ul class="hero-perks">
+            <li><ion-icon :icon="cubeOutline" /> Envío 24-48 h</li>
+            <li><ion-icon :icon="swapHorizontalOutline" /> Cambio de talla gratis</li>
+            <li><ion-icon :icon="sparklesOutline" /> Tejidos con elasticidad</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Cinta con los estilos de baile -->
+      <div class="styles-ribbon" aria-label="Estilos de baile">
+        <div class="ribbon-track">
+          <span v-for="(style, i) in ribbonStyles" :key="i">{{ style }}</span>
+        </div>
+      </div>
+
+      <!-- Comprar por estilo de baile -->
+      <section ref="stylesSection" class="section">
+        <header class="section-head">
+          <p class="section-kicker">Encuentra tu look</p>
+          <h2 class="section-title">Compra por estilo de baile</h2>
+          <p class="section-lead">Cada baile pide algo distinto: caída, brillo, libertad o agarre. Empieza por el tuyo.</p>
+        </header>
+
+        <div class="styles-grid">
+          <button
+            v-for="style in danceStyles"
+            :key="style.name"
+            type="button"
+            class="style-card"
+            @click="goToCatalog(style.category)"
           >
-            Descubre la colección
-            <ion-icon :icon="arrowForward" slot="end"></ion-icon>
+            <img :src="style.image" :alt="style.name" loading="lazy">
+            <div class="style-info">
+              <span class="style-tag">{{ style.tag }}</span>
+              <h3>{{ style.name }}</h3>
+              <p>{{ style.description }}</p>
+              <span class="style-link">{{ style.linkLabel }} <ion-icon :icon="arrowForward" /></span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Los más elegidos -->
+      <section class="section section-alt">
+        <header class="section-head">
+          <p class="section-kicker">Listos para la pista</p>
+          <h2 class="section-title">Los favoritos de nuestros bailarines</h2>
+        </header>
+
+        <div class="products-grid">
+          <article
+            v-for="product in bestSellers"
+            :key="product.id"
+            class="product-card"
+            @click="goToProduct(product.id)"
+          >
+            <div class="product-media">
+              <img :src="product.image" :alt="product.name" loading="lazy">
+            </div>
+            <div class="product-body">
+              <span class="product-category">{{ product.category }}</span>
+              <h3 class="product-name">{{ product.name }}</h3>
+              <span class="product-price">{{ formatPrice(product.price) }}</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="center">
+          <ion-button shape="round" fill="outline" class="btn-outline" @click="goToCatalog()">
+            Ver todo el catálogo
+            <ion-icon slot="end" :icon="arrowForward" />
           </ion-button>
         </div>
-      </div>
+      </section>
 
-      <!-- Featured Products Grid -->
-      <div class="featured-section">
-        <h2 class="section-title">Colección Destacada</h2>
-        
-        <div class="products-grid">
-          <div 
-            v-for="product in featuredProducts"
-            :key="product.name" 
-            class="product-card"
-            :style="{ 'background-image': `url(${product.image})` }"
-          >
-            <div class="product-overlay">
-              <h3 class="product-title">{{ product.name }}</h3>
-              <ion-button fill="clear" class="shop-button" @click="goToCatalog">
-                Ver Detalles
-              </ion-button>
-            </div>
+      <!-- Por qué Κίνηση -->
+      <section class="section">
+        <header class="section-head">
+          <p class="section-kicker">Por qué Κίνηση</p>
+          <h2 class="section-title">Pensado para bailar, no solo para posar</h2>
+        </header>
+
+        <div class="values-grid">
+          <div v-for="value in values" :key="value.title" class="value-card">
+            <div class="value-icon"><ion-icon :icon="value.icon" /></div>
+            <h3>{{ value.title }}</h3>
+            <p>{{ value.text }}</p>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Value Propositions -->
-      <div class="value-section">
-        <div class="value-card">
-          <ion-icon :icon="shieldCheckmark" class="value-icon"></ion-icon>
-          <h3>Calidad Garantizada</h3>
-          <p>Materiales premium y acabados perfectos</p>
-        </div>
-        
-        <div class="value-card">
-          <ion-icon :icon="rocket" class="value-icon"></ion-icon>
-          <h3>Envío Express</h3>
-          <p>Recibe tu pedido en 24-48h</p>
-        </div>
-        
-        <div class="value-card">
-          <ion-icon :icon="leaf" class="value-icon"></ion-icon>
-          <h3>Sostenibilidad</h3>
-          <p>Producción eco-friendly</p>
-        </div>
-      </div>
+      <!-- Cierre de marca -->
+      <section class="manifesto">
+        <p class="manifesto-word" aria-hidden="true">Κίνηση</p>
+        <blockquote>
+          «Κίνηση» significa <em>movimiento</em> en griego.
+          Por eso cada prenda nace para acompañar un paso.
+        </blockquote>
+        <ion-button shape="round" class="btn-primary" @click="goToCatalog()">
+          Encuentra tu próxima prenda de baile
+        </ion-button>
+      </section>
+
       <FooterCustom class="global-footer" />
     </ion-content>
-    
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
 import { IonPage, IonContent, IonButton, IonIcon } from '@ionic/vue';
 import { useRouter } from 'vue-router';
-import { arrowForward, shieldCheckmark, rocket, leaf } from 'ionicons/icons';
+import {
+  arrowForward,
+  cubeOutline,
+  swapHorizontalOutline,
+  sparklesOutline,
+  bodyOutline,
+  footstepsOutline,
+  colorPaletteOutline,
+  refreshOutline
+} from 'ionicons/icons';
 import FooterCustom from '@/layouts/partials/AppFooter.vue';
 import AppHeader from '@/layouts/partials/AppHeader.vue';
+import { products } from '@/data/products';
 
 const router = useRouter();
-const goToCatalog = () => router.push('/catalog');
+const stylesSection = ref<HTMLElement | null>(null);
 
-const featuredProducts = [
-  { 
-    name: 'Vestidos Étereos', 
+const goToCatalog = (category?: string) =>
+  router.push(category ? { path: '/catalog', query: { category } } : '/catalog');
+const goToProduct = (id: number) => router.push({ name: 'ProductDetail', params: { id: String(id) } });
+const scrollToStyles = () => stylesSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+const priceFormatter = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+const formatPrice = (price: number) => priceFormatter.format(price);
+
+const baseStyles = ['Salsa', 'Bachata', 'Tango', 'Flamenco', 'Contemporáneo', 'Urbano', 'Swing', 'Bailes de salón'];
+// Se repite para que la cinta se desplace sin cortes
+const ribbonStyles = [...baseStyles, ...baseStyles];
+
+// Cada estilo apunta a una categoría real del catálogo
+const danceStyles = [
+  {
+    name: 'Salón y gala',
+    tag: 'Vals · Tango · Competición',
+    description: 'Vestidos con vuelo y caída para giros que se ven desde la última fila.',
     image: '/vestido_violeta.jpg',
-    category: 'vestidos'
+    category: 'Vestidos',
+    linkLabel: 'Ver vestidos'
   },
-  { 
-    name: 'Jerseys Premium', 
+  {
+    name: 'Latino',
+    tag: 'Salsa · Bachata · Kizomba',
+    description: 'Camisas satinadas y cortes ligeros que respiran en cada vuelta.',
+    image: '/camisa_violeta_hombre.jpg',
+    category: 'Camisas',
+    linkLabel: 'Ver camisas'
+  },
+  {
+    name: 'Urbano',
+    tag: 'Hip-hop · Commercial · Breaking',
+    description: 'Capas cómodas y holgadas para ensayar y salir del estudio igual de bien.',
     image: '/jersey_capucha.jpg',
-    category: 'jerseys'
+    category: 'Jersey',
+    linkLabel: 'Ver jerseys'
   },
-  { 
-    name: 'Calzado Urbano', 
-    image: '/zapatos_boreal.jpg',
-    category: 'zapatos'
+  {
+    name: 'Swing y escenario',
+    tag: 'Lindy hop · Charlestón · Show',
+    description: 'Sombreros y accesorios con brillo para rematar cualquier coreografía.',
+    image: '/sombrero_brillo_mujer.jpg',
+    category: 'Sombreros',
+    linkLabel: 'Ver sombreros'
+  }
+];
+
+const bestSellerIds = [1, 4, 22, 19];
+const bestSellers = bestSellerIds
+  .map(id => products.find(p => p.id === id))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p));
+
+const values = [
+  {
+    icon: bodyOutline,
+    title: 'Libertad de movimiento',
+    text: 'Patrones y tejidos que estiran contigo en giros, saltos y extensiones.'
   },
-  { 
-    name: 'Accesorios Únicos', 
-    image: '/collar_ebano.jpg',
-    category: 'accesorios'
+  {
+    icon: footstepsOutline,
+    title: 'De la clase al escenario',
+    text: 'Prendas para ensayar a diario y piezas especiales para tu actuación.'
   },
-  { 
-    name: 'Sombrero Vitalidad', 
-    image: '/sombrero_vitalidad.jpg',
-    category: 'sombreros'
+  {
+    icon: colorPaletteOutline,
+    title: 'Nuestra paleta violeta',
+    text: 'Tonos violeta oscuro que combinan entre sí y destacan bajo los focos.'
   },
-  { 
-    name: 'Bolso Comodidad', 
-    image: '/bolso_comodidad.jpg',
-    category: 'Accesorios'
+  {
+    icon: refreshOutline,
+    title: 'Cambios sin coste',
+    text: '¿No era tu talla? Te la cambiamos gratis para que no pierdas ni un ensayo.'
   }
 ];
 </script>
 
 <style scoped>
-.main-content {
-  --background: var(--ion-background-color);
+/* Paleta de la portada: violeta oscuro como color principal */
+.home {
+  --k-night: #12061f;
+  --k-plum: #2a0d45;
+  --k-violet: #4b1a7a;
+  --k-orchid: #c75aef;
+  --k-lilac: #d9d4ff;
+
+  --k-surface: #ffffff;
+  --k-surface-alt: #f5f1ff;
+  --k-card: #ffffff;
+  --k-text: #1f1430;
+  --k-muted: #5d5470;
+  --k-accent: #5a24d1;
+  --k-border: rgba(75, 26, 122, 0.12);
+
+  --background: var(--k-surface);
+  color: var(--k-text);
 }
 
-/* Hero Section */
-.hero-section {
+:root.ion-palette-dark .home {
+  --k-surface: #140a20;
+  --k-surface-alt: #1c0f2d;
+  --k-card: #251438;
+  --k-text: #f3eefc;
+  --k-muted: #b7abcb;
+  --k-accent: #c7a8ff;
+  --k-border: rgba(199, 168, 255, 0.14);
+}
+
+/* ---------- Portada ---------- */
+.hero {
   position: relative;
-  height: 70vh;
-  min-height: 500px;
-  overflow: hidden;
+  min-height: min(88vh, 760px);
   display: flex;
   align-items: center;
-  justify-content: center;
+  overflow: hidden;
+  background: var(--k-night);
+  color: #fff;
 }
 
 .hero-video {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  min-width: 100%;
-  min-height: 100%;
-  filter: brightness(0.7);
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  object-position: 70% center;
+  filter: saturate(0.85);
 }
 
-.hero-content {
+/* Degradado violeta oscuro: el texto se lee y el vídeo queda como ambiente */
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(18, 6, 31, 0.96) 0%, rgba(42, 13, 69, 0.88) 40%, rgba(42, 13, 69, 0.45) 75%, rgba(18, 6, 31, 0.35) 100%),
+    linear-gradient(0deg, rgba(18, 6, 31, 0.85) 0%, transparent 35%);
+}
+
+.hero-inner {
   position: relative;
   z-index: 1;
-  text-align: center;
-  color: white;
-  padding: 20px;
-  max-width: 800px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 5rem 2rem;
 }
 
-.brand-title {
-  font-size: 4rem;
-  font-weight: 300;
-  letter-spacing: 4px;
-  margin-bottom: 1rem;
-  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+.eyebrow,
+.section-kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin: 0 0 1rem;
 }
 
-.brand-subtitle {
-  font-size: 1.5rem;
-  margin-bottom: 2rem;
-  opacity: 0.9;
+.eyebrow {
+  color: var(--k-orchid);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
-.cta-button {
-  --background: var(--ion-color-primary);
-  --color: white;
-  --padding-top: 20px;
-  --padding-bottom: 20px;
-  --padding-start: 40px;
-  --padding-end: 40px;
+.eyebrow::before {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+}
+
+.hero-title {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  line-height: 1.02;
+  margin: 0 0 1.5rem;
+  max-width: 11ch;
+}
+
+.hero-title em {
+  font-style: italic;
+  background: linear-gradient(90deg, #e4c8ff, var(--k-orchid));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-text {
+  max-width: 34rem;
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.82);
+  margin: 0 0 2.25rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 2.5rem;
+}
+
+.btn-primary {
+  --background: linear-gradient(135deg, #6b2bd9, #8f29a9);
+  --background-hover: linear-gradient(135deg, #7a3de6, #a233bf);
+  --color: #fff;
+  --box-shadow: 0 10px 30px rgba(143, 41, 169, 0.45);
+  --padding-start: 1.75rem;
+  --padding-end: 1.5rem;
+  height: 52px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-size: 1rem;
+}
+
+.btn-ghost {
+  --border-color: rgba(255, 255, 255, 0.55);
+  --color: #fff;
+  --background-hover: rgba(255, 255, 255, 0.1);
+  --padding-start: 1.75rem;
+  --padding-end: 1.75rem;
+  height: 52px;
+  font-weight: 600;
+  text-transform: none;
+  font-size: 1rem;
+}
+
+.hero-perks {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.75rem;
+  margin: 0;
+  padding: 1.5rem 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  max-width: 40rem;
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.hero-perks li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hero-perks ion-icon {
+  color: var(--k-orchid);
   font-size: 1.1rem;
-  transition: transform 0.3s ease;
 }
 
-.cta-button:hover {
-  transform: translateY(-2px);
+/* ---------- Cinta de estilos ---------- */
+.styles-ribbon {
+  background: var(--k-violet);
+  color: #fff;
+  overflow: hidden;
+  padding: 0.95rem 0;
+  border-block: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Featured Products Grid */
-.featured-section {
-  padding: 4rem 2rem;
-  background: var(--ion-color-light);
+.ribbon-track {
+  display: flex;
+  width: max-content;
+  animation: ribbon 40s linear infinite;
+}
+
+.ribbon-track span {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: 1.2rem;
+  padding: 0 1.5rem;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 3rem;
+}
+
+.ribbon-track span::after {
+  content: '✦';
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--k-orchid);
+}
+
+@keyframes ribbon {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ribbon-track { animation: none; }
+}
+
+/* ---------- Secciones ---------- */
+.section {
+  padding: 5.5rem 2rem;
+  background: var(--k-surface);
+}
+
+.section-alt {
+  background: var(--k-surface-alt);
+}
+
+.section-head {
+  max-width: 1200px;
+  margin: 0 auto 3rem;
+}
+
+.section-kicker {
+  color: var(--k-accent);
 }
 
 .section-title {
-  text-align: center;
-  font-size: 2.5rem;
-  margin-bottom: 3rem;
-  color: var(--ion-text-color);
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  line-height: 1.15;
+  margin: 0;
+  color: var(--k-text);
 }
 
+.section-lead {
+  max-width: 38rem;
+  margin: 1rem 0 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--k-muted);
+}
+
+/* ---------- Estilos de baile ---------- */
+.styles-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.style-card {
+  position: relative;
+  aspect-ratio: 3 / 4.4;
+  border: 0;
+  padding: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  color: #fff;
+  background: var(--k-plum);
+  font: inherit;
+  box-shadow: 0 0 0 1px var(--k-border), 0 12px 30px rgba(42, 13, 69, 0.12);
+}
+
+.style-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+
+.style-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(18, 6, 31, 0) 35%, rgba(18, 6, 31, 0.92) 100%);
+}
+
+.style-card:hover img,
+.style-card:focus-visible img {
+  transform: scale(1.06);
+}
+
+.style-card:focus-visible {
+  outline: 3px solid var(--k-orchid);
+  outline-offset: 3px;
+}
+
+.style-info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 1.5rem;
+}
+
+.style-tag {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e4c8ff;
+  margin-bottom: 0.4rem;
+}
+
+.style-info h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 500;
+  font-size: 1.6rem;
+  margin: 0 0 0.5rem;
+}
+
+.style-info p {
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.82);
+  margin: 0 0 0.9rem;
+}
+
+.style-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  padding-bottom: 2px;
+}
+
+/* ---------- Productos ---------- */
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
   max-width: 1200px;
   margin: 0 auto;
 }
 
 .product-card {
-  aspect-ratio: 1;
-  background-size: cover;
-  background-position: center;
-  border-radius: 15px;
+  background: var(--k-card);
+  border-radius: 16px;
   overflow: hidden;
-  position: relative;
-  transition: transform 0.3s ease;
+  cursor: pointer;
+  border: 1px solid var(--k-border);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .product-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(42, 13, 69, 0.18);
 }
 
-.product-overlay {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 1.5rem;
-  background: linear-gradient(transparent, rgba(0,0,0,0.7));
-  color: white;
+.product-media {
+  aspect-ratio: 4 / 5;
+  background: #fff;
+  overflow: hidden;
 }
 
-.product-title {
-  font-size: 1.5rem;
-  margin-bottom: 0.5rem;
+.product-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.shop-button {
-  --color: white;
-  --background-hover: rgba(255,255,255,0.1);
-}
-
-/* Value Propositions */
-.value-section {
+.product-body {
+  padding: 1rem 1.15rem 1.25rem;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 2rem;
-  padding: 4rem 2rem;
-  background: var(--ion-color-medium-contrast);
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.product-category {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--k-muted);
+}
+
+.product-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--k-text);
+}
+
+.product-price {
+  font-weight: 600;
+  color: var(--k-accent);
+}
+
+.center {
+  text-align: center;
+  margin-top: 2.75rem;
+}
+
+.btn-outline {
+  --border-color: var(--k-accent);
+  --color: var(--k-accent);
+  --padding-start: 1.75rem;
+  --padding-end: 1.5rem;
+  height: 48px;
+  font-weight: 600;
+  text-transform: none;
+}
+
+/* ---------- Valores ---------- */
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .value-card {
-  flex: 1 1 300px;
-  text-align: center;
-  padding: 2rem;
-  background: var(--ion-color-light-shade);
-  border-radius: 15px;
-  transition: transform 0.3s ease;
-}
-
-.value-card:hover {
-  transform: translateY(-5px);
+  padding: 2rem 1.5rem;
+  border-radius: 16px;
+  background: var(--k-surface-alt);
+  border: 1px solid var(--k-border);
 }
 
 .value-icon {
-  font-size: 3rem;
-  color: var(--ion-color-primary);
-  margin-bottom: 1rem;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--k-violet), #8f29a9);
+  color: #fff;
+  font-size: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
-@media (max-width: 768px) {
-  .brand-title {
-    font-size: 2.5rem;
+.value-card h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+  color: var(--k-text);
+}
+
+.value-card p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--k-muted);
+}
+
+/* ---------- Manifiesto ---------- */
+.manifesto {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  padding: 6rem 2rem;
+  color: #fff;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(199, 90, 239, 0.25), transparent 50%),
+    linear-gradient(135deg, var(--k-night), var(--k-plum) 60%, var(--k-violet));
+}
+
+.manifesto-word {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(6rem, 22vw, 18rem);
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.04);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.manifesto blockquote {
+  position: relative;
+  max-width: 44rem;
+  margin: 0 auto 2.25rem;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  line-height: 1.4;
+}
+
+.manifesto blockquote em {
+  color: #e4c8ff;
+}
+
+/* ---------- Adaptación a pantallas ---------- */
+@media (max-width: 1024px) {
+  .styles-grid,
+  .products-grid,
+  .values-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
-  
-  .brand-subtitle {
+}
+
+@media (max-width: 640px) {
+  .hero {
+    min-height: auto;
+  }
+
+  .hero-inner {
+    padding: 3.5rem 1.25rem 3rem;
+  }
+
+  .hero-shade {
+    background: linear-gradient(180deg, rgba(18, 6, 31, 0.7) 0%, rgba(42, 13, 69, 0.9) 60%, rgba(18, 6, 31, 0.97) 100%);
+  }
+
+  .hero-text {
+    font-size: 1rem;
+  }
+
+  .hero-actions ion-button {
+    flex: 1 1 100%;
+  }
+
+  .section {
+    padding: 4rem 1.25rem;
+  }
+
+  .styles-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+
+  .style-card {
+    aspect-ratio: 3 / 4.6;
+  }
+
+  .style-info {
+    padding: 1rem;
+  }
+
+  .style-info h3 {
     font-size: 1.2rem;
   }
-  
+
+  .style-info p,
+  .style-tag {
+    display: none;
+  }
+
   .products-grid {
+    gap: 0.75rem;
+  }
+
+  .values-grid {
     grid-template-columns: 1fr;
   }
-  
-  .value-section {
-    flex-direction: column;
+
+  .manifesto {
+    padding: 4.5rem 1.25rem;
   }
 }
 </style>
