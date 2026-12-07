@@ -16,6 +16,7 @@ import App from './App.vue';
 import router from './router';
 import { createPinia } from 'pinia';
 import { useThemeStore } from './stores/theme';
+import { useAuthStore } from './stores/auth';
 
 // ======================
 // Importaciones de estilos
@@ -83,6 +84,8 @@ Object.entries(components).forEach(([name, component]) => {
 // Inicialización de la app
 // ======================
 useThemeStore(pinia).init();
+// Restaura la sesión de Firebase guardada para no perderla al recargar
+useAuthStore(pinia).init();
 
 router.isReady().then(() => {
   app.mount('#app');

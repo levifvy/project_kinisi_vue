@@ -17,11 +17,56 @@ export interface User {
   metadata?: UserMetadata;
 }
 
+// Promesa compartida de la primera comprobación de sesión de Firebase.
+// Vive fuera del estado para que no sea reactiva ni se serialice.
+let initPromise: Promise<void> | null = null;
+
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     currentUser: null as User | null,
+    // true cuando Firebase ya ha restaurado (o descartado) la sesión guardada
+    authReady: false,
   }),
+  getters: {
+    isAuthenticated: (state) => state.currentUser !== null,
+  },
   actions: {
+    /**
+     * Restaura la sesión persistida por Firebase y mantiene el store
+     * sincronizado con onAuthStateChanged. Es idempotente: las llamadas
+     * siguientes devuelven la misma promesa, que se resuelve cuando Firebase
+     * informa del estado inicial.
+     */
+    init(): Promise<void> {
+      if (!initPromise) {
+        initPromise = (async () => {
+          const [{ auth }, { onAuthStateChanged }] = await Promise.all([
+            import('@/firebase'),
+            import('firebase/auth'),
+          ]);
+          await new Promise<void>((resolve) => {
+            onAuthStateChanged(
+              auth,
+              (user) => {
+                this.setUser(user);
+                this.authReady = true;
+                resolve();
+              },
+              (error) => {
+                console.error('Error al restaurar la sesión:', error);
+                this.authReady = true;
+                resolve();
+              },
+            );
+          });
+        })().catch((error) => {
+          // Si Firebase no carga, la app sigue funcionando como invitado
+          console.error('No se pudo inicializar la autenticación:', error);
+          this.authReady = true;
+        });
+      }
+      return initPromise;
+    },
     setUser(user: FirebaseUser | null) {
       this.currentUser = user
         ? {
@@ -52,3 +97,8 @@ export const useAuthStore = defineStore('auth', {
     }
   }
 });
+
+// Solo para tests: permite volver a ejecutar init() con mocks nuevos
+export function resetAuthInit() {
+  initPromise = null;
+}

@@ -71,7 +71,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import {
   IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
   IonItem, IonLabel, IonInput, IonButton, IonSpinner, IonIcon, IonText
@@ -87,11 +87,23 @@ import {
 import { useAuthStore } from '@/stores/auth';
 
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
 const email = ref('');
 const password = ref('');
 const loading = ref(false);
 const errorMessage = ref('');
+
+// Tras iniciar sesión, vuelve a la página protegida que se pidió (?redirect=)
+// o al inicio. Solo se aceptan rutas internas para evitar redirecciones abiertas.
+const goAfterLogin = () => {
+  const redirect = route.query.redirect;
+  const target =
+    typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')
+      ? redirect
+      : '/home';
+  router.replace(target);
+};
 
 // Manejar login con email/contraseña
 const handleLogin = async () => {
@@ -105,7 +117,7 @@ const handleLogin = async () => {
     errorMessage.value = '';
     const { user } = await signInWithEmailAndPassword(auth, email.value, password.value);
     authStore.setUser(user);
-    router.push('/home');
+    goAfterLogin();
   } catch (error) {
     handleAuthError((error as { code?: string }).code ?? 'unknown');
   } finally {
@@ -118,7 +130,7 @@ const signInWithGoogle = async () => {
   try {
     const { user } = await signInWithPopup(auth, googleProvider);
     authStore.setUser(user);
-    router.push('/home');
+    goAfterLogin();
   } catch (error) {
     handleAuthError((error as { code?: string }).code ?? 'unknown');
   }
@@ -129,7 +141,7 @@ const signInWithFacebook = async () => {
   try {
     const { user } = await signInWithPopup(auth, new FacebookAuthProvider());
     authStore.setUser(user);
-    router.push('/home');
+    goAfterLogin();
   } catch (error) {
     handleAuthError((error as { code?: string }).code ?? 'unknown');
   }
