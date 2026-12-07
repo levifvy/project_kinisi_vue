@@ -10,24 +10,28 @@
       <ion-buttons slot="end" class="controls-section">
         <ThemeToggle />
 
-        <ion-button
-          v-if="authStore.isAuthenticated"
-          class="session-button"
-          aria-label="Cerrar sesión"
-          @click="logout"
-        >
-          <ion-icon slot="start" :icon="logOutOutline" />
-          <span class="session-label">Salir</span>
-        </ion-button>
-        <ion-button
-          v-else
-          class="session-button"
-          aria-label="Iniciar sesión"
-          @click="goToLogin"
-        >
-          <ion-icon slot="start" :icon="logInOutline" />
-          <span class="session-label">Entrar</span>
-        </ion-button>
+        <!-- Se espera a que Firebase restaure la sesión para no mostrar "Entrar" de más -->
+        <template v-if="authStore.authReady">
+          <!-- En Perfil ya hay un botón de cerrar sesión en su propia barra -->
+          <ion-button
+            v-if="authStore.isAuthenticated && !isProfilePage"
+            class="session-button"
+            aria-label="Cerrar sesión"
+            @click="logout"
+          >
+            <ion-icon slot="start" :icon="logOutOutline" />
+            <span class="session-label">Salir</span>
+          </ion-button>
+          <ion-button
+            v-else-if="!authStore.isAuthenticated"
+            class="session-button"
+            aria-label="Iniciar sesión"
+            @click="goToLogin"
+          >
+            <ion-icon slot="start" :icon="logInOutline" />
+            <span class="session-label">Entrar</span>
+          </ion-button>
+        </template>
       </ion-buttons>
     </ion-toolbar>
 
@@ -42,14 +46,18 @@
 <script setup lang="ts">
 import { IonHeader, IonToolbar, IonButtons, IonButton, IonIcon } from '@ionic/vue';
 import { logInOutline, logOutOutline } from 'ionicons/icons';
-import { useRouter } from 'vue-router';
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import ThemeToggle from '@/components/ThemeToggle.vue';
 import NavBar from '@/components/NavBar.vue';
 import LogoComponent from '@/components/LogoComponent.vue';
 import { useAuthStore } from '@/stores/auth';
 
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
+
+const isProfilePage = computed(() => route.path.startsWith('/profile'));
 
 const goToPresentation = () => router.push('/presentation');
 const goToLogin = () => router.push('/login');
@@ -57,10 +65,10 @@ const goToLogin = () => router.push('/login');
 const logout = async () => {
   try {
     await authStore.logout();
+    router.push('/login');
   } catch (error) {
     console.error('Error al cerrar sesión:', error);
   }
-  router.push('/login');
 };
 </script>
 
