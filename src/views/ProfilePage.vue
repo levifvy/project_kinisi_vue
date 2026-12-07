@@ -1,6 +1,6 @@
 <template>
   <ion-page>
-    <ion-header>
+    <AppHeader>
       <ion-toolbar class="profile-header">
         <ion-buttons slot="start">
           <ion-back-button default-href="/home" :color="themeStore.isDark ? 'light' : 'dark'"></ion-back-button>
@@ -12,7 +12,7 @@
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
-    </ion-header>
+    </AppHeader>
 
     <ion-content class="profile-content">
       <!-- Sección de información del usuario -->
@@ -116,10 +116,11 @@
 </template>
 
 <script setup lang="ts">
+import AppHeader from '@/layouts/partials/AppHeader.vue';
 import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { 
-  IonPage, IonHeader, IonToolbar, IonTitle, IonContent, 
+  IonPage, IonToolbar, IonTitle, IonContent, 
   IonAvatar, IonItem, IonLabel, IonList, IonButton, 
   IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent,
   IonBackButton, IonButtons, IonListHeader

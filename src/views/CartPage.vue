@@ -1,10 +1,10 @@
 <template>
   <ion-page>
-    <ion-header>
+    <AppHeader>
       <ion-toolbar>
         <ion-title>Carrito de Compras</ion-title>
       </ion-toolbar>
-    </ion-header>
+    </AppHeader>
 
     <ion-content>
       <div class="cart-container">
@@ -48,8 +48,9 @@
 </template>
 
 <script setup lang="ts">
+import AppHeader from '@/layouts/partials/AppHeader.vue';
 import {
-  IonPage, IonHeader, IonToolbar, IonTitle,
+  IonPage, IonToolbar, IonTitle,
   IonContent, IonButton
 } from '@ionic/vue';
 import { useRouter } from 'vue-router';

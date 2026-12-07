@@ -1,10 +1,10 @@
 <template>
   <ion-page>
-    <ion-header>
+    <AppHeader>
       <ion-toolbar>
         <ion-title>Confirmación de Compra</ion-title>
       </ion-toolbar>
-    </ion-header>
+    </AppHeader>
 
     <ion-content class="ion-padding">
       <!-- Datos del usuario -->
@@ -76,10 +76,11 @@
 </template>
 
 <script setup lang="ts">
+import AppHeader from '@/layouts/partials/AppHeader.vue';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { 
-  IonPage, IonHeader, IonToolbar, IonTitle, IonContent,
+  IonPage, IonToolbar, IonTitle, IonContent,
   IonCard, IonCardHeader, IonCardTitle, IonCardContent,
   IonList, IonItem, IonLabel, IonText, IonGrid, IonRow, IonCol, IonButton
 } from '@ionic/vue';

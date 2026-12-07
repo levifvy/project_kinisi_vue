@@ -1,6 +1,6 @@
 <template>
   <ion-page>
-    <ion-header>
+    <AppHeader>
       <ion-toolbar class="header-gradient">
         <ion-buttons slot="start">
           <ion-button @click="goBack" class="nav-button">
@@ -9,7 +9,7 @@
         </ion-buttons>
         <ion-title class="header-title">Detalles del Producto</ion-title>
       </ion-toolbar>
-    </ion-header>
+    </AppHeader>
 
     <ion-content>
       <div class="content-container">
@@ -116,8 +116,9 @@
 </template>
 
 <script setup lang="ts">
+import AppHeader from '@/layouts/partials/AppHeader.vue';
 import { 
-  IonPage, IonHeader, IonToolbar, IonTitle, IonContent, 
+  IonPage, IonToolbar, IonTitle, IonContent, 
   IonButton, IonButtons, IonIcon, IonSelect, IonSelectOption 
 } from '@ionic/vue';
 import { arrowBackOutline, alertCircle, bagAddOutline } from 'ionicons/icons';

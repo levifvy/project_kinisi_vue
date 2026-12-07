@@ -83,17 +83,16 @@ export const useAuthStore = defineStore('auth', {
         : null;
     },
     async logout() {
-      try {
-        // Import dinámico: Firebase solo se carga cuando se usa
-        const [{ auth }, { signOut }] = await Promise.all([
-          import('@/firebase'),
-          import('firebase/auth'),
-        ]);
-        await signOut(auth);
-      } finally {
-        this.currentUser = null;
-        localStorage.removeItem('authToken');
-      }
+      // Import dinámico: Firebase solo se carga cuando se usa
+      const [{ auth }, { signOut }] = await Promise.all([
+        import('@/firebase'),
+        import('firebase/auth'),
+      ]);
+      // Solo se limpia el estado local si Firebase cerró la sesión de verdad;
+      // si falla, el error llega a quien llamó y la sesión sigue coherente.
+      await signOut(auth);
+      this.currentUser = null;
+      localStorage.removeItem('authToken');
     }
   }
 });

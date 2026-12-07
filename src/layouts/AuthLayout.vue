@@ -1,5 +1,6 @@
 <template>
     <ion-page class="auth-layout">
+      <AppHeader />
       <ion-content class="auth-content">
         <div class="brand-section">
           <ion-img 
@@ -19,9 +20,10 @@
             </ion-col>
           </ion-row>
         </ion-grid>
+
+        <!-- El pie va dentro del contenido para que no ocupe media pantalla fija -->
+        <AppFooter />
       </ion-content>
-      
-      <AppFooter />
     </ion-page>
   </template>
   
@@ -35,6 +37,7 @@
     IonImg 
   } from '@ionic/vue';
   import AppFooter from '@/layouts/partials/AppFooter.vue';
+  import AppHeader from '@/layouts/partials/AppHeader.vue';
   </script>
   
   <style scoped>

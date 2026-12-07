@@ -1,5 +1,6 @@
 <template>
     <IonPage>
+      <AppHeader />
       <IonContent :fullscreen="true" class="presentation-container">
         <!-- Sección principal con grid responsivo -->
         <div class="main-grid">
@@ -51,6 +52,7 @@
   <script setup lang="ts">
   import { IonPage, IonContent, IonButton } from '@ionic/vue';
   import { useRouter } from 'vue-router';
+  import AppHeader from '@/layouts/partials/AppHeader.vue';
     
   const router = useRouter();
     
