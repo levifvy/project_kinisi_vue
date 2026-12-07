@@ -126,7 +126,8 @@ const categoryFromQuery = () => {
 };
 // Permite llegar desde el inicio con una categoría ya elegida (/catalog?category=Vestidos)
 const selectedCategory = ref(categoryFromQuery());
-watch(() => route.query.category, () => {
+// La página queda en caché: se sincroniza cada vez que se vuelve a /catalog o cambia la consulta
+watch([() => route.path, () => route.query.category], () => {
   if (route.path === '/catalog') selectedCategory.value = categoryFromQuery();
 });
 

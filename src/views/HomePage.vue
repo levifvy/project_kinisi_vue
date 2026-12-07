@@ -4,7 +4,7 @@
     <ion-content class="home">
       <!-- Portada: deja claro desde el primer vistazo que es ropa para bailar -->
       <section class="hero">
-        <video autoplay muted loop playsinline class="hero-video" aria-hidden="true">
+        <video autoplay muted loop playsinline poster="/assets/hero-poster.jpg" class="hero-video" aria-hidden="true">
           <source src="/assets/hero-video.webm" type="video/webm">
           <source src="/assets/hero-video-optimized.mp4" type="video/mp4">
         </video>
@@ -82,7 +82,12 @@
             v-for="product in bestSellers"
             :key="product.id"
             class="product-card"
+            role="link"
+            tabindex="0"
+            :aria-label="`${product.name}, ${formatPrice(product.price)}`"
             @click="goToProduct(product.id)"
+            @keydown.enter.prevent="goToProduct(product.id)"
+            @keydown.space.prevent="goToProduct(product.id)"
           >
             <div class="product-media">
               <img :src="product.image" :alt="product.name" loading="lazy">
@@ -597,9 +602,15 @@ const values = [
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-.product-card:hover {
+.product-card:hover,
+.product-card:focus-visible {
   transform: translateY(-4px);
   box-shadow: 0 18px 40px rgba(42, 13, 69, 0.18);
+}
+
+.product-card:focus-visible {
+  outline: 3px solid var(--k-accent);
+  outline-offset: 3px;
 }
 
 .product-media {
