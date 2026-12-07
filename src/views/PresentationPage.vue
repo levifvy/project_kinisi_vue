@@ -48,8 +48,9 @@
             <div class="frame-wrap">
               <div class="frame">
                 <video
+                  ref="videoRef"
                   class="frame-video"
-                  autoplay
+                  :autoplay="!prefersReducedMotion"
                   muted
                   loop
                   playsinline
@@ -96,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted, ref } from 'vue';
 import { IonPage, IonContent, IonButton, IonIcon } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { arrowForward, sparklesOutline, bodyOutline, leafOutline } from 'ionicons/icons';
@@ -104,6 +106,15 @@ import FooterCustom from '@/layouts/partials/AppFooter.vue';
 
 const router = useRouter();
 const goTo = (path: string) => router.push(path);
+
+// Si el sistema pide reducir el movimiento, el vídeo se queda quieto en el póster
+const prefersReducedMotion = typeof window !== 'undefined'
+  && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const videoRef = ref<HTMLVideoElement | null>(null);
+
+onMounted(() => {
+  if (prefersReducedMotion) videoRef.value?.pause();
+});
 
 const pillars = [
   {
