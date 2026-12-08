@@ -1,305 +1,350 @@
 <template>
-  <ion-footer class="main-footer" mode="ios">
-    <ion-toolbar class="footer-toolbar">
-      <ion-grid class="max-width-1200">
-        <ion-row class="footer-content">
-          <!-- Sección de Navegación -->
-          <ion-col size="12" size-md="3">
-            <div class="footer-section">
-              <h3 class="footer-heading">Descubrir</h3>
-              <nav class="footer-nav">
-                <a href="/catalog" class="footer-link">Catálogo</a>
-                <a href="/new-arrivals" class="footer-link">Nuevos Lanzamientos</a>
-                <a href="/collections" class="footer-link">Colecciones</a>
-                <a href="/sale" class="footer-link">Ofertas</a>
-              </nav>
-            </div>
-          </ion-col>
+  <!-- Pie compacto en la misma paleta violeta oscuro que la portada y la marca -->
+  <footer class="main-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <router-link to="/presentation" class="footer-brand" aria-label="Κίνηση, conoce la marca">
+          <logo-component class="brand-mark" aria-hidden="true" />
+          <span class="brand-copy">
+            <span class="brand-name">Κίνηση</span>
+            <span class="brand-tagline">Ropa para bailar · Barcelona</span>
+          </span>
+        </router-link>
 
-          <!-- Sección de Soporte -->
-          <ion-col size="12" size-md="3">
-            <div class="footer-section">
-              <h3 class="footer-heading">Soporte</h3>
-              <nav class="footer-nav">
-                <a href="/contact" class="footer-link">Contacto</a>
-                <a href="/shipping" class="footer-link">Envíos</a>
-                <a href="/returns" class="footer-link">Devoluciones</a>
-                <a href="/faq" class="footer-link">Preguntas Frecuentes</a>
-              </nav>
-            </div>
-          </ion-col>
+        <nav class="footer-nav" aria-label="Pie de página">
+          <router-link
+            v-for="link in links"
+            :key="link.to"
+            :to="link.to"
+            class="footer-link"
+          >
+            {{ link.label }}
+          </router-link>
+        </nav>
 
-          <!-- Sección Legal -->
-          <ion-col size="12" size-md="3">
-            <div class="footer-section">
-              <h3 class="footer-heading">Legal</h3>
-              <nav class="footer-nav">
-                <a href="/privacy" class="footer-link">Privacidad</a>
-                <a href="/terms" class="footer-link">Términos</a>
-                <a href="/cookies" class="footer-link">Cookies</a>
-                <a href="/ethics" class="footer-link">Ética</a>
-              </nav>
-            </div>
-          </ion-col>
+        <ul class="social-links" aria-label="Redes sociales">
+          <li v-for="social in socials" :key="social.label">
+            <a
+              :href="social.href"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="social-link"
+              :aria-label="social.label"
+              :title="social.label"
+            >
+              <ion-icon :icon="social.icon" aria-hidden="true" />
+            </a>
+          </li>
+        </ul>
+      </div>
 
-          <!-- Sección de Redes Sociales -->
-          <ion-col size="12" size-md="3">
-            <div class="footer-section">
-              <h3 class="footer-heading">Conectar</h3>
-              <div class="social-links">
-                <a href="https://instagram.com" target="_blank" class="social-link">
-                  <ion-icon :icon="logoInstagram" aria-label="Instagram" />
-                </a>
-                <a href="https://facebook.com" target="_blank" class="social-link">
-                  <ion-icon :icon="logoFacebook" aria-label="Facebook" />
-                </a>
-                <a href="https://pinterest.com" target="_blank" class="social-link">
-                  <ion-icon :icon="logoPinterest" aria-label="Pinterest" />
-                </a>
-                <a href="https://tiktok.com" target="_blank" class="social-link">
-                  <ion-icon :icon="logoTiktok" aria-label="TikTok" />
-                </a>
-              </div>
-            </div>
-          </ion-col>
-        </ion-row>
-
-        <!-- Copyright y Marca -->
-        <ion-row class="footer-bottom">
-          <ion-col size="12">
-            <div class="copyright-container">
-              <div class="brand-logo">
-                <span class="brand-text">Κίνηση</span>
-                <div class="decorative-line"></div>
-              </div>
-              <p class="copyright-text">
-                © {{ currentYear }} Todos los derechos reservados<br>
-                Crafted with <ion-icon :icon="heart" class="heart-icon" /> in Barcelona
-              </p>
-            </div>
-          </ion-col>
-        </ion-row>
-      </ion-grid>
-    </ion-toolbar>
-  </ion-footer>
+      <div class="footer-bottom">
+        <p class="copyright">
+          © {{ currentYear }} Κίνηση · Hecho con
+          <ion-icon :icon="heart" class="heart-icon" aria-label="amor" />
+          en Barcelona
+        </p>
+        <button type="button" class="to-top" aria-label="Volver arriba" @click="scrollToTop">
+          <span class="to-top-label">Volver arriba</span>
+          <ion-icon :icon="arrowUp" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  </footer>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import {
-  IonFooter,
-  IonToolbar,
-  IonGrid,
-  IonRow,
-  IonCol,
-  IonIcon,
-} from '@ionic/vue';
+import { IonIcon } from '@ionic/vue';
 import {
   logoInstagram,
   logoFacebook,
   logoPinterest,
   logoTiktok,
-  heart
+  heart,
+  arrowUp
 } from 'ionicons/icons';
+import LogoComponent from '@/components/LogoComponent.vue';
 
-const currentYear = ref<number>(new Date().getFullYear());
+const currentYear = new Date().getFullYear();
+
+// Solo páginas que existen en la app
+const links = [
+  { to: '/home', label: 'Inicio' },
+  { to: '/catalog', label: 'Colección' },
+  { to: '/presentation', label: 'Nuestra historia' },
+  { to: '/wishlist', label: 'Lista de deseos' },
+  { to: '/profile', label: 'Mi cuenta' }
+];
+
+const socials = [
+  { label: 'Instagram', href: 'https://instagram.com', icon: logoInstagram },
+  { label: 'TikTok', href: 'https://tiktok.com', icon: logoTiktok },
+  { label: 'Pinterest', href: 'https://pinterest.com', icon: logoPinterest },
+  { label: 'Facebook', href: 'https://facebook.com', icon: logoFacebook }
+];
+
+// El pie vive dentro de un ion-content: se sube con su propio scroll
+const scrollToTop = (event: MouseEvent) => {
+  const content = (event.currentTarget as HTMLElement).closest('ion-content') as
+    | (HTMLElement & { scrollToTop?: (duration?: number) => Promise<void> })
+    | null;
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (content?.scrollToTop) {
+    content.scrollToTop(reduceMotion ? 0 : 400);
+  } else {
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
+};
 </script>
 
 <style scoped>
-/* Fondo del footer con degradado desde #8F29A9 hasta #EF58F7 */
 .main-footer {
-  --background: linear-gradient(135deg, #8F29A9 0%, #EF58F7 100%);
-  background: var(--background); /* Añade esta línea */
-  color: #D9D4FF;
+  --f-night: #12061f;
+  --f-plum: #2a0d45;
+  --f-orchid: #c75aef;
+  --f-lilac: #c7a8ff;
+  --f-text: #f3eefc;
+  --f-muted: #b7abcb;
+  --f-line: rgba(199, 168, 255, 0.14);
+
+  position: relative;
   margin-top: auto;
-  position: relative;
-  z-index: 10;
-  border-top: 2px solid rgba(0, 0, 0, 0.1);
+  color: var(--f-text);
+  background:
+    radial-gradient(ellipse 60% 120% at 100% 0%, rgba(199, 90, 239, 0.16), transparent 60%),
+    linear-gradient(135deg, var(--f-night) 0%, var(--f-plum) 100%);
+  overflow: hidden;
 }
 
-.footer-toolbar {
-  --background: transparent;
-  --border-width: 0;
-  background: transparent !important; /* Fuerza transparencia */
-  --padding-top: 2.5rem;
-  --padding-bottom: 2rem;
-  position: relative;
-  z-index: 2;
-}
-
-/* Añadimos este pseudo-elemento para el degradado */
+/* Filo de luz arriba que enlaza con el resto de secciones */
 .main-footer::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, #8F29A9 0%, #EF58F7 100%);
-  z-index: 1;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--f-orchid) 30%, var(--f-lilac) 70%, transparent);
+  opacity: 0.7;
 }
 
-.footer-content,
-.footer-bottom {
-  position: relative;
-  z-index: 3;
+.footer-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 1.5rem 2rem calc(1rem + var(--ion-safe-area-bottom, 0px));
 }
 
-/* Actualizamos el z-index del contenido */
-.max-width-1200 {
-  max-width: 1200px;
+/* ---------- Fila principal ---------- */
+.footer-top {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem 2rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid var(--f-line);
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: inherit;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  /* Halo claro para que el círculo morado del logo se lea sobre el fondo oscuro */
+  box-shadow: 0 0 0 2px rgba(199, 168, 255, 0.35), 0 0 18px rgba(199, 90, 239, 0.35);
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-name {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  font-size: 1.35rem;
+  letter-spacing: 0.5px;
+}
+
+.brand-tagline {
+  font-size: 0.75rem;
+  color: var(--f-muted);
+  letter-spacing: 0.3px;
+}
+
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.35rem;
   margin: 0 auto;
 }
 
-.footer-content {
-  padding-bottom: 2rem;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-  margin-bottom: 1.5rem;
-}
-
-.footer-section {
-  margin-bottom: 2rem;
-}
-
-/* Encabezados usando #D9D4FF  */
-.footer-heading {
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #FFFFFF;  /* Cambiar a blanco puro */
-  text-shadow: 0 2px 4px rgba(90, 36, 209, 0.3); /* Sombra más pronunciada */
-  margin-bottom: 1.5rem;
-  padding-left: 1.2rem;
-  position: relative;
-  display: inline-block;
-  background: rgba(255, 255, 255, 0.1); /* Fondo sutil para destacar */
-  padding: 0.8rem 1.5rem;
-  border-radius: 8px;
-}
-
-.footer-heading::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 4px;
-  height: 80%;  /* Aumentar altura */
-  background: #9D85FF;  /* Cambiar color a más vibrante */
-  border-radius: 2px;
-  box-shadow: 0 2px 4px rgba(157, 133, 255, 0.3); /* Añadir sombra */
-}
-
-/* Añadimos efecto hover para mejor interacción */
-.footer-heading:hover {
-  background: rgba(255, 255, 255, 0.15);
-  transform: translateY(-2px);
-  transition: all 0.3s ease;
-}
-
-/* Enlaces con color de la paleta (#9D85FF) */
-.footer-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-}
-
 .footer-link {
-  color: #D9D4FF; /* Mantener color original */
-  background: rgba(255, 255, 255, 0.05); /* Fondo sutil */
+  color: var(--f-muted);
   text-decoration: none;
-  font-size: 0.95rem;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  padding: 0.4rem 1rem;
-  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  transition: color 0.2s ease, background 0.2s ease;
 }
 
-.footer-link:hover {
-  background: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 2px 8px rgba(101, 16, 118, 0.2);
-  color: #FFFFFF; /* Blanco al hover */
-  transform: translateX(5px);
+.footer-link:hover,
+.footer-link.router-link-active {
+  color: var(--f-text);
+  background: rgba(199, 168, 255, 0.1);
 }
 
-/* Redes Sociales usando #D9D4FF con sutiles sombras */
 .social-links {
-  color: #D9D4FF;
-  filter: drop-shadow(0 2px 4px rgba(101, 16, 118, 0.2));
   display: flex;
-  gap: 1.5rem;
-  margin-top: 1rem;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex-shrink: 0;
 }
 
 .social-link {
-  color: #D9D4FF;
-  font-size: 1.6rem;
-  transition: all 0.3s ease;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--f-line);
+  color: var(--f-text);
+  font-size: 1.05rem;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .social-link:hover {
-  color: #C75AEF;
-  filter: drop-shadow(0 3px 6px rgba(199, 90, 239, 0.3));
-  transform: translateY(-2px);
+  background: var(--f-orchid);
+  border-color: var(--f-orchid);
+  color: var(--f-night);
 }
 
+/* ---------- Línea inferior ---------- */
 .footer-bottom {
-  text-align: center;
-}
-
-.brand-logo {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.8rem;
-  margin-bottom: 1.5rem;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.85rem;
 }
 
-.brand-text {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.8rem;
-  letter-spacing: 1px;
-  color: #FFFFFF; /* Blanco para mejor contraste */
-  text-shadow: 0 2px 4px rgba(90, 36, 209, 0.3);
-}
-
-.decorative-line {
-  width: 40px;
-  height: 2px;
-  background: linear-gradient(90deg, #C75AEF 0%, #9D85FF 100%);
-}
-
-.copyright-text {
-  font-size: 0.85rem;
-  opacity: 0.8;
-  line-height: 1.6;
+.copyright {
   margin: 0;
+  font-size: 0.8rem;
+  color: var(--f-muted);
 }
 
 .heart-icon {
-  color: red; /* #FF69B4 Rosa más vibrante */
-  vertical-align: middle;
-  filter: drop-shadow(0 2px 2px rgba(255, 105, 180, 0.3));
-  margin: 0 0.2rem;
+  color: var(--f-orchid);
+  vertical-align: -2px;
+  margin: 0 0.1rem;
 }
 
-@media (max-width: 768px) {
-  .footer-content {
-    gap: 2rem;
+.to-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 0;
+  background: transparent;
+  color: var(--f-lilac);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.3rem 0;
+}
+
+.to-top:hover {
+  color: var(--f-text);
+}
+
+.footer-link:focus-visible,
+.social-link:focus-visible,
+.to-top:focus-visible,
+.footer-brand:focus-visible {
+  outline: 2px solid var(--f-lilac);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-link,
+  .social-link {
+    transition: none;
   }
-  
-  .footer-section {
-    text-align: center;
+}
+
+/* ---------- Tableta: la navegación pasa a su propia línea ---------- */
+@media (max-width: 960px) {
+  .footer-top {
+    flex-wrap: wrap;
+    justify-content: space-between;
   }
 
-  .footer-heading::before {
+  .footer-nav {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    margin: 0 0 0 -0.75rem;
+  }
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 560px) {
+  .footer-inner {
+    padding: 1.25rem 1rem calc(0.85rem + var(--ion-safe-area-bottom, 0px));
+  }
+
+  .footer-top {
+    gap: 0.9rem;
+    padding-bottom: 0.9rem;
+  }
+
+  .brand-tagline {
     display: none;
   }
 
-  .footer-link {
-    justify-content: center;
+  .social-link {
+    width: 34px;
+    height: 34px;
   }
 
-  .social-links {
+  .footer-nav {
     justify-content: center;
+    margin: 0;
+  }
+
+  .footer-link {
+    font-size: 0.85rem;
+    padding: 0.3rem 0.6rem;
+  }
+
+  .copyright {
+    font-size: 0.75rem;
+  }
+
+  /* En móvil la flecha sola, en un círculo, para no partir la línea */
+  .to-top {
+    flex-shrink: 0;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--f-line);
+    border-radius: 50%;
+  }
+
+  .to-top-label {
+    display: none;
   }
 }
 </style>
