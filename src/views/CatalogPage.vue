@@ -701,6 +701,11 @@ const addToCart = async (product: Product) => {
     transition: none;
     animation: none;
   }
+
+  .product-card:hover,
+  .product-card:hover .media-img {
+    transform: none;
+  }
 }
 </style>
 

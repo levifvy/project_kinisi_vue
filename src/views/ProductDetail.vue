@@ -141,6 +141,8 @@ const quantity = ref<number>(1);
 onMounted(() => {
   const productId = Number(route.params.id);
   product.value = products.find(p => p.id === productId) || null;
+  // Las prendas de talla única no obligan a elegir nada, igual que en el catálogo
+  if (product.value?.sizes.length === 1) selectedSize.value = product.value.sizes[0];
 });
 
 const adjustQuantity = (delta: number) => {
