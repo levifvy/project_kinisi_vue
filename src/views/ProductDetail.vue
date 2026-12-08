@@ -50,7 +50,9 @@
                   class="size"
                   :class="{ selected: selectedSize === size }"
                   :aria-checked="selectedSize === size"
+                  :tabindex="isTabStop(size) ? 0 : -1"
                   @click="chooseSize(size)"
+                  @keydown="onSizeKey($event, size)"
                 >
                   {{ size }}
                 </button>
@@ -70,15 +72,17 @@
                   </button>
                 </div>
 
-                <button v-if="inCart" type="button" class="cart-btn in-cart" @click="router.push({ name: 'CartPage' })">
-                  <ion-icon :icon="checkmark" aria-hidden="true" />
-                  <span>En el carrito · Ver carrito</span>
-                </button>
-                <button v-else type="button" class="cart-btn" @click="addToCart">
+                <button type="button" class="cart-btn" @click="addToCart">
                   <ion-icon :icon="bagAddOutline" aria-hidden="true" />
                   <span>Añadir al carrito<span class="btn-total"> · {{ formatPrice(product.price * quantity) }}</span></span>
                 </button>
               </div>
+              <!-- Si ya está en el carrito se puede seguir añadiendo unidades -->
+              <p v-if="inCart" class="in-cart-note">
+                <ion-icon :icon="checkmark" aria-hidden="true" />
+                Ya tienes la talla {{ selectedSize }} en el carrito.
+                <router-link :to="{ name: 'CartPage' }">Ver carrito</router-link>
+              </p>
             </div>
 
             <div v-if="product.description" class="description">
@@ -146,6 +150,24 @@ const formatPrice = (price: number) => priceFormat.format(price);
 const chooseSize = (size: string) => {
   selectedSize.value = size;
   sizeHint.value = false;
+};
+
+// Grupo de radio accesible: una sola parada de Tab y flechas para moverse
+const isTabStop = (size: string) =>
+  selectedSize.value ? selectedSize.value === size : product.value?.sizes[0] === size;
+
+const onSizeKey = (event: KeyboardEvent, size: string) => {
+  const sizes = product.value?.sizes ?? [];
+  const keys: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+  let next: number | undefined;
+  if (event.key in keys) next = (sizes.indexOf(size) + keys[event.key] + sizes.length) % sizes.length;
+  else if (event.key === 'Home') next = 0;
+  else if (event.key === 'End') next = sizes.length - 1;
+  if (next === undefined) return;
+  event.preventDefault();
+  chooseSize(sizes[next]);
+  const group = (event.currentTarget as HTMLElement).parentElement;
+  (group?.children[next] as HTMLElement | undefined)?.focus();
 };
 
 const adjustQuantity = (delta: number) => {
@@ -465,14 +487,26 @@ const goBack = () => {
   transform: scale(0.98);
 }
 
-.cart-btn.in-cart {
-  background: transparent;
-  color: var(--k-accent);
-  border: 1.5px solid var(--k-accent);
-  box-shadow: none;
+.in-cart-note {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  color: var(--k-muted);
 }
 
-:root.ion-palette-dark .cart-btn:not(.in-cart) {
+.in-cart-note ion-icon {
+  color: var(--k-accent);
+}
+
+.in-cart-note a {
+  color: var(--k-accent);
+  font-weight: 600;
+}
+
+:root.ion-palette-dark .cart-btn {
   background: linear-gradient(135deg, #7a3de6, #a233bf);
 }
 
@@ -572,6 +606,17 @@ const goBack = () => {
     height: 52px;
     font-size: 0.95rem;
     padding: 0 0.75rem;
+  }
+}
+
+/* Móviles bajos: la foto cede sitio para que las tallas sigan a la vista */
+@media (max-width: 860px) and (max-height: 700px) {
+  .gallery {
+    height: 30vh;
+  }
+
+  .buy {
+    gap: 1rem;
   }
 }
 
