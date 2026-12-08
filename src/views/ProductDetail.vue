@@ -1,113 +1,98 @@
 <template>
   <ion-page>
-    <AppHeader>
-      <ion-toolbar class="header-gradient">
-        <ion-buttons slot="start">
-          <ion-button @click="goBack" class="nav-button">
-            <ion-icon :icon="arrowBackOutline"></ion-icon>
-          </ion-button>
-        </ion-buttons>
-        <ion-title class="header-title">Detalles del Producto</ion-title>
-      </ion-toolbar>
-    </AppHeader>
+    <AppHeader />
 
-    <ion-content>
-      <div class="content-container">
-        <div v-if="product" class="product-detail-container">
-          <!-- Sección Principal -->
-          <div class="main-content-wrapper">
-            <!-- Columna Imagen -->
-            <div class="image-section">
-              <div class="image-container">
-                <img :src="product.image" :alt="product.name" class="product-image">
+    <ion-content class="detail">
+      <div v-if="product" class="detail-inner">
+        <!-- Migas: sustituyen a la barra "Detalles del Producto" -->
+        <nav class="crumbs" aria-label="Ruta">
+          <button type="button" class="crumb-back" @click="goBack">
+            <ion-icon :icon="arrowBackOutline" aria-hidden="true" />
+            <span>Ropa</span>
+          </button>
+          <span class="crumb-sep" aria-hidden="true">/</span>
+          <router-link class="crumb-link" :to="{ path: '/catalog', query: { category: product.category } }">
+            {{ product.category }}
+          </router-link>
+        </nav>
+
+        <div class="layout">
+          <figure class="gallery">
+            <img :src="product.image" :alt="product.name" class="gallery-img" />
+          </figure>
+
+          <section class="buy" aria-labelledby="product-name">
+            <p class="kicker">{{ product.category }}</p>
+            <h1 id="product-name" class="name">{{ product.name }}</h1>
+            <p class="price">{{ formatPrice(product.price) }}</p>
+
+            <!-- Talla: el paso principal, justo bajo el precio -->
+            <div class="block">
+              <div class="block-head">
+                <span id="size-label" class="block-title">Talla</span>
+                <span class="block-note" :class="{ warn: sizeHint }" aria-live="polite">
+                  <template v-if="sizeHint">Elige una talla para continuar</template>
+                  <template v-else-if="selectedSize">Seleccionada: {{ selectedSize }}</template>
+                  <template v-else>Elige tu talla</template>
+                </span>
               </div>
-            </div>
-
-            <!-- Columna Detalles -->
-            <div class="details-section">
-              <h1 class="product-name">{{ product.name }}</h1>
-              
-              <div class="price-section">
-                <span class="product-price">€ {{ product.price.toFixed(2) }}</span>
-                <span class="product-category">{{ product.category }}</span>
-              </div>
-
-              <div class="description-section">
-                <h3 class="section-title">Descripción</h3>
-                <p class="product-description">{{ product.description }}</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Selectores de Talla y Cantidad -->
-          <div class="selection-container">
-            <div class="selection-wrapper">
-              <div class="size-selector">
-                <ion-select
-                  v-model="selectedSize"
-                  placeholder="Seleccione talla"
-                  interface="action-sheet"
-                  class="custom-select"
+              <div
+                class="sizes"
+                :class="{ 'needs-size': sizeHint }"
+                role="radiogroup"
+                aria-labelledby="size-label"
+              >
+                <button
+                  v-for="size in product.sizes"
+                  :key="size"
+                  type="button"
+                  role="radio"
+                  class="size"
+                  :class="{ selected: selectedSize === size }"
+                  :aria-checked="selectedSize === size"
+                  @click="chooseSize(size)"
                 >
-                  <ion-select-option 
-                    v-for="size in product.sizes" 
-                    :key="size" 
-                    :value="size"
-                  >
-                    {{ size }}
-                  </ion-select-option>
-                </ion-select>
-              </div>
-
-              <div class="quantity-selector">
-                <div class="quantity-controls">
-                  <ion-button 
-                    fill="clear" 
-                    @click="adjustQuantity(-1)" 
-                    :disabled="quantity <= 1"
-                    class="quantity-button"
-                  >
-                    -
-                  </ion-button>
-                  <span class="quantity-display">{{ quantity }}</span>
-                  <ion-button 
-                    fill="clear" 
-                    @click="adjustQuantity(1)" 
-                    class="quantity-button"
-                  >
-                    +
-                  </ion-button>
-                </div>
+                  {{ size }}
+                </button>
               </div>
             </div>
-          </div>
 
-          <!-- Botón de Acción -->
-          <ion-button 
-            expand="block" 
-            @click="addToCart"
-            :disabled="!selectedSize"
-            class="add-to-cart-button"
-          >
-            <ion-icon :icon="bagAddOutline" class="button-icon"></ion-icon>
-            Añadir al Carrito ({{ quantity }})
-          </ion-button>
-        </div>
+            <div class="block">
+              <span id="qty-label" class="block-title">Cantidad</span>
+              <div class="purchase">
+                <div class="stepper" role="group" aria-labelledby="qty-label">
+                  <button type="button" aria-label="Quitar una unidad" :disabled="quantity <= 1" @click="adjustQuantity(-1)">
+                    <ion-icon :icon="removeOutline" aria-hidden="true" />
+                  </button>
+                  <span class="stepper-value" aria-live="polite">{{ quantity }}</span>
+                  <button type="button" aria-label="Añadir una unidad" @click="adjustQuantity(1)">
+                    <ion-icon :icon="addOutline" aria-hidden="true" />
+                  </button>
+                </div>
 
-        <!-- Mensaje de producto no encontrado -->
-        <div v-else class="not-found-container">
-          <div class="error-message">
-            <ion-icon :icon="alertCircle" class="error-icon"></ion-icon>
-            <h2 class="error-title">Producto no encontrado</h2>
-            <ion-button 
-              @click="goBack" 
-              fill="clear" 
-              class="back-button"
-            >
-              Volver al catálogo
-            </ion-button>
-          </div>
+                <button v-if="inCart" type="button" class="cart-btn in-cart" @click="router.push({ name: 'CartPage' })">
+                  <ion-icon :icon="checkmark" aria-hidden="true" />
+                  <span>En el carrito · Ver carrito</span>
+                </button>
+                <button v-else type="button" class="cart-btn" @click="addToCart">
+                  <ion-icon :icon="bagAddOutline" aria-hidden="true" />
+                  <span>Añadir al carrito<span class="btn-total"> · {{ formatPrice(product.price * quantity) }}</span></span>
+                </button>
+              </div>
+            </div>
+
+            <div v-if="product.description" class="description">
+              <h2 class="block-title">Descripción</h2>
+              <p>{{ product.description }}</p>
+            </div>
+          </section>
         </div>
+      </div>
+
+      <div v-else class="not-found">
+        <ion-icon :icon="alertCircle" class="not-found-icon" aria-hidden="true" />
+        <h1>Producto no encontrado</h1>
+        <button type="button" class="cart-btn" @click="goBack">Volver al catálogo</button>
       </div>
 
       <FooterCustom class="global-footer" />
@@ -117,15 +102,13 @@
 
 <script setup lang="ts">
 import AppHeader from '@/layouts/partials/AppHeader.vue';
-import { 
-  IonPage, IonToolbar, IonTitle, IonContent, 
-  IonButton, IonButtons, IonIcon, IonSelect, IonSelectOption 
-} from '@ionic/vue';
-import { arrowBackOutline, alertCircle, bagAddOutline } from 'ionicons/icons';
-import { ref, onMounted } from 'vue';
+import { IonPage, IonContent, IonIcon, toastController } from '@ionic/vue';
+import {
+  arrowBackOutline, alertCircle, bagAddOutline, checkmark, addOutline, removeOutline
+} from 'ionicons/icons';
+import { ref, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useCartStore } from '@/stores/cart';
-import { alertController } from '@ionic/vue';
 import { products } from '@/data/products';
 import type { Product, CartItem } from '@/types';
 import FooterCustom from '@/layouts/partials/AppFooter.vue';
@@ -135,53 +118,63 @@ const route = useRoute();
 const cartStore = useCartStore();
 
 const product = ref<Product | null>(null);
-const selectedSize = ref<string>('');
-const quantity = ref<number>(1);
+const selectedSize = ref('');
+const quantity = ref(1);
+const sizeHint = ref(false);
 
-onMounted(() => {
-  const productId = Number(route.params.id);
-  product.value = products.find(p => p.id === productId) || null;
-  // Las prendas de talla única no obligan a elegir nada, igual que en el catálogo
-  if (product.value?.sizes.length === 1) selectedSize.value = product.value.sizes[0];
-});
+// Se recarga al cambiar de producto (Ionic puede reutilizar la página)
+watch(
+  () => route.params.id,
+  id => {
+    if (route.name !== 'ProductDetail') return;
+    product.value = products.find(p => p.id === Number(id)) || null;
+    quantity.value = 1;
+    sizeHint.value = false;
+    // Las prendas de talla única no obligan a elegir nada
+    selectedSize.value = product.value?.sizes.length === 1 ? product.value.sizes[0] : '';
+  },
+  { immediate: true }
+);
+
+const inCart = computed(
+  () => !!product.value && !!selectedSize.value && cartStore.isItemInCart(product.value.id, selectedSize.value)
+);
+
+const priceFormat = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+const formatPrice = (price: number) => priceFormat.format(price);
+
+const chooseSize = (size: string) => {
+  selectedSize.value = size;
+  sizeHint.value = false;
+};
 
 const adjustQuantity = (delta: number) => {
   quantity.value = Math.max(1, quantity.value + delta);
 };
 
 const addToCart = async () => {
+  if (!product.value) return;
   if (!selectedSize.value) {
-    const alert = await alertController.create({
-      header: 'Selección requerida',
-      message: 'Por favor seleccione una talla',
-      buttons: ['OK']
-    });
-    return alert.present();
+    // Se señala el selector de tallas en lugar de abrir una alerta
+    sizeHint.value = true;
+    return;
   }
 
-  if (product.value) {
-    const cartItem: CartItem = {
-      ...product.value,
-      quantity: quantity.value,
-      selectedSize: selectedSize.value
-    };
+  const cartItem: CartItem = {
+    ...product.value,
+    quantity: quantity.value,
+    selectedSize: selectedSize.value
+  };
+  cartStore.addItem(cartItem);
 
-    cartStore.addItem(cartItem);
-
-    const alert = await alertController.create({
-      header: '¡Producto añadido!',
-      message: `${product.value.name} (Talla: ${selectedSize.value}) x${quantity.value} agregado al carrito`,
-      buttons: [{
-        text: 'Continuar comprando',
-        handler: () => router.replace({ name: 'CatalogPage' })
-      }, {
-        text: 'Ver carrito',
-        handler: () => router.replace({ name: 'CartPage' })
-      }]
-    });
-    
-    await alert.present();
-  }
+  const toast = await toastController.create({
+    message: `${product.value.name} · Talla ${selectedSize.value} · ×${quantity.value} añadido al carrito`,
+    duration: 3000,
+    position: 'bottom',
+    cssClass: 'kinisi-toast',
+    buttons: [{ text: 'Ver carrito', handler: () => { router.push({ name: 'CartPage' }); } }]
+  });
+  await toast.present();
 };
 
 const goBack = () => {
@@ -190,270 +183,418 @@ const goBack = () => {
 </script>
 
 <style scoped>
-/* Estilos generales */
-.content-container {
-  background-color: #f9fafb;
-  min-height: 100vh;
+/* Misma paleta violeta oscuro que el catálogo y el inicio */
+.detail {
+  --k-night: #12061f;
+  --k-violet: #4b1a7a;
+  --k-orchid: #c75aef;
+
+  --k-surface: #faf8ff;
+  --k-card: #ffffff;
+  --k-text: #1f1430;
+  --k-muted: #6b6280;
+  --k-accent: #5a24d1;
+  --k-border: rgba(75, 26, 122, 0.14);
+  --k-chip: #f1ecfb;
+
+  --background: var(--k-surface);
+  color: var(--k-text);
 }
 
-.product-detail-container {
-  max-width: 1536px;
+:root.ion-palette-dark .detail {
+  --k-surface: #140a20;
+  --k-card: #1f1130;
+  --k-text: #f3eefc;
+  --k-muted: #b7abcb;
+  --k-accent: #c7a8ff;
+  --k-border: rgba(199, 168, 255, 0.16);
+  --k-chip: #2a1a3f;
+}
+
+.detail-inner {
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 1rem 1rem 2rem;
+  padding: 1.25rem 2rem 4rem;
 }
 
-/* Header */
-.header-gradient {
-  background: linear-gradient(135deg, #5A24D1 0%, #C75AEF 100%);
-}
-
-.header-title {
-  font-weight: 700;
-  color: white;
-  font-size: 1.25rem;
-}
-
-.nav-button {
-  color: white;
-  transition: color 0.3s ease;
-}
-
-.nav-button:hover {
-  color: #D9D4FF;
-}
-
-/* Sección principal */
-.main-content-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 2rem;
-}
-
-@media (min-width: 1024px) {
-  .main-content-wrapper {
-    flex-direction: row;
-    gap: 3rem;
-  }
-}
-
-.image-section {
-  flex: 1;
-  max-width: 672px;
-}
-
-.image-container {
-  background: white;
-  padding: 1.5rem;
-  border-radius: 1rem;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-  border: 1px solid #9D85FF;
-}
-
-.product-image {
-  width: 100%;
-  height: 320px;
-  object-fit: contain;
-  border-radius: 0.75rem;
-}
-
-.details-section {
-  flex: 1;
-}
-
-@media (min-width: 1024px) {
-  .details-section {
-    padding-left: 2rem;
-  }
-}
-
-.product-name {
-  color: #651076;
-  font-size: 1.875rem;
-  font-weight: 700;
-  margin-bottom: 1.5rem;
-}
-
-@media (min-width: 1024px) {
-  .product-name {
-    font-size: 2.25rem;
-  }
-}
-
-.price-section {
+/* ---------- Migas ---------- */
+.crumbs {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  margin-bottom: 1.25rem;
 }
 
-.product-price {
-  color: #5A24D1;
+.crumb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 0;
+  background: none;
+  padding: 0.25rem 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--k-text);
+  cursor: pointer;
+}
+
+.crumb-back:hover,
+.crumb-link:hover {
+  color: var(--k-accent);
+}
+
+.crumb-sep {
+  color: var(--k-muted);
+}
+
+.crumb-link {
+  color: var(--k-muted);
+  text-decoration: none;
+}
+
+/* ---------- Disposición ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: start;
+}
+
+.gallery {
+  margin: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--k-chip);
+  aspect-ratio: 4 / 5;
+}
+
+.gallery-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* La columna de compra acompaña al scroll en escritorio */
+.buy {
+  position: sticky;
+  top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.kicker {
+  margin: 0 0 -1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--k-orchid);
+}
+
+.name {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  line-height: 1.1;
+}
+
+.price {
+  margin: -0.75rem 0 0;
   font-size: 1.5rem;
   font-weight: 700;
+  color: var(--k-accent);
 }
 
-.product-category {
-  color: #5A24D1;
-  background-color: #D9D4FF;
-  padding: 0.25rem 0.75rem;
-  border-radius: 9999px;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.description-section {
-  margin-bottom: 2rem;
-}
-
-.section-title {
-  color: #5A24D1;
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin-bottom: 0.75rem;
-}
-
-.product-description {
-  color: #374151;
-  line-height: 1.625;
-}
-
-/* Selectores */
-.selection-container {
-  margin-top: 2rem;
-  max-width: 896px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.selection-wrapper {
-  background: white;
-  padding: 1.5rem;
-  border-radius: 1rem;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-  border: 1px solid #9D85FF;
+.block {
   display: flex;
   flex-direction: column;
+  gap: 0.7rem;
+}
+
+.block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 1rem;
 }
 
-@media (min-width: 640px) {
-  .selection-wrapper {
-    flex-direction: row;
-  }
+.block-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--k-text);
 }
 
-.size-selector {
-  flex: 1;
+.block-note {
+  font-size: 0.88rem;
+  color: var(--k-muted);
 }
 
-.custom-select {
-  width: 100%;
+.block-note.warn {
+  color: #b0369a;
+  font-weight: 600;
 }
 
-.quantity-selector {
-  flex: 1;
+:root.ion-palette-dark .block-note.warn {
+  color: #f0a5ff;
 }
 
-.quantity-controls {
+/* ---------- Tallas ---------- */
+.sizes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 0.6rem;
+}
+
+.sizes.needs-size {
+  animation: nudge 0.35s ease;
+}
+
+.sizes.needs-size .size {
+  border-color: var(--k-orchid);
+}
+
+.size {
+  height: 52px;
+  border: 1.5px solid var(--k-border);
+  border-radius: 12px;
+  background: var(--k-card);
+  color: var(--k-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.size:hover {
+  border-color: var(--k-accent);
+}
+
+.size.selected {
+  background: var(--k-text);
+  border-color: var(--k-text);
+  color: var(--k-card);
+}
+
+@keyframes nudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+/* ---------- Cantidad y carrito ---------- */
+.purchase {
   display: flex;
+  gap: 0.75rem;
+}
+
+.stepper {
+  display: inline-flex;
   align-items: center;
-  background-color: #f3f4f6;
-  border-radius: 0.375rem;
-  padding: 0.5rem 0.75rem;
+  height: 56px;
+  border: 1.5px solid var(--k-border);
+  border-radius: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
-.quantity-button {
-  color: #5A24D1;
-  padding: 0;
-  transition: color 0.3s ease;
+.stepper button {
+  width: 44px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--k-text);
+  font-size: 1.1rem;
+  cursor: pointer;
 }
 
-.quantity-button:hover {
-  color: #8F29A9;
+.stepper button:hover:not(:disabled) {
+  background: var(--k-chip);
 }
 
-.quantity-display {
-  margin: 0 0.75rem;
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.stepper-value {
+  min-width: 2rem;
+  text-align: center;
   font-weight: 600;
-  color: #5A24D1;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Botón principal */
-.add-to-cart-button {
-  background: linear-gradient(135deg, #5A24D1 0%, #8F29A9 100%);
-  border-radius: 0.75rem;
-  padding-top: 1rem;
-  padding-bottom: 1rem;
-  margin-top: 2rem;
-  max-width: 896px;
-  margin-left: auto;
-  margin-right: auto;
-  font-weight: 600;
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.add-to-cart-button:hover {
-  transform: scale(1.05);
-}
-
-.button-icon {
-  margin-right: 0.5rem;
-  font-size: 1.125rem;
-}
-
-/* Error */
-.not-found-container {
-  display: flex;
+.cart-btn {
+  flex: 1;
+  height: 56px;
+  padding: 0 1.25rem;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 60vh;
-}
-
-.error-message {
-  background-color: #fef2f2;
-  padding: 2rem;
-  border-radius: 1rem;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-  border: 1px solid #fee2e2;
-  text-align: center;
-  max-width: 512px;
-}
-
-.error-icon {
-  color: #ef4444;
-  font-size: 2.25rem;
-  margin-bottom: 1rem;
-}
-
-.error-title {
-  color: #111827;
-  font-size: 1.25rem;
+  gap: 0.6rem;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #4b1a7a, #6b2bd9);
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
   font-weight: 600;
-  margin-bottom: 1rem;
+  cursor: pointer;
+  box-shadow: 0 12px 26px -12px rgba(107, 43, 217, 0.85);
+  transition: filter 0.2s ease, transform 0.1s ease;
 }
 
-.back-button {
-  color: #5A24D1;
+.cart-btn ion-icon {
+  font-size: 1.25rem;
+}
+
+.cart-btn:hover {
+  filter: brightness(1.12);
+}
+
+.cart-btn:active {
+  transform: scale(0.98);
+}
+
+.cart-btn.in-cart {
+  background: transparent;
+  color: var(--k-accent);
+  border: 1.5px solid var(--k-accent);
+  box-shadow: none;
+}
+
+:root.ion-palette-dark .cart-btn:not(.in-cart) {
+  background: linear-gradient(135deg, #7a3de6, #a233bf);
+}
+
+.description {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--k-border);
+}
+
+.description p {
+  margin: 0.6rem 0 0;
+  line-height: 1.65;
+  color: var(--k-muted);
+}
+
+.crumb-back:focus-visible,
+.crumb-link:focus-visible,
+.size:focus-visible,
+.stepper button:focus-visible,
+.cart-btn:focus-visible {
+  outline: 2px solid var(--k-orchid);
+  outline-offset: 2px;
+}
+
+/* ---------- No encontrado ---------- */
+.not-found {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+  padding: 2rem;
+}
+
+.not-found h1 {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
   font-weight: 500;
-  transition: color 0.3s ease;
 }
 
-.back-button:hover {
-  color: #8F29A9;
+.not-found-icon {
+  font-size: 2.5rem;
+  color: var(--k-orchid);
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .product-image {
-    height: 300px;
+.not-found .cart-btn {
+  flex: none;
+}
+
+/* ---------- Móvil ---------- */
+@media (max-width: 860px) {
+  .detail-inner {
+    padding: 0.75rem 1rem 3rem;
   }
-  
-  .selection-wrapper {
-    flex-direction: column;
+
+  .crumbs {
+    margin-bottom: 0.75rem;
   }
-  
-  .quantity-controls {
-    justify-content: center;
+
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
   }
+
+  /* Foto más baja para que la talla se vea sin hacer scroll */
+  .gallery {
+    border-radius: 16px;
+    aspect-ratio: auto;
+    height: 46vh;
+    max-height: 420px;
+  }
+
+  .buy {
+    position: static;
+    gap: 1.25rem;
+  }
+
+  .sizes {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .size {
+    height: 48px;
+  }
+
+  .stepper {
+    height: 52px;
+  }
+
+  .stepper button {
+    width: 38px;
+  }
+
+  .cart-btn {
+    height: 52px;
+    font-size: 0.95rem;
+    padding: 0 0.75rem;
+  }
+}
+
+/* En pantallas estrechas el botón muestra solo la acción */
+@media (max-width: 480px) {
+  .btn-total {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sizes.needs-size {
+    animation: none;
+  }
+}
+</style>
+
+<style>
+/* El toast vive fuera del componente: estilo global acotado a su clase */
+ion-toast.kinisi-toast {
+  --background: #2a0d45;
+  --color: #fff;
+  --button-color: #e4c8ff;
+  --border-radius: 12px;
 }
 </style>

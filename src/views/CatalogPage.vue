@@ -30,91 +30,32 @@
       <main class="catalog-body">
         <ul v-if="filteredProducts.length" class="product-grid">
           <li v-for="product in filteredProducts" :key="product.id">
-            <article class="product-card">
-              <router-link
-                class="media"
-                :to="{ name: 'ProductDetail', params: { id: product.id } }"
-                :aria-label="`Ver ${product.name}`"
-              >
-                <img :src="product.image" :alt="product.name" class="media-img" loading="lazy" />
+            <!-- Toda la tarjeta lleva al detalle, donde se elige la talla -->
+            <router-link
+              class="product-card"
+              :to="{ name: 'ProductDetail', params: { id: product.id } }"
+              :aria-label="`${product.name}, ${formatPrice(product.price)}. Ver detalle y elegir talla`"
+            >
+              <div class="media">
+                <img :src="product.image" alt="" class="media-img" loading="lazy" />
                 <span class="media-tag">{{ product.category }}</span>
-              </router-link>
+                <span v-if="inCart(product)" class="media-incart">
+                  <ion-icon :icon="checkmark" aria-hidden="true" /> En el carrito
+                </span>
+              </div>
 
               <div class="info">
                 <div class="info-row">
-                  <h2 class="name">
-                    <router-link :to="{ name: 'ProductDetail', params: { id: product.id } }">{{ product.name }}</router-link>
-                  </h2>
+                  <h2 class="name">{{ product.name }}</h2>
                   <span class="price">{{ formatPrice(product.price) }}</span>
                 </div>
-
-                <!-- Tallas visibles de un vistazo: un toque para elegir -->
-                <p v-if="isOneSize(product)" class="one-size">Talla única</p>
-                <div
-                  v-else
-                  class="sizes"
-                  :class="{ 'needs-size': sizeHint[product.id] }"
-                  role="radiogroup"
-                  :aria-label="`Talla de ${product.name}`"
-                >
-                  <button
-                    v-for="size in product.sizes"
-                    :key="size"
-                    type="button"
-                    role="radio"
-                    class="size-chip"
-                    :class="{ selected: sizeOf(product) === size }"
-                    :aria-checked="sizeOf(product) === size"
-                    @click="chooseSize(product, size)"
-                  >
-                    {{ size }}
-                  </button>
-                </div>
-                <p class="size-hint" :class="{ visible: sizeHint[product.id] }" aria-live="polite">
-                  {{ sizeHint[product.id] ? 'Elige una talla para continuar' : '' }}
-                </p>
-
-                <div class="actions">
-                  <div class="stepper" role="group" :aria-label="`Cantidad de ${product.name}`">
-                    <button
-                      type="button"
-                      aria-label="Quitar una unidad"
-                      :disabled="qtyOf(product) <= 1"
-                      @click="adjustQuantity(product.id, -1)"
-                    >
-                      <ion-icon :icon="removeOutline" aria-hidden="true" />
-                    </button>
-                    <span class="stepper-value" aria-live="polite">{{ qtyOf(product) }}</span>
-                    <button
-                      type="button"
-                      aria-label="Añadir una unidad"
-                      @click="adjustQuantity(product.id, 1)"
-                    >
-                      <ion-icon :icon="addOutline" aria-hidden="true" />
-                    </button>
-                  </div>
-
-                  <button
-                    v-if="inCart(product)"
-                    type="button"
-                    class="cart-btn in-cart"
-                    @click="router.push({ name: 'CartPage' })"
-                  >
-                    <ion-icon :icon="checkmark" aria-hidden="true" />
-                    <span>En el carrito</span>
-                  </button>
-                  <button
-                    v-else
-                    type="button"
-                    class="cart-btn"
-                    @click="addToCart(product)"
-                  >
-                    <ion-icon :icon="bagAddOutline" aria-hidden="true" />
-                    <span>Añadir al carrito</span>
-                  </button>
-                </div>
+                <p class="sizes-line">{{ sizesLabel(product) }}</p>
+                <span class="card-cta">
+                  {{ isOneSize(product) ? 'Ver producto' : 'Elegir talla' }}
+                  <ion-icon :icon="arrowForward" aria-hidden="true" />
+                </span>
               </div>
-            </article>
+            </router-link>
           </li>
         </ul>
 
@@ -129,12 +70,12 @@
 <script setup lang="ts">
 import AppHeader from '@/layouts/partials/AppHeader.vue';
 import { ref, computed, watch } from 'vue';
-import { IonPage, IonContent, IonIcon, toastController } from '@ionic/vue';
-import { bagAddOutline, checkmark, addOutline, removeOutline } from 'ionicons/icons';
+import { IonPage, IonContent, IonIcon } from '@ionic/vue';
+import { checkmark, arrowForward } from 'ionicons/icons';
 import { useCartStore } from '@/stores/cart';
 import { useRoute, useRouter } from 'vue-router';
 import { products } from '@/data/products';
-import type { CartItem, Product } from '@/types';
+import type { Product } from '@/types';
 import FooterCustom from '@/layouts/partials/AppFooter.vue';
 
 const router = useRouter();
@@ -165,53 +106,16 @@ const filteredProducts = computed(() =>
     : products.filter(p => p.category === selectedCategory.value)
 );
 
-const selectedSizes = ref<Record<number, string>>({});
-const quantities = ref<Record<number, number>>({});
-const sizeHint = ref<Record<number, boolean>>({});
-
 const isOneSize = (product: Product) => product.sizes.length === 1;
-// Las prendas de talla única no obligan a elegir nada
-const sizeOf = (product: Product) =>
-  isOneSize(product) ? product.sizes[0] : selectedSizes.value[product.id];
-const qtyOf = (product: Product) => quantities.value[product.id] || 1;
-const inCart = (product: Product) => {
-  const size = sizeOf(product);
-  return !!size && cartStore.isItemInCart(product.id, size);
-};
-
-const chooseSize = (product: Product, size: string) => {
-  selectedSizes.value[product.id] = size;
-  sizeHint.value[product.id] = false;
-};
-
-const adjustQuantity = (productId: number, delta: number) => {
-  quantities.value[productId] = Math.max(1, (quantities.value[productId] || 1) + delta);
-};
+// Resumen de tallas en la tarjeta: "Tallas XS – XL" o "Talla única"
+const sizesLabel = (product: Product) =>
+  isOneSize(product)
+    ? 'Talla única'
+    : `Tallas ${product.sizes[0]} – ${product.sizes[product.sizes.length - 1]}`;
+const inCart = (product: Product) => cartStore.items.some(item => item.id === product.id);
 
 const priceFormat = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
 const formatPrice = (price: number) => priceFormat.format(price);
-
-const addToCart = async (product: Product) => {
-  const size = sizeOf(product);
-  if (!size) {
-    // En lugar de una alerta, se señala la propia tarjeta
-    sizeHint.value[product.id] = true;
-    return;
-  }
-
-  const quantity = qtyOf(product);
-  const cartItem: CartItem = { ...product, quantity, selectedSize: size };
-  cartStore.addItem(cartItem);
-
-  const toast = await toastController.create({
-    message: `${product.name} · Talla ${size} · ×${quantity} añadido al carrito`,
-    duration: 3000,
-    position: 'bottom',
-    cssClass: 'catalog-toast',
-    buttons: [{ text: 'Ver carrito', handler: () => { router.push({ name: 'CartPage' }); } }]
-  });
-  await toast.present();
-};
 </script>
 
 <style scoped>
@@ -345,6 +249,7 @@ const addToCart = async (product: Product) => {
   gap: 2rem 1.5rem;
 }
 
+/* La tarjeta entera es un enlace al detalle */
 .product-card {
   height: 100%;
   display: flex;
@@ -353,17 +258,20 @@ const addToCart = async (product: Product) => {
   border: 1px solid var(--k-border);
   border-radius: 18px;
   overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  color: var(--k-text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .product-card:hover {
   transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--k-accent) 40%, transparent);
   box-shadow: 0 18px 40px -18px rgba(75, 26, 122, 0.45);
 }
 
 .media {
   position: relative;
-  display: block;
   aspect-ratio: 4 / 5;
   overflow: hidden;
   background: var(--k-chip);
@@ -380,26 +288,40 @@ const addToCart = async (product: Product) => {
   transform: scale(1.04);
 }
 
-.media-tag {
+.media-tag,
+.media-incart {
   position: absolute;
-  left: 12px;
-  bottom: 12px;
   font-size: 0.72rem;
   font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.media-tag {
+  left: 12px;
+  bottom: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #fff;
   background: rgba(18, 6, 31, 0.55);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  padding: 0.35rem 0.7rem;
-  border-radius: 999px;
+}
+
+.media-incart {
+  right: 12px;
+  top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--k-violet);
+  background: rgba(255, 255, 255, 0.9);
 }
 
 .info {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.35rem;
   padding: 1rem 1rem 1.1rem;
   flex: 1;
 }
@@ -418,15 +340,6 @@ const addToCart = async (product: Product) => {
   line-height: 1.3;
 }
 
-.name a {
-  color: var(--k-text);
-  text-decoration: none;
-}
-
-.name a:hover {
-  color: var(--k-accent);
-}
-
 .price {
   font-size: 1.05rem;
   font-weight: 700;
@@ -434,176 +347,36 @@ const addToCart = async (product: Product) => {
   white-space: nowrap;
 }
 
-/* ---------- Tallas ---------- */
-.sizes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  border-radius: 10px;
-}
-
-.sizes.needs-size {
-  animation: nudge 0.35s ease;
-}
-
-.sizes.needs-size .size-chip {
-  border-color: var(--k-orchid);
-}
-
-.size-chip {
-  min-width: 2.4rem;
-  height: 2.1rem;
-  padding: 0 0.55rem;
-  border: 1px solid var(--k-border);
-  border-radius: 8px;
-  background: var(--k-chip);
-  color: var(--k-text);
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-
-.size-chip:hover {
-  border-color: var(--k-accent);
-}
-
-.size-chip.selected {
-  background: var(--k-text);
-  border-color: var(--k-text);
-  color: var(--k-card);
-}
-
-.one-size {
+.sizes-line {
   margin: 0;
-  height: 2.1rem;
-  display: flex;
-  align-items: center;
   font-size: 0.85rem;
   color: var(--k-muted);
 }
 
-.size-hint {
-  margin: -0.35rem 0 0;
-  min-height: 1rem;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: #b0369a;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-:root.ion-palette-dark .size-hint {
-  color: #f0a5ff;
-}
-
-.size-hint.visible {
-  opacity: 1;
-}
-
-@keyframes nudge {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  75% { transform: translateX(4px); }
-}
-
-/* ---------- Cantidad y carrito ---------- */
-.actions {
+/* Llamada a la acción: deja claro que tocando se elige la talla */
+.card-cta {
   margin-top: auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.stepper {
+  padding-top: 0.65rem;
   display: inline-flex;
   align-items: center;
-  height: 44px;
-  border: 1px solid var(--k-border);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.stepper button {
-  width: 34px;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: transparent;
-  color: var(--k-text);
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.stepper button:hover:not(:disabled) {
-  background: var(--k-chip);
-}
-
-.stepper button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.stepper-value {
-  min-width: 1.5rem;
-  text-align: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.cart-btn {
-  flex: 1 1 140px;
-  height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border: 0;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #4b1a7a, #6b2bd9);
-  color: #fff;
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  cursor: pointer;
-  box-shadow: 0 8px 20px -10px rgba(107, 43, 217, 0.8);
-  transition: filter 0.2s ease, transform 0.1s ease;
-}
-
-.cart-btn ion-icon {
-  font-size: 1.15rem;
-}
-
-.cart-btn:hover {
-  filter: brightness(1.12);
-}
-
-.cart-btn:active {
-  transform: scale(0.98);
-}
-
-.cart-btn.in-cart {
-  background: transparent;
   color: var(--k-accent);
-  border: 1.5px solid var(--k-accent);
-  box-shadow: none;
 }
 
-:root.ion-palette-dark .cart-btn:not(.in-cart) {
-  background: linear-gradient(135deg, #7a3de6, #a233bf);
+.card-cta ion-icon {
+  transition: transform 0.2s ease;
+}
+
+.product-card:hover .card-cta ion-icon {
+  transform: translateX(4px);
 }
 
 .filter-chip:focus-visible,
-.size-chip:focus-visible,
-.stepper button:focus-visible,
-.cart-btn:focus-visible,
-.media:focus-visible,
-.name a:focus-visible {
+.product-card:focus-visible {
   outline: 2px solid var(--k-orchid);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .empty {
@@ -648,8 +421,8 @@ const addToCart = async (product: Product) => {
   }
 
   .info {
-    padding: 0.7rem 0.7rem 0.8rem;
-    gap: 0.6rem;
+    padding: 0.7rem 0.75rem 0.85rem;
+    gap: 0.2rem;
   }
 
   .info-row {
@@ -662,30 +435,11 @@ const addToCart = async (product: Product) => {
     font-size: 0.95rem;
   }
 
-  /* Todas las tallas en una sola fila, a partes iguales */
-  .sizes {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-    gap: 0.25rem;
+  .sizes-line {
+    font-size: 0.78rem;
   }
 
-  .size-chip {
-    min-width: 0;
-    height: 1.9rem;
-    padding: 0;
-    font-size: 0.72rem;
-  }
-
-  .stepper {
-    width: 100%;
-    justify-content: space-between;
-    height: 38px;
-  }
-
-  .cart-btn {
-    flex-basis: 100%;
-    height: 42px;
+  .card-cta {
     font-size: 0.85rem;
   }
 
@@ -697,24 +451,15 @@ const addToCart = async (product: Product) => {
 @media (prefers-reduced-motion: reduce) {
   .product-card,
   .media-img,
-  .sizes.needs-size {
+  .card-cta ion-icon {
     transition: none;
-    animation: none;
   }
 
   .product-card:hover,
-  .product-card:hover .media-img {
+  .product-card:hover .media-img,
+  .product-card:hover .card-cta ion-icon {
     transform: none;
   }
 }
 </style>
 
-<style>
-/* El toast vive fuera del componente: estilo global acotado a su clase */
-ion-toast.catalog-toast {
-  --background: #2a0d45;
-  --color: #fff;
-  --button-color: #e4c8ff;
-  --border-radius: 12px;
-}
-</style>
