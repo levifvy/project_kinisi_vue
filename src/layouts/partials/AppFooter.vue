@@ -129,7 +129,7 @@ const scrollToTop = (event: MouseEvent) => {
 .footer-inner {
   max-width: 1320px;
   margin: 0 auto;
-  padding: 1.5rem 2rem 1rem;
+  padding: 1.5rem 2rem calc(1rem + var(--ion-safe-area-bottom, 0px));
 }
 
 /* ---------- Fila principal ---------- */
@@ -153,6 +153,9 @@ const scrollToTop = (event: MouseEvent) => {
 .brand-mark {
   width: 34px;
   height: 34px;
+  border-radius: 50%;
+  /* Halo claro para que el círculo morado del logo se lea sobre el fondo oscuro */
+  box-shadow: 0 0 0 2px rgba(199, 168, 255, 0.35), 0 0 18px rgba(199, 90, 239, 0.35);
 }
 
 .brand-copy {
@@ -298,7 +301,7 @@ const scrollToTop = (event: MouseEvent) => {
 /* ---------- Móvil ---------- */
 @media (max-width: 560px) {
   .footer-inner {
-    padding: 1.25rem 1rem 0.85rem;
+    padding: 1.25rem 1rem calc(0.85rem + var(--ion-safe-area-bottom, 0px));
   }
 
   .footer-top {
