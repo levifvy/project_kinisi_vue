@@ -2,6 +2,7 @@
   <ion-page>
     <AppHeader />
     <ion-content class="home">
+      <PageShell>
       <!-- Portada: deja claro desde el primer vistazo que es ropa para bailar -->
       <section class="hero">
         <video autoplay muted loop playsinline poster="/assets/hero-poster.jpg" class="hero-video" aria-hidden="true">
@@ -136,12 +137,13 @@
         </ion-button>
       </section>
 
-      <FooterCustom class="global-footer" />
+      </PageShell>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import PageShell from '@/layouts/PageShell.vue';
 import { ref } from 'vue';
 import { IonPage, IonContent, IonButton, IonIcon } from '@ionic/vue';
 import { useRouter } from 'vue-router';
@@ -155,7 +157,6 @@ import {
   colorPaletteOutline,
   refreshOutline
 } from 'ionicons/icons';
-import FooterCustom from '@/layouts/partials/AppFooter.vue';
 import AppHeader from '@/layouts/partials/AppHeader.vue';
 import { products } from '@/data/products';
 

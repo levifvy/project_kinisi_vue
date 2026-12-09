@@ -9,60 +9,65 @@
       </ion-toolbar>
     </AppHeader>
 
-    <ion-content class="ion-padding">
-      <ion-card class="auth-card">
-        <ion-card-content>
-          <form class="auth-form" novalidate @submit.prevent="handleSave">
-            <ion-item>
-              <ion-input v-model="form.displayName" label="Nombre" label-placement="stacked" autocomplete="name" />
-            </ion-item>
-            <ion-item>
-              <ion-input
-                v-model="form.photoURL"
-                label="URL de la foto de perfil"
-                label-placement="stacked"
-                type="url"
-                inputmode="url"
-                placeholder="https://..."
-              />
-            </ion-item>
-            <ion-item>
-              <ion-input
-                v-model="form.phoneNumber"
-                label="Teléfono"
-                label-placement="stacked"
-                type="tel"
-                inputmode="tel"
-                autocomplete="tel"
-              />
-            </ion-item>
-            <ion-item>
-              <ion-textarea
-                v-model="form.address"
-                label="Dirección de envío"
-                label-placement="stacked"
-                autocomplete="street-address"
-                :auto-grow="true"
-                :rows="2"
-              />
-            </ion-item>
+    <ion-content class="k-page">
+      <PageShell>
+        <div class="k-container">
+          <ion-card class="auth-card">
+            <ion-card-content>
+              <form class="auth-form" novalidate @submit.prevent="handleSave">
+                <ion-item>
+                  <ion-input v-model="form.displayName" label="Nombre" label-placement="stacked" autocomplete="name" />
+                </ion-item>
+                <ion-item>
+                  <ion-input
+                    v-model="form.photoURL"
+                    label="URL de la foto de perfil"
+                    label-placement="stacked"
+                    type="url"
+                    inputmode="url"
+                    placeholder="https://..."
+                  />
+                </ion-item>
+                <ion-item>
+                  <ion-input
+                    v-model="form.phoneNumber"
+                    label="Teléfono"
+                    label-placement="stacked"
+                    type="tel"
+                    inputmode="tel"
+                    autocomplete="tel"
+                  />
+                </ion-item>
+                <ion-item>
+                  <ion-textarea
+                    v-model="form.address"
+                    label="Dirección de envío"
+                    label-placement="stacked"
+                    autocomplete="street-address"
+                    :auto-grow="true"
+                    :rows="2"
+                  />
+                </ion-item>
 
-            <ion-text v-if="errorMessage" color="danger">
-              <p class="auth-message" role="alert">{{ errorMessage }}</p>
-            </ion-text>
+                <ion-text v-if="errorMessage" color="danger">
+                  <p class="auth-message" role="alert">{{ errorMessage }}</p>
+                </ion-text>
 
-            <ion-button class="auth-submit" type="submit" expand="block" :disabled="loading">
-              <ion-spinner v-if="loading" name="crescent" />
-              <span v-else>Guardar cambios</span>
-            </ion-button>
-          </form>
-        </ion-card-content>
-      </ion-card>
+                <ion-button class="auth-submit" type="submit" expand="block" :disabled="loading">
+                  <ion-spinner v-if="loading" name="crescent" />
+                  <span v-else>Guardar cambios</span>
+                </ion-button>
+              </form>
+            </ion-card-content>
+          </ion-card>
+        </div>
+      </PageShell>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import PageShell from '@/layouts/PageShell.vue';
 import { reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import {

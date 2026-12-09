@@ -3,6 +3,7 @@
     <AppHeader />
 
     <ion-content class="detail">
+      <PageShell>
       <div v-if="product" class="detail-inner">
         <!-- Migas: sustituyen a la barra "Detalles del Producto" -->
         <nav class="crumbs" aria-label="Ruta">
@@ -104,12 +105,13 @@
         <button type="button" class="cart-btn" @click="goBack">Volver al catálogo</button>
       </div>
 
-      <FooterCustom class="global-footer" />
+      </PageShell>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import PageShell from '@/layouts/PageShell.vue';
 import AppHeader from '@/layouts/partials/AppHeader.vue';
 import { IonPage, IonContent, IonIcon, toastController } from '@ionic/vue';
 import {
@@ -120,7 +122,6 @@ import { useRoute, useRouter } from 'vue-router';
 import { useCartStore } from '@/stores/cart';
 import { products } from '@/data/products';
 import type { Product, CartItem } from '@/types';
-import FooterCustom from '@/layouts/partials/AppFooter.vue';
 import WishlistButton from '@/components/WishlistButton.vue';
 import { formatPrice } from '@/utils/format';
 

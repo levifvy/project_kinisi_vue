@@ -3,144 +3,154 @@
     <AppHeader />
 
     <ion-content class="k-page">
-      <div class="k-container">
-        <CheckoutSteps :current="2" />
+      <PageShell>
+        <div class="k-container">
+          <CheckoutSteps :current="2" />
 
-        <div v-if="!cart.items.length" class="k-empty k-card">
-          <ion-icon :icon="bagHandleOutline" aria-hidden="true" />
-          <h2>No hay nada que pagar</h2>
-          <p>Tu carrito está vacío. Añade alguna prenda para continuar.</p>
-          <router-link to="/catalog" class="k-btn">Ver la colección</router-link>
-        </div>
-
-        <form v-else class="layout" novalidate @submit.prevent="placeOrder">
-          <div class="sections">
-            <h1 class="k-page-title">Envío y pago</h1>
-            <p class="k-page-subtitle">Revisa tus datos y confirma el pedido en un solo paso.</p>
-
-            <!-- 1. Contacto -->
-            <section class="k-card block" aria-labelledby="contact-title">
-              <h2 id="contact-title" class="k-section-title"><span class="num">1</span>Datos de contacto</h2>
-              <div class="fields two">
-                <ion-input
-                  v-model="form.name"
-                  label="Nombre y apellidos"
-                  label-placement="floating"
-                  fill="outline"
-                  autocomplete="name"
-                  :class="{ 'ion-invalid ion-touched': submitted && !form.name.trim() }"
-                  error-text="Indica quién recibe el pedido"
-                />
-                <ion-input
-                  v-model="form.phone"
-                  label="Teléfono"
-                  label-placement="floating"
-                  fill="outline"
-                  type="tel"
-                  inputmode="tel"
-                  autocomplete="tel"
-                  :class="{ 'ion-invalid ion-touched': submitted && !phoneValid }"
-                  error-text="Introduce un teléfono válido"
-                  helper-text="Para avisarte de la entrega"
-                />
-              </div>
-              <p class="email-line">
-                <ion-icon :icon="mailOutline" aria-hidden="true" />
-                Enviaremos la confirmación a <strong>{{ authStore.currentUser?.email }}</strong>
-              </p>
-            </section>
-
-            <!-- 2. Dirección -->
-            <section class="k-card block" aria-labelledby="address-title">
-              <h2 id="address-title" class="k-section-title"><span class="num">2</span>Dirección de envío</h2>
-              <ion-textarea
-                v-model="form.address"
-                label="Calle, número, piso, código postal y ciudad"
-                label-placement="floating"
-                fill="outline"
-                autocomplete="street-address"
-                :auto-grow="true"
-                :rows="2"
-                :class="{ 'ion-invalid ion-touched': submitted && !form.address.trim() }"
-                error-text="Necesitamos una dirección para enviarte el pedido"
-              />
-              <label class="check">
-                <input v-model="form.saveToProfile" type="checkbox" />
-                <span>Guardar contacto y dirección en mi perfil para próximas compras</span>
-              </label>
-            </section>
-
-            <!-- 3. Pago -->
-            <section class="k-card block" aria-labelledby="pay-title">
-              <h2 id="pay-title" class="k-section-title"><span class="num">3</span>Método de pago</h2>
-              <div class="payments" role="radiogroup" aria-labelledby="pay-title">
-                <label v-for="(method, id) in PAYMENT_METHODS" :key="id" class="pay" :class="{ selected: form.payment === id }">
-                  <input v-model="form.payment" type="radio" name="payment" :value="id" />
-                  <ion-icon :icon="paymentIcons[id]" class="pay-icon" aria-hidden="true" />
-                  <span class="pay-text">
-                    <strong>{{ method.label }}</strong>
-                    <span>{{ method.description }}</span>
-                  </span>
-                  <ion-icon v-if="form.payment === id" :icon="checkmarkCircle" class="pay-check" aria-hidden="true" />
-                </label>
-              </div>
-              <p class="demo-note">
-                <ion-icon :icon="informationCircleOutline" aria-hidden="true" />
-                Tienda de demostración: el pago es simulado y no se realiza ningún cargo.
-              </p>
-            </section>
+          <div v-if="!cart.items.length" class="k-empty k-card">
+            <ion-icon :icon="bagHandleOutline" aria-hidden="true" />
+            <h2>No hay nada que pagar</h2>
+            <p>Tu carrito está vacío. Añade alguna prenda para continuar.</p>
+            <router-link to="/catalog" class="k-btn">Ver la colección</router-link>
           </div>
 
-          <!-- Resumen -->
-          <aside class="summary k-card" aria-labelledby="summary-title">
-            <header class="summary-head">
-              <h2 id="summary-title" class="k-section-title">Tu pedido</h2>
-              <router-link to="/cart" class="edit-link">Editar</router-link>
-            </header>
+          <form v-else class="layout" novalidate @submit.prevent="placeOrder">
+            <div class="sections">
+              <h1 class="k-page-title">Envío y pago</h1>
+              <p class="k-page-subtitle">Revisa tus datos y confirma el pedido en un solo paso.</p>
 
-            <ul class="mini-lines">
-              <li v-for="item in cart.items" :key="`${item.id}-${item.selectedSize}`">
-                <span class="mini-img">
-                  <img :src="item.image" alt="" />
-                  <span class="qty">{{ item.quantity }}</span>
-                </span>
-                <span class="mini-text">
-                  <strong>{{ item.name }}</strong>
-                  <span>Talla {{ item.selectedSize }}</span>
-                </span>
-                <span class="mini-price">{{ formatPrice(item.price * item.quantity) }}</span>
-              </li>
-            </ul>
+              <!-- 1. Contacto -->
+              <section class="k-card block" aria-labelledby="contact-title">
+                <h2 id="contact-title" class="k-section-title"><span class="num">1</span>Datos de contacto</h2>
+                <div class="fields two">
+                  <ion-input
+                    v-model="form.name"
+                    label="Nombre y apellidos"
+                    label-placement="floating"
+                    fill="outline"
+                    autocomplete="name"
+                    :class="{ 'ion-invalid ion-touched': submitted && !form.name.trim() }"
+                    error-text="Indica quién recibe el pedido"
+                  />
+                  <ion-input
+                    v-model="form.phone"
+                    label="Teléfono"
+                    label-placement="floating"
+                    fill="outline"
+                    type="tel"
+                    inputmode="tel"
+                    autocomplete="tel"
+                    :class="{ 'ion-invalid ion-touched': submitted && !phoneValid }"
+                    error-text="Introduce un teléfono válido"
+                    helper-text="Para avisarte de la entrega"
+                  />
+                </div>
+                <p class="email-line">
+                  <ion-icon :icon="mailOutline" aria-hidden="true" />
+                  Enviaremos la confirmación a <strong>{{ authStore.currentUser?.email }}</strong>
+                </p>
+              </section>
 
-            <div class="k-summary-row">
-              <span>Subtotal</span><span>{{ formatPrice(cart.totalPrice) }}</span>
+              <!-- 2. Dirección -->
+              <section class="k-card block" aria-labelledby="address-title">
+                <h2 id="address-title" class="k-section-title"><span class="num">2</span>Dirección de envío</h2>
+                <ion-textarea
+                  v-model="form.address"
+                  label="Calle, número, piso, código postal y ciudad"
+                  label-placement="floating"
+                  fill="outline"
+                  autocomplete="street-address"
+                  :auto-grow="true"
+                  :rows="2"
+                  :class="{ 'ion-invalid ion-touched': submitted && !form.address.trim() }"
+                  error-text="Necesitamos una dirección para enviarte el pedido"
+                />
+                <label class="check">
+                  <input v-model="form.saveToProfile" type="checkbox" />
+                  <span>Guardar contacto y dirección en mi perfil para próximas compras</span>
+                </label>
+              </section>
+
+              <!-- 3. Pago -->
+              <section class="k-card block" aria-labelledby="pay-title">
+                <h2 id="pay-title" class="k-section-title"><span class="num">3</span>Método de pago</h2>
+                <div class="payments" role="radiogroup" aria-labelledby="pay-title">
+                  <label
+                    v-for="(method, id) in PAYMENT_METHODS"
+                    :key="id"
+                    class="pay"
+                    :class="{ selected: form.payment === id }"
+                  >
+                    <input v-model="form.payment" type="radio" name="payment" :value="id" />
+                    <ion-icon :icon="paymentIcons[id]" class="pay-icon" aria-hidden="true" />
+                    <span class="pay-text">
+                      <strong>{{ method.label }}</strong>
+                      <span>{{ method.description }}</span>
+                    </span>
+                    <ion-icon v-if="form.payment === id" :icon="checkmarkCircle" class="pay-check" aria-hidden="true" />
+                  </label>
+                </div>
+                <p class="demo-note">
+                  <ion-icon :icon="informationCircleOutline" aria-hidden="true" />
+                  Tienda de demostración: el pago es simulado y no se realiza ningún cargo.
+                </p>
+              </section>
             </div>
-            <div class="k-summary-row">
-              <span>Envío</span>
-              <span :class="{ 'k-free': !cart.shipping }">{{ cart.shipping ? formatPrice(cart.shipping) : 'Gratis' }}</span>
-            </div>
-            <div class="k-summary-row total">
-              <span>Total</span><span>{{ formatPrice(cart.grandTotal) }}</span>
-            </div>
 
-            <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+            <!-- Resumen -->
+            <aside class="summary k-card" aria-labelledby="summary-title">
+              <header class="summary-head">
+                <h2 id="summary-title" class="k-section-title">Tu pedido</h2>
+                <router-link to="/cart" class="edit-link">Editar</router-link>
+              </header>
 
-            <button type="submit" class="k-btn k-btn-block place" :disabled="placing">
-              <ion-spinner v-if="placing" name="crescent" />
-              <template v-else>
-                <ion-icon :icon="lockClosedOutline" aria-hidden="true" />
-                Confirmar y pagar {{ formatPrice(cart.grandTotal) }}
-              </template>
-            </button>
-            <p class="legal">Al confirmar aceptas las condiciones de compra de Κίνηση.</p>
-          </aside>
-        </form>
-      </div>
+              <ul class="mini-lines">
+                <li v-for="item in cart.items" :key="`${item.id}-${item.selectedSize}`">
+                  <span class="mini-img">
+                    <img :src="item.image" alt="" />
+                    <span class="qty">{{ item.quantity }}</span>
+                  </span>
+                  <span class="mini-text">
+                    <strong>{{ item.name }}</strong>
+                    <span>Talla {{ item.selectedSize }}</span>
+                  </span>
+                  <span class="mini-price">{{ formatPrice(item.price * item.quantity) }}</span>
+                </li>
+              </ul>
+
+              <div class="k-summary-row">
+                <span>Subtotal</span><span>{{ formatPrice(cart.totalPrice) }}</span>
+              </div>
+              <div class="k-summary-row">
+                <span>Envío</span>
+                <span :class="{ 'k-free': !cart.shipping }">{{
+                  cart.shipping ? formatPrice(cart.shipping) : 'Gratis'
+                }}</span>
+              </div>
+              <div class="k-summary-row total">
+                <span>Total</span><span>{{ formatPrice(cart.grandTotal) }}</span>
+              </div>
+
+              <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+
+              <button type="submit" class="k-btn k-btn-block place" :disabled="placing">
+                <ion-spinner v-if="placing" name="crescent" />
+                <template v-else>
+                  <ion-icon :icon="lockClosedOutline" aria-hidden="true" />
+                  Confirmar y pagar {{ formatPrice(cart.grandTotal) }}
+                </template>
+              </button>
+              <p class="legal">Al confirmar aceptas las condiciones de compra de Κίνηση.</p>
+            </aside>
+          </form>
+        </div>
+      </PageShell>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import PageShell from '@/layouts/PageShell.vue';
 import { computed, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { IonContent, IonIcon, IonInput, IonPage, IonSpinner, IonTextarea, onIonViewWillEnter } from '@ionic/vue';
