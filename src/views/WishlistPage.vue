@@ -1,43 +1,51 @@
 <template>
   <ion-page>
-    <AppHeader>
-      <ion-toolbar>
-        <ion-title>Lista de deseos</ion-title>
-      </ion-toolbar>
-    </AppHeader>
+    <AppHeader />
 
-    <ion-content class="ion-padding">
-      <div class="wishlist">
-        <ul v-if="items.length" class="wish-grid">
-          <li v-for="product in items" :key="product.id" class="wish-card">
-            <router-link :to="{ name: 'ProductDetail', params: { id: product.id } }" class="wish-link">
-              <img :src="product.image" :alt="product.name" class="wish-img" loading="lazy" />
-              <div class="wish-info">
-                <span class="wish-category">{{ product.category }}</span>
-                <h2 class="wish-name">{{ product.name }}</h2>
-                <span class="wish-price">{{ formatPrice(product.price) }}</span>
-              </div>
-            </router-link>
-            <div class="wish-actions">
-              <ion-button size="small" :router-link="`/product/${product.id}`">Elegir talla</ion-button>
-              <ion-button
-                size="small"
-                fill="clear"
-                color="medium"
-                :aria-label="`Quitar ${product.name} de la lista`"
-                @click="wishlist.remove(product.id)"
+    <ion-content class="k-page">
+      <div class="k-container">
+        <template v-if="items.length">
+          <h1 class="k-page-title">Lista de deseos</h1>
+          <p class="k-page-subtitle">
+            {{ items.length }} {{ items.length === 1 ? 'prenda guardada' : 'prendas guardadas' }}
+          </p>
+
+          <ul class="wish-grid">
+            <li v-for="product in items" :key="product.id" class="wish-card k-card">
+              <router-link :to="{ name: 'ProductDetail', params: { id: product.id } }" class="wish-link">
+                <span class="wish-media">
+                  <img :src="product.image" :alt="product.name" loading="lazy" />
+                  <span class="wish-tag">{{ product.category }}</span>
+                </span>
+                <span class="wish-info">
+                  <span class="wish-name">{{ product.name }}</span>
+                  <span class="wish-price">{{ formatPrice(product.price) }}</span>
+                </span>
+              </router-link>
+              <button
+                type="button"
+                class="wish-remove"
+                :aria-label="`Quitar ${product.name} de la lista de deseos`"
+                title="Quitar de deseos"
+                @click="remove(product)"
               >
-                <ion-icon slot="icon-only" :icon="trashOutline" />
-              </ion-button>
-            </div>
-          </li>
-        </ul>
+                <ion-icon :icon="heart" aria-hidden="true" />
+              </button>
+              <div class="wish-actions">
+                <router-link :to="`/product/${product.id}`" class="k-btn k-btn-block">
+                  <ion-icon :icon="bagAddOutline" aria-hidden="true" />
+                  {{ product.sizes.length === 1 ? 'Ver y añadir' : 'Elegir talla' }}
+                </router-link>
+              </div>
+            </li>
+          </ul>
+        </template>
 
-        <div v-else class="empty">
-          <ion-icon :icon="heartOutline" class="empty-icon" aria-hidden="true" />
+        <div v-else class="k-empty k-card">
+          <ion-icon :icon="heartOutline" aria-hidden="true" />
           <h2>Tu lista de deseos está vacía</h2>
-          <p>Pulsa el corazón de cualquier prenda para guardarla aquí.</p>
-          <ion-button router-link="/catalog">Ver la colección</ion-button>
+          <p>Pulsa el corazón de cualquier prenda para guardarla aquí y encontrarla después.</p>
+          <router-link to="/catalog" class="k-btn">Descubrir la colección</router-link>
         </div>
       </div>
     </ion-content>
@@ -46,8 +54,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { IonButton, IonContent, IonIcon, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
-import { heartOutline, trashOutline } from 'ionicons/icons';
+import { IonContent, IonIcon, IonPage, toastController } from '@ionic/vue';
+import { bagAddOutline, heart, heartOutline } from 'ionicons/icons';
 import AppHeader from '@/layouts/partials/AppHeader.vue';
 import { useWishlistStore } from '@/stores/wishlist';
 import { products } from '@/data/products';
@@ -60,87 +68,132 @@ const wishlist = useWishlistStore();
 const items = computed(() =>
   wishlist.ids.map((id) => products.find((p) => p.id === id)).filter((p): p is Product => Boolean(p)),
 );
+
+// Quitar se puede deshacer desde el aviso
+const remove = async (product: Product) => {
+  wishlist.remove(product.id);
+  const toast = await toastController.create({
+    message: `${product.name} quitado de tu lista`,
+    duration: 3500,
+    buttons: [{ text: 'Deshacer', handler: () => wishlist.add(product.id) }],
+  });
+  await toast.present();
+};
 </script>
 
 <style scoped>
-.wishlist {
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
 .wish-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 1.25rem;
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .wish-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgba(75, 26, 122, 0.12);
-  border-radius: 16px;
-  background: var(--ion-card-background, var(--ion-background-color));
+  transition: transform 0.2s ease;
+}
+
+.wish-card:hover {
+  transform: translateY(-3px);
 }
 
 .wish-link {
-  color: inherit;
+  display: flex;
+  flex-direction: column;
+  color: var(--k-text);
   text-decoration: none;
 }
 
-.wish-img {
+.wish-media {
+  position: relative;
   display: block;
-  width: 100%;
   aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.wish-media img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.wish-card:hover .wish-media img {
+  transform: scale(1.04);
+}
+
+.wish-tag {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(18, 6, 31, 0.7);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .wish-info {
   display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.75rem 1rem 0;
-}
-
-.wish-category {
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ion-color-medium);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem 0.4rem;
 }
 
 .wish-name {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .wish-price {
+  color: var(--k-accent);
   font-weight: 700;
-  color: var(--ion-color-primary);
+  white-space: nowrap;
+}
+
+.wish-remove {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #d6336c;
+  font-size: 1.25rem;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: transform 0.15s ease;
+}
+
+.wish-remove:hover {
+  transform: scale(1.08);
+}
+
+.wish-remove:focus-visible {
+  outline: 3px solid #c75aef;
+  outline-offset: 2px;
 }
 
 .wish-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 0.75rem 0.75rem;
+  padding: 0.5rem 1rem 1rem;
 }
 
-.empty {
-  text-align: center;
-  padding: 3rem 1rem;
-}
-
-.empty-icon {
-  font-size: 3.5rem;
-  color: var(--ion-color-secondary);
-}
-
-.empty p {
-  color: var(--ion-color-medium);
+.wish-actions .k-btn {
+  min-height: 42px;
+  font-size: 0.9rem;
 }
 </style>
