@@ -5,7 +5,7 @@ empaquetado móvil con **Capacitor**.
 
 ## Requisitos
 
-- Node.js 20.19 o superior (ver `.nvmrc`)
+- Node.js 22.22+, 24.15+ (recomendado, ver `.nvmrc`) o 26+
 - npm
 
 ## Puesta en marcha
