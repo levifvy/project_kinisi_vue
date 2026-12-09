@@ -43,3 +43,7 @@ npm-debug.log*
 # Plataformas nativas generadas por Capacitor
 /android
 /ios
+
+
+.claude/
+.mcp.json/
