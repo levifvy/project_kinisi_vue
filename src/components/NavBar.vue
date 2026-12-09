@@ -23,8 +23,7 @@ import {
   homeOutline,
   shirtOutline,
   heartOutline,
-  cartOutline,
-  personOutline
+  sparklesOutline
 } from 'ionicons/icons';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -35,10 +34,10 @@ const route = useRoute();
 const navItems = [
   { value: 'home', path: '/home', icon: homeOutline, label: 'Inicio' },
   { value: 'catalog', path: '/catalog', icon: shirtOutline, label: 'Ropa' },
-  { value: 'wishlist', path: '/wishlist', icon: heartOutline, label: 'Deseos' },
-  { value: 'cart', path: '/cart', icon: cartOutline, label: 'Carrito' },
-  { value: 'profile', path: '/profile', icon: personOutline, label: 'Perfil' }
+  { value: 'presentation', path: '/presentation', icon: sparklesOutline, label: 'Marca' },
+  { value: 'wishlist', path: '/wishlist', icon: heartOutline, label: 'Deseos' }
 ];
+// El carrito y la cuenta están a la derecha de la cabecera (icono y avatar)
 
 // Si la página actual no está en la barra (p. ej. login), no se marca ninguna
 const activeSegment = computed(() =>
@@ -53,7 +52,7 @@ const navigateTo = (path: string) => {
 <style scoped>
 /* Va dentro de la barra principal (AppHeader), sin barra propia */
 .nav-segment {
-  max-width: 560px;
+  max-width: 460px;
   margin: 0 auto;
   --background: transparent;
 }

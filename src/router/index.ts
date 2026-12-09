@@ -42,6 +42,12 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
     component: () => import('@/views/CheckoutPage.vue'),
   },
+  {
+    path: '/orders/:id',
+    name: 'OrderDetail',
+    meta: { requiresAuth: true },
+    component: () => import('@/views/OrderDetailPage.vue'),
+  },
 
   // Acceso (solo invitados)
   {
