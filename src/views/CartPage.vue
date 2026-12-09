@@ -1,63 +1,115 @@
 <template>
   <ion-page>
-    <AppHeader>
-      <ion-toolbar>
-        <ion-title>Carrito de Compras</ion-title>
-      </ion-toolbar>
-    </AppHeader>
+    <AppHeader />
 
-    <ion-content>
-      <div class="cart-container">
-        <div v-if="cartStore.items.length > 0">
-          <div 
-            v-for="item in cartStore.items" 
-            :key="`${item.id}-${item.selectedSize}`"
-            class="cart-item"
-          >
-            <img :src="item.image" :alt="item.name" class="product-image" />
-            <div class="product-info">
-              <h2 class="product-title">{{ item.name }}</h2>
-              <p class="product-price">{{ formatPrice(item.price) }}</p>
-              <p>Talla: {{ item.selectedSize }}</p>
-              <div class="qty" role="group" :aria-label="`Cantidad de ${item.name}`">
-                <button
-                  type="button"
-                  aria-label="Quitar una unidad"
-                  @click="cartStore.setQuantity(item.id, item.selectedSize, item.quantity - 1)"
-                >
-                  <ion-icon :icon="removeOutline" aria-hidden="true" />
-                </button>
-                <span aria-live="polite">{{ item.quantity }}</span>
-                <button
-                  type="button"
-                  aria-label="Añadir una unidad"
-                  @click="cartStore.setQuantity(item.id, item.selectedSize, item.quantity + 1)"
-                >
-                  <ion-icon :icon="addOutline" aria-hidden="true" />
-                </button>
+    <ion-content class="k-page">
+      <div class="k-container">
+        <CheckoutSteps :current="1" />
+
+        <template v-if="cart.items.length">
+          <h1 class="k-page-title">Tu carrito</h1>
+          <p class="k-page-subtitle">
+            {{ cart.totalItems }} {{ cart.totalItems === 1 ? 'artículo' : 'artículos' }}
+          </p>
+
+          <div class="layout">
+            <ul class="lines" aria-label="Artículos del carrito">
+              <li v-for="item in cart.items" :key="`${item.id}-${item.selectedSize}`" class="line k-card">
+                <router-link :to="`/product/${item.id}`" class="line-img">
+                  <img :src="item.image" :alt="item.name" />
+                </router-link>
+
+                <div class="line-body">
+                  <div class="line-top">
+                    <div>
+                      <router-link :to="`/product/${item.id}`" class="line-name">{{ item.name }}</router-link>
+                      <p class="line-meta">{{ item.category }} · Talla {{ item.selectedSize }}</p>
+                    </div>
+                    <strong class="line-total">{{ formatPrice(item.price * item.quantity) }}</strong>
+                  </div>
+
+                  <div class="line-bottom">
+                    <div class="stepper" role="group" :aria-label="`Cantidad de ${item.name}`">
+                      <button
+                        type="button"
+                        :aria-label="item.quantity === 1 ? 'Eliminar del carrito' : 'Quitar una unidad'"
+                        @click="cart.setQuantity(item.id, item.selectedSize, item.quantity - 1)"
+                      >
+                        <ion-icon :icon="item.quantity === 1 ? trashOutline : removeOutline" aria-hidden="true" />
+                      </button>
+                      <span aria-live="polite">{{ item.quantity }}</span>
+                      <button
+                        type="button"
+                        aria-label="Añadir una unidad"
+                        @click="cart.setQuantity(item.id, item.selectedSize, item.quantity + 1)"
+                      >
+                        <ion-icon :icon="addOutline" aria-hidden="true" />
+                      </button>
+                    </div>
+                    <span v-if="item.quantity > 1" class="unit">{{ formatPrice(item.price) }} / ud.</span>
+
+                    <div class="line-actions">
+                      <button type="button" class="text-btn" @click="saveForLater(item)">
+                        <ion-icon :icon="heartOutline" aria-hidden="true" />
+                        Guardar en deseos
+                      </button>
+                      <button type="button" class="text-btn danger" @click="remove(item)">
+                        <ion-icon :icon="trashOutline" aria-hidden="true" />
+                        Eliminar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+
+            <aside class="summary k-card" aria-labelledby="summary-title">
+              <h2 id="summary-title" class="k-section-title">Resumen</h2>
+
+              <div class="free-ship" :class="{ reached: !missing }">
+                <p v-if="missing">
+                  Te faltan <strong>{{ formatPrice(missing) }}</strong> para el envío gratis
+                </p>
+                <p v-else><ion-icon :icon="checkmarkCircle" aria-hidden="true" /> Tienes envío gratis</p>
+                <div class="bar" aria-hidden="true"><span :style="{ width: `${progress}%` }"></span></div>
               </div>
-            </div>
-            <ion-button
-              fill="clear"
-              class="remove-button"
-              :aria-label="`Eliminar ${item.name} del carrito`"
-              @click="cartStore.removeItem(item.id, item.selectedSize)"
-            >
-              <ion-icon slot="icon-only" :icon="trashOutline" />
-            </ion-button>
-          </div>
-          <div class="total-section">
-            <p class="total-text">Total: {{ formatPrice(cartStore.totalPrice) }}</p>
-            <p v-if="!authStore.isAuthenticated" class="login-hint">Inicia sesión para completar la compra.</p>
 
-            <ion-button expand="full" class="checkout-button" :disabled="placing" @click="handleCheckout">
-              {{ authStore.isAuthenticated ? `Pagar (${formatPrice(cartStore.totalPrice)})` : 'Iniciar sesión y pagar' }}
-            </ion-button>
+              <div class="k-summary-row">
+                <span>Subtotal</span><span>{{ formatPrice(cart.totalPrice) }}</span>
+              </div>
+              <div class="k-summary-row">
+                <span>Envío</span>
+                <span :class="{ 'k-free': !cart.shipping }">{{ cart.shipping ? formatPrice(cart.shipping) : 'Gratis' }}</span>
+              </div>
+              <div class="k-summary-row total">
+                <span>Total</span><span>{{ formatPrice(cart.grandTotal) }}</span>
+              </div>
+              <p class="tax-note">IVA incluido</p>
+
+              <button type="button" class="k-btn k-btn-block" @click="goToCheckout">
+                <ion-icon :icon="lockClosedOutline" aria-hidden="true" />
+                {{ authStore.isAuthenticated ? 'Tramitar pedido' : 'Iniciar sesión y tramitar' }}
+              </button>
+              <router-link to="/catalog" class="continue">Seguir comprando</router-link>
+
+              <ul class="perks">
+                <li><ion-icon :icon="carOutline" aria-hidden="true" />Entrega en 24-48 h</li>
+                <li><ion-icon :icon="swapHorizontalOutline" aria-hidden="true" />Cambio de talla gratis</li>
+                <li><ion-icon :icon="shieldCheckmarkOutline" aria-hidden="true" />Pago seguro</li>
+              </ul>
+            </aside>
           </div>
-        </div>
-        <div v-else class="empty-cart">
-          <p>Tu carrito está vacío</p>
-          <ion-button router-link="/catalog">Ver la colección</ion-button>
+        </template>
+
+        <div v-else class="k-empty k-card">
+          <ion-icon :icon="bagHandleOutline" aria-hidden="true" />
+          <h2>Tu carrito está vacío</h2>
+          <p>Las prendas que añadas aparecerán aquí.</p>
+          <router-link to="/catalog" class="k-btn">Ver la colección</router-link>
+          <p v-if="wishlist.count" class="wish-hint">
+            Tienes {{ wishlist.count }} {{ wishlist.count === 1 ? 'prenda' : 'prendas' }} en tu
+            <router-link to="/wishlist">lista de deseos</router-link>.
+          </p>
         </div>
       </div>
     </ion-content>
@@ -65,136 +117,316 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import AppHeader from '@/layouts/partials/AppHeader.vue';
-import { IonButton, IonContent, IonIcon, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
-import { addOutline, removeOutline, trashOutline } from 'ionicons/icons';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { IonContent, IonIcon, IonPage, toastController } from '@ionic/vue';
+import {
+  addOutline,
+  bagHandleOutline,
+  carOutline,
+  checkmarkCircle,
+  heartOutline,
+  lockClosedOutline,
+  removeOutline,
+  shieldCheckmarkOutline,
+  swapHorizontalOutline,
+  trashOutline,
+} from 'ionicons/icons';
+import AppHeader from '@/layouts/partials/AppHeader.vue';
+import CheckoutSteps from '@/components/CheckoutSteps.vue';
 import { useCartStore } from '@/stores/cart';
-import { useOrdersStore, type Order } from '@/stores/orders';
+import { useWishlistStore } from '@/stores/wishlist';
 import { useAuthStore } from '@/stores/auth';
+import type { CartItem } from '@/types';
 import { formatPrice } from '@/utils/format';
+import { FREE_SHIPPING_THRESHOLD, remainingForFreeShipping } from '@/utils/pricing';
 
-const cartStore = useCartStore();
 const router = useRouter();
+const cart = useCartStore();
+const wishlist = useWishlistStore();
 const authStore = useAuthStore();
-const ordersStore = useOrdersStore();
-const placing = ref(false);
 
-const handleCheckout = async () => {
-  // El pedido queda asociado a una cuenta: sin sesión se pide iniciarla y se vuelve aquí
-  if (!authStore.isAuthenticated) {
-    router.push({ path: '/login', query: { redirect: '/cart' } });
-    return;
-  }
-  if (!cartStore.items.length || placing.value) return;
+const missing = computed(() => remainingForFreeShipping(cart.totalPrice));
+const progress = computed(() => Math.min(100, (cart.totalPrice / FREE_SHIPPING_THRESHOLD) * 100));
 
-  placing.value = true;
-  try {
-    const order: Order = {
-      id: `ORD-${Date.now()}`,
-      userId: authStore.currentUser?.uid,
-      date: new Date().toISOString(),
-      items: cartStore.items.map((item) => ({ ...item })),
-      total: cartStore.totalPrice,
-      paymentMethod: 'Tarjeta de crédito **** 1234',
-      shippingAddress: authStore.currentUser?.address || 'No especificada',
-    };
-    ordersStore.addOrder(order);
-    cartStore.clearCart();
-    await router.push({ path: '/checkout', query: { id: order.id } });
-  } finally {
-    placing.value = false;
-  }
+// Eliminar se puede deshacer desde el aviso, para no perder nada por error
+const remove = async (item: CartItem) => {
+  cart.removeItem(item.id, item.selectedSize);
+  const toast = await toastController.create({
+    message: `${item.name} eliminado del carrito`,
+    duration: 4000,
+    buttons: [{ text: 'Deshacer', handler: () => cart.addItem(item) }],
+  });
+  await toast.present();
+};
+
+const saveForLater = async (item: CartItem) => {
+  wishlist.add(item.id);
+  cart.removeItem(item.id, item.selectedSize);
+  const toast = await toastController.create({ message: `${item.name} guardado en tu lista de deseos`, duration: 2500 });
+  await toast.present();
+};
+
+// Sin sesión se pide entrar y después se continúa directamente al checkout
+const goToCheckout = () => {
+  if (authStore.isAuthenticated) router.push('/checkout');
+  else router.push({ path: '/login', query: { redirect: '/checkout' } });
 };
 </script>
 
 <style scoped>
-.cart-container {
-  padding: 16px;
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1.5rem;
+  align-items: start;
 }
 
-.cart-item {
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.line-img img {
+  display: block;
+  width: 110px;
+  height: 138px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.line-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.line-top {
   display: flex;
   justify-content: space-between;
+  gap: 1rem;
+}
+
+.line-name {
+  color: var(--k-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.line-name:hover {
+  color: var(--k-accent);
+}
+
+.line-meta {
+  margin: 0.25rem 0 0;
+  color: var(--k-muted);
+  font-size: 0.88rem;
+}
+
+.line-total {
+  font-size: 1.05rem;
+  white-space: nowrap;
+}
+
+.line-bottom {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  border-bottom: 1px solid #e0e0e0;
-  padding: 8px 0;
-  margin-bottom: 8px;
+  gap: 0.75rem 1rem;
+  margin-top: 0.75rem;
 }
 
-.product-image {
-  width: 64px;
-  height: 64px;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-.product-info {
-  flex-grow: 1;
-  margin: 0 12px;
-}
-
-.product-title {
-  font-size: 1rem;
-  font-weight: 500;
-  margin: 0;
-}
-
-.product-price {
-  color: #5A24D1;
-  font-weight: 700;
-  margin: 4px 0 0 0;
-}
-
-.total-section {
-  margin-top: 16px;
-  text-align: right;
-}
-
-.total-text {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin: 0 0 8px 0;
-}
-
-.checkout-button {
-  --background: #5A24D1;
-  --color: white;
-}
-
-.empty-cart {
-  text-align: center;
-  color: var(--ion-color-medium);
-  padding: 20px;
-}
-
-.remove-button {
-  --color: var(--ion-color-danger);
-  margin-left: 8px;
-}
-
-.qty {
+.stepper {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-top: 4px;
-  padding: 2px 6px;
-  border: 1px solid rgba(75, 26, 122, 0.2);
+  gap: 0.6rem;
+  padding: 3px;
+  border: 1px solid var(--k-border);
   border-radius: 999px;
 }
 
-.qty button {
+.stepper button {
   display: inline-flex;
-  padding: 4px;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
   border: 0;
-  background: none;
-  color: inherit;
+  border-radius: 50%;
+  background: var(--k-accent-soft);
+  color: var(--k-accent);
   cursor: pointer;
 }
 
-.login-hint {
-  margin: 0 0 8px;
-  color: var(--ion-color-medium);
+.stepper span {
+  min-width: 1.5ch;
+  font-weight: 700;
+  text-align: center;
+}
+
+.unit {
+  color: var(--k-muted);
+  font-size: 0.85rem;
+}
+
+.line-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: var(--k-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.text-btn:hover {
+  color: var(--k-accent);
+}
+
+.text-btn.danger:hover {
+  color: var(--ion-color-danger);
+}
+
+/* Resumen */
+.summary {
+  position: sticky;
+  top: 1rem;
+  padding: 1.35rem;
+}
+
+.free-ship {
+  margin-bottom: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background: var(--k-accent-soft);
+  font-size: 0.88rem;
+}
+
+.free-ship p {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.5rem;
+}
+
+.free-ship.reached {
+  background: var(--k-success-soft);
+  color: var(--k-success);
+  font-weight: 600;
+}
+
+.bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--k-border);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c75aef, var(--k-accent));
+  transition: width 0.3s ease;
+}
+
+.reached .bar span {
+  background: var(--k-success);
+}
+
+.tax-note {
+  margin: 0.25rem 0 1.1rem;
+  color: var(--k-muted);
+  font-size: 0.78rem;
+  text-align: right;
+}
+
+.continue {
+  display: block;
+  margin-top: 0.85rem;
+  color: var(--k-accent);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.perks {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--k-border);
+  color: var(--k-muted);
+  font-size: 0.85rem;
+  list-style: none;
+}
+
+.perks li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.perks ion-icon {
+  color: var(--k-accent);
+  font-size: 1.1rem;
+}
+
+.wish-hint {
+  margin-top: 1.25rem !important;
+}
+
+.wish-hint a {
+  color: var(--k-accent);
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .summary {
+    position: static;
+  }
+}
+
+@media (max-width: 520px) {
+  .line-img img {
+    width: 84px;
+    height: 105px;
+  }
+
+  .line-top {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .line-actions {
+    width: 100%;
+    margin-left: 0;
+  }
 }
 </style>

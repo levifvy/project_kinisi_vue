@@ -17,6 +17,7 @@ import router from './router';
 import { createPinia } from 'pinia';
 import { useThemeStore } from './stores/theme';
 import { useAuthStore } from './stores/auth';
+import { syncUserScopedStores } from './stores/sync';
 
 // ======================
 // Importaciones de estilos
@@ -87,6 +88,8 @@ Object.entries(components).forEach(([name, component]) => {
 useThemeStore(pinia).init();
 // Restaura la sesión guardada (Firebase o modo demo) para no perderla al recargar
 useAuthStore(pinia).init();
+// Carrito y lista de deseos de cada usuario
+syncUserScopedStores(pinia);
 
 router.isReady().then(() => {
   app.mount('#app');

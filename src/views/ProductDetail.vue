@@ -217,6 +217,11 @@ const goBack = () => {
   gap: 1rem;
 }
 
+/* Dentro de la fila del título ya no hay hueco de flex que compensar */
+.title-row .kicker {
+  margin: 0 0 0.4rem;
+}
+
 /* Misma paleta violeta oscuro que el catálogo y el inicio */
 .detail {
   --k-night: #12061f;

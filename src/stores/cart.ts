@@ -1,17 +1,52 @@
 import { defineStore } from 'pinia';
 import type { CartItem } from '@/types';
-import { readJSON, writeJSON } from '@/utils/storage';
+import { readJSON, removeKey, writeJSON } from '@/utils/storage';
+import { shippingFor } from '@/utils/pricing';
+import { readGuest, scopedKey } from './userScoped';
 
-const STORAGE_KEY = 'cart';
+const PREFIX = 'cart';
+
+const sameLine = (a: CartItem, id: number, size: string) => a.id === id && a.selectedSize === size;
 
 export const useCartStore = defineStore('cart', {
   state: () => ({
-    items: readJSON<CartItem[]>(STORAGE_KEY, []),
+    /** Usuario dueño del carrito (null = invitado) */
+    ownerId: null as string | null,
+    items: readGuest<CartItem[]>(PREFIX, 'cart', []),
   }),
 
+  getters: {
+    totalPrice: (state) => state.items.reduce((total, item) => total + item.price * item.quantity, 0),
+    shipping(): number {
+      return shippingFor(this.totalPrice);
+    },
+    grandTotal(): number {
+      return this.totalPrice + this.shipping;
+    },
+    isItemInCart: (state) => (productId: number, size: string) =>
+      state.items.some((item) => sameLine(item, productId, size)),
+    totalItems: (state) => state.items.reduce((total, item) => total + item.quantity, 0),
+  },
+
   actions: {
+    /**
+     * Cambia de dueño al iniciar o cerrar sesión. Al entrar, lo que el
+     * invitado tenía en el carrito se suma al carrito guardado de la cuenta.
+     */
+    switchOwner(ownerId: string | null) {
+      if (ownerId === this.ownerId) return;
+      const guestItems = this.ownerId === null ? this.items : [];
+      this.ownerId = ownerId;
+      this.items = readJSON<CartItem[]>(scopedKey(PREFIX, ownerId), []);
+      if (ownerId && guestItems.length) {
+        guestItems.forEach((item) => this.addItem(item));
+        removeKey(scopedKey(PREFIX, null));
+      }
+      this.saveToLocalStorage();
+    },
+
     addItem(item: CartItem) {
-      const existing = this.items.find((i) => i.id === item.id && i.selectedSize === item.selectedSize);
+      const existing = this.items.find((i) => sameLine(i, item.id, item.selectedSize));
       if (existing) {
         existing.quantity += item.quantity;
       } else {
@@ -26,7 +61,7 @@ export const useCartStore = defineStore('cart', {
         this.removeItem(id, size);
         return;
       }
-      const line = this.items.find((i) => i.id === id && i.selectedSize === size);
+      const line = this.items.find((i) => sameLine(i, id, size));
       if (line) {
         line.quantity = quantity;
         this.saveToLocalStorage();
@@ -34,7 +69,7 @@ export const useCartStore = defineStore('cart', {
     },
 
     removeItem(id: number, size: string) {
-      this.items = this.items.filter((i) => !(i.id === id && i.selectedSize === size));
+      this.items = this.items.filter((i) => !sameLine(i, id, size));
       this.saveToLocalStorage();
     },
 
@@ -44,16 +79,7 @@ export const useCartStore = defineStore('cart', {
     },
 
     saveToLocalStorage() {
-      writeJSON(STORAGE_KEY, this.items);
+      writeJSON(scopedKey(PREFIX, this.ownerId), this.items);
     },
-  },
-
-  getters: {
-    totalPrice: (state) => state.items.reduce((total, item) => total + item.price * item.quantity, 0),
-
-    isItemInCart: (state) => (productId: number, size: string) =>
-      state.items.some((item) => item.id === productId && item.selectedSize === size),
-
-    totalItems: (state) => state.items.reduce((total, item) => total + item.quantity, 0),
   },
 });
