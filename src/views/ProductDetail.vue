@@ -22,8 +22,13 @@
           </figure>
 
           <section class="buy" aria-labelledby="product-name">
-            <p class="kicker">{{ product.category }}</p>
-            <h1 id="product-name" class="name">{{ product.name }}</h1>
+            <div class="title-row">
+              <div>
+                <p class="kicker">{{ product.category }}</p>
+                <h1 id="product-name" class="name">{{ product.name }}</h1>
+              </div>
+              <WishlistButton :product-id="product.id" :product-name="product.name" />
+            </div>
             <p class="price">{{ formatPrice(product.price) }}</p>
 
             <!-- Talla: el paso principal, justo bajo el precio -->
@@ -116,6 +121,8 @@ import { useCartStore } from '@/stores/cart';
 import { products } from '@/data/products';
 import type { Product, CartItem } from '@/types';
 import FooterCustom from '@/layouts/partials/AppFooter.vue';
+import WishlistButton from '@/components/WishlistButton.vue';
+import { formatPrice } from '@/utils/format';
 
 const router = useRouter();
 const route = useRoute();
@@ -144,8 +151,6 @@ const inCart = computed(
   () => !!product.value && !!selectedSize.value && cartStore.isItemInCart(product.value.id, selectedSize.value)
 );
 
-const priceFormat = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
-const formatPrice = (price: number) => priceFormat.format(price);
 
 const chooseSize = (size: string) => {
   selectedSize.value = size;
@@ -205,6 +210,13 @@ const goBack = () => {
 </script>
 
 <style scoped>
+.title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 /* Misma paleta violeta oscuro que el catálogo y el inicio */
 .detail {
   --k-night: #12061f;

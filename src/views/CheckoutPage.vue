@@ -7,6 +7,12 @@
     </AppHeader>
 
     <ion-content class="ion-padding">
+      <div v-if="!order" class="no-order">
+        <p>No hay ningún pedido que mostrar.</p>
+        <ion-button router-link="/catalog">Ir a la colección</ion-button>
+      </div>
+
+      <template v-else>
       <!-- Datos del usuario -->
       <ion-card>
         <ion-card-header>
@@ -24,7 +30,7 @@
             </ion-item>
             <ion-item>
               <ion-label>Dirección:</ion-label>
-              <ion-text>{{ order?.shippingAddress }}</ion-text>
+              <ion-text>{{ order.shippingAddress }}</ion-text>
             </ion-item>
           </ion-list>
         </ion-card-content>
@@ -46,24 +52,24 @@
               <ion-col>Total</ion-col>
             </ion-row>
 
-            <ion-row v-for="item in order?.items" :key="`${item.id}-${item.selectedSize}`" class="item-row">
+            <ion-row v-for="item in order.items" :key="`${item.id}-${item.selectedSize}`" class="item-row">
               <ion-col>{{ item.name }}</ion-col>
               <ion-col>#{{ item.id }}</ion-col>
               <ion-col>{{ item.selectedSize }}</ion-col>
               <ion-col>{{ item.quantity }}</ion-col>
-              <ion-col>€ {{ item.price.toFixed(2) }}</ion-col>
-              <ion-col>€ {{ (item.price * item.quantity).toFixed(2) }}</ion-col>
+              <ion-col>{{ formatPrice(item.price) }}</ion-col>
+              <ion-col>{{ formatPrice(item.price * item.quantity) }}</ion-col>
             </ion-row>
 
             <ion-row class="total-row">
               <ion-col size="2" offset="8">Total General:</ion-col>
-              <ion-col size="2">€ {{ order?.total.toFixed(2) }}</ion-col>
+              <ion-col size="2">{{ formatPrice(order.total) }}</ion-col>
             </ion-row>
           </ion-grid>
 
           <div class="payment-method">
             <ion-text color="medium">Método de pago:</ion-text>
-            <ion-text>{{ order?.paymentMethod }}</ion-text>
+            <ion-text>{{ order.paymentMethod }}</ion-text>
           </div>
         </ion-card-content>
       </ion-card>
@@ -71,6 +77,7 @@
       <ion-button expand="block" router-link="/profile">
         Ver en Historial de Pedidos
       </ion-button>
+      </template>
     </ion-content>
   </ion-page>
 </template>
@@ -86,20 +93,25 @@ import {
 } from '@ionic/vue';
 import { useOrdersStore } from '@/stores/orders';
 import { useAuthStore } from '@/stores/auth';
+import { formatPrice } from '@/utils/format';
 
 const ordersStore = useOrdersStore();
 const authStore = useAuthStore();
 
 const route = useRoute();
 
-// Pedido indicado en ?id=..., o el más reciente
-const order = computed(() =>
-  ordersStore.orders.find(o => o.id === route.query.id) ?? ordersStore.orders[0]
-);
 const user = computed(() => authStore.currentUser);
+// Solo se muestran pedidos del usuario actual: el indicado en ?id=... o el más reciente
+const userOrders = computed(() => ordersStore.ordersFor(user.value?.uid));
+const order = computed(() => userOrders.value.find((o) => o.id === route.query.id) ?? userOrders.value[0]);
 </script>
 
 <style scoped>
+.no-order {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
 .order-details {
   margin: 1rem 0;
 }

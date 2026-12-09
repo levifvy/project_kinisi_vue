@@ -31,6 +31,19 @@ npm-debug.log*
 /plugins
 /www
 
-# Variables de entorno locales
+# Variables de entorno locales (nunca subir credenciales)
 .env
-.env.local
+.env.*
+!.env.example
+
+# Artefactos de tests
+/tests/e2e/videos
+/tests/e2e/screenshots
+
+# Plataformas nativas generadas por Capacitor
+/android
+/ios
+
+# Configuración local de herramientas (Claude Code, MCP del IDE)
+.claude/
+.mcp.json

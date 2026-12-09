@@ -1,29 +1,38 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import type { User as FirebaseUser } from 'firebase/auth'
+import type { AuthProvider, AuthUser } from '@/services/auth'
 
-// Usuario que Firebase "recuerda" al recargar la página
-let persistedUser: Partial<FirebaseUser> | null = null
+// Usuario que el proveedor "recuerda" al recargar la página
+let persistedUser: AuthUser | null = null
 
-vi.mock('@/firebase', () => ({ auth: {} }))
-vi.mock('firebase/auth', () => ({
-  onAuthStateChanged: vi.fn((_auth, next: (u: unknown) => void) => {
-    queueMicrotask(() => next(persistedUser))
-    return () => {}
-  }),
+const onAuthChange = vi.fn((next: (u: AuthUser | null) => void) => {
+  queueMicrotask(() => next(persistedUser))
+  return () => {}
+})
+
+const fakeProvider = {
+  name: 'firebase',
+  supportsSocialLogin: true,
+  onAuthChange,
+  signIn: vi.fn(async () => fakeUser),
   signOut: vi.fn(async () => {}),
+  updateProfile: vi.fn(async (update: Partial<AuthUser>) => ({ ...fakeUser, ...update })),
+} as unknown as AuthProvider
+
+vi.mock('@/services/auth', () => ({
+  getAuthProvider: vi.fn(async () => fakeProvider),
 }))
 
 const { useAuthStore, resetAuthInit } = await import('@/stores/auth')
 
-const fakeUser = {
+const fakeUser: AuthUser = {
   uid: 'u1',
   email: 'ana@example.com',
   displayName: 'Ana',
   photoURL: null,
   phoneNumber: null,
   metadata: { creationTime: 'Mon, 01 Jan 2024 00:00:00 GMT', lastSignInTime: undefined },
-} as unknown as FirebaseUser
+}
 
 describe('auth store: restaurar sesión', () => {
   beforeEach(() => {
@@ -51,12 +60,41 @@ describe('auth store: restaurar sesión', () => {
   })
 
   test('init() es idempotente', async () => {
-    const { onAuthStateChanged } = await import('firebase/auth')
-    vi.mocked(onAuthStateChanged).mockClear()
+    onAuthChange.mockClear()
     const auth = useAuthStore()
     await Promise.all([auth.init(), auth.init()])
     await auth.init()
-    expect(onAuthStateChanged).toHaveBeenCalledTimes(1)
+    expect(onAuthChange).toHaveBeenCalledTimes(1)
+  })
+
+  test('login() guarda el usuario devuelto por el proveedor', async () => {
+    const auth = useAuthStore()
+    await auth.login('  ana@example.com ', 'secreto')
+    expect(fakeProvider.signIn).toHaveBeenCalledWith('ana@example.com', 'secreto')
+    expect(auth.currentUser?.email).toBe('ana@example.com')
+  })
+
+  test('updateProfile() guarda teléfono y dirección aunque el formulario cambie durante el guardado', async () => {
+    persistedUser = fakeUser
+    const auth = useAuthStore()
+    await auth.init()
+    const form = { displayName: 'Ana B', photoURL: '', phoneNumber: ' 600123123 ', address: 'Calle 1' }
+    const saving = auth.updateProfile(form)
+    // Simula que la vista resetea el formulario mientras el proveedor responde
+    form.address = ''
+    await saving
+    expect(auth.currentUser?.displayName).toBe('Ana B')
+    expect(auth.currentUser?.phoneNumber).toBe('600123123')
+    expect(auth.currentUser?.address).toBe('Calle 1')
+  })
+
+  test('logout() limpia la sesión', async () => {
+    persistedUser = fakeUser
+    const auth = useAuthStore()
+    await auth.init()
+    await auth.logout()
+    expect(fakeProvider.signOut).toHaveBeenCalled()
+    expect(auth.isAuthenticated).toBe(false)
   })
 })
 
@@ -95,6 +133,12 @@ describe('router guards', () => {
     const router = await freshRouter()
     await router.push('/login')
     expect(router.currentRoute.value.path).toBe('/profile')
+  })
+
+  test('sin sesión, /checkout pide iniciar sesión', async () => {
+    const router = await freshRouter()
+    await router.push('/checkout')
+    expect(router.currentRoute.value.path).toBe('/login')
   })
 
   test('las rutas públicas no esperan a Firebase', async () => {
