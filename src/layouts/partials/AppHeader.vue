@@ -2,16 +2,30 @@
   <ion-header class="app-header">
     <!-- Una sola barra: logo, pestañas de navegación, tema y sesión -->
     <ion-toolbar color="primary" class="brand-toolbar">
-      <div slot="start" class="logo-section" @click="goToPresentation">
+      <router-link slot="start" to="/presentation" class="logo-section" title="Conoce la marca" aria-label="Κίνηση, conoce la marca">
         <logo-component class="logo-img" />
         <span class="logo-text">Κίνηση</span>
-      </div>
+      </router-link>
 
       <NavBar />
 
       <ion-buttons slot="end" class="controls-section">
         <ThemeToggle />
-        <CartButton />
+        <HeaderIconLink
+          to="/wishlist"
+          :icon="heartOutline"
+          :active-icon="heart"
+          label="Lista de deseos"
+          :count="wishlist.count"
+          :unit="['prenda guardada', 'prendas guardadas']"
+        />
+        <HeaderIconLink
+          to="/cart"
+          :icon="bagHandleOutline"
+          :active-icon="bagHandle"
+          label="Carrito"
+          :count="cart.totalItems"
+        />
 
         <!-- Se espera a que se restaure la sesión para no mostrar "Entrar" de más -->
         <template v-if="authStore.authReady">
@@ -31,20 +45,23 @@
 
 <script setup lang="ts">
 import { IonHeader, IonToolbar, IonButtons, IonButton, IonIcon } from '@ionic/vue';
-import { logInOutline } from 'ionicons/icons';
+import { bagHandle, bagHandleOutline, heart, heartOutline, logInOutline } from 'ionicons/icons';
 import { useRoute, useRouter } from 'vue-router';
 import ThemeToggle from '@/components/ThemeToggle.vue';
 import NavBar from '@/components/NavBar.vue';
 import LogoComponent from '@/components/LogoComponent.vue';
-import CartButton from '@/components/CartButton.vue';
+import HeaderIconLink from '@/components/HeaderIconLink.vue';
 import UserMenu from '@/components/UserMenu.vue';
 import { useAuthStore } from '@/stores/auth';
+import { useCartStore } from '@/stores/cart';
+import { useWishlistStore } from '@/stores/wishlist';
 
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
+const cart = useCartStore();
+const wishlist = useWishlistStore();
 
-const goToPresentation = () => router.push('/presentation');
 // Tras entrar, se vuelve a la página en la que se estaba
 const goToLogin = () =>
   router.push({ path: '/login', query: route.path === '/home' ? {} : { redirect: route.fullPath } });
@@ -64,7 +81,15 @@ const goToLogin = () =>
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
   cursor: pointer;
+}
+
+.logo-section:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
 }
 
 .logo-text {

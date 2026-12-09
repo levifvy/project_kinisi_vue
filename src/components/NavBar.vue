@@ -21,9 +21,7 @@
 import { IonSegment, IonSegmentButton, IonIcon, IonLabel } from '@ionic/vue';
 import {
   homeOutline,
-  shirtOutline,
-  heartOutline,
-  sparklesOutline
+  shirtOutline
 } from 'ionicons/icons';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -33,11 +31,9 @@ const route = useRoute();
 
 const navItems = [
   { value: 'home', path: '/home', icon: homeOutline, label: 'Inicio' },
-  { value: 'catalog', path: '/catalog', icon: shirtOutline, label: 'Ropa' },
-  { value: 'presentation', path: '/presentation', icon: sparklesOutline, label: 'Marca' },
-  { value: 'wishlist', path: '/wishlist', icon: heartOutline, label: 'Deseos' }
+  { value: 'catalog', path: '/catalog', icon: shirtOutline, label: 'Ropa' }
 ];
-// El carrito y la cuenta están a la derecha de la cabecera (icono y avatar)
+// La marca se abre desde el logo; deseos, carrito y cuenta son iconos a la derecha
 
 // Si la página actual no está en la barra (p. ej. login), no se marca ninguna
 const activeSegment = computed(() =>
@@ -52,7 +48,7 @@ const navigateTo = (path: string) => {
 <style scoped>
 /* Va dentro de la barra principal (AppHeader), sin barra propia */
 .nav-segment {
-  max-width: 460px;
+  max-width: 260px;
   margin: 0 auto;
   --background: transparent;
 }
