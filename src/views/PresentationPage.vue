@@ -44,8 +44,9 @@
             </div>
           </div>
 
-          <figure class="brand-visual">
-            <div class="frame-wrap">
+          <div class="brand-visual">
+            <!-- figure propio: <figcaption> debe ser hijo directo de un <figure> -->
+            <figure class="frame-wrap">
               <div class="frame">
                 <video
                   ref="videoRef"
@@ -66,8 +67,8 @@
                 <span class="badge-dot" aria-hidden="true"></span>
                 Nueva colección · Edición París
               </figcaption>
-            </div>
-          </figure>
+            </figure>
+          </div>
         </div>
       </section>
 
@@ -340,6 +341,7 @@ const pillars = [
 
 .frame-wrap {
   position: relative;
+  margin: 0;
   /* El ancho se limita por la altura disponible para mantener el formato vertical */
   width: min(100%, calc((100vh - 72px - 9rem) * 9 / 16));
 }
