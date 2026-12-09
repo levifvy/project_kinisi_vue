@@ -1,89 +1,77 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteRecordRaw } from 'vue-router';
-import HomePage from '../views/HomePage.vue';
+import HomePage from '@/views/HomePage.vue';
 import { useAuthStore } from '@/stores/auth';
 
-
-const routes: Array<RouteRecordRaw> = [
-  {
-    path: '/',
-    redirect: '/home'
-  },
-  { 
-    path: '/home',
-    name: 'HomePage',
-    component: HomePage
-  },
-  { 
-    path: '/catalog', 
-    name: 'CatalogPage',
-    component: () => import('@/views/CatalogPage.vue')
-  },
+const routes: RouteRecordRaw[] = [
+  { path: '/', redirect: '/home' },
+  { path: '/home', name: 'HomePage', component: HomePage },
+  { path: '/catalog', name: 'CatalogPage', component: () => import('@/views/CatalogPage.vue') },
   {
     path: '/product/:id',
     name: 'ProductDetail',
     component: () => import('@/views/ProductDetail.vue'),
-    props: true
+    props: true,
   },
-  { 
-    path: '/cart', 
-    name: 'CartPage',
-    component: () => import('@/views/CartPage.vue')
-  },
-  { 
+  { path: '/cart', name: 'CartPage', component: () => import('@/views/CartPage.vue') },
+  { path: '/wishlist', name: 'WishlistPage', component: () => import('@/views/WishlistPage.vue') },
+  { path: '/presentation', name: 'PresentationPage', component: () => import('@/views/PresentationPage.vue') },
+
+  // Cuenta (requiere sesión)
+  {
     path: '/profile',
+    name: 'ProfilePage',
     meta: { requiresAuth: true },
-    component: () => import('@/views/ProfilePage.vue')
-  },
-  { 
-    path: '/checkout', 
-    component: () => import('@/views/CheckoutPage.vue')
-  },
-  { 
-    path: '/wishlist', 
-    component: () => import('@/views/WishlistPage.vue')
-  },
-  { 
-    path: '/login',
-    meta: { guestOnly: true },
-    component: () => import('@/views/Auth/LoginPage.vue')
-  },
-  { 
-    path: '/register',
-    meta: { guestOnly: true },
-    component: () => import('@/views/Auth/RegisterPage.vue')
-  },
-  { 
-    path: '/forgot-password', 
-    component: () => import('@/views/Auth/ForgotPassword.vue')
+    component: () => import('@/views/ProfilePage.vue'),
   },
   {
     path: '/edit-profile',
+    name: 'EditProfile',
     meta: { requiresAuth: true },
-    component: () => import('@/views/Auth/EditProfile.vue')
+    component: () => import('@/views/Auth/EditProfile.vue'),
   },
   {
     path: '/update-password',
-    component: () => import('@/views/Auth/ForgotPassword.vue')
+    name: 'UpdatePassword',
+    meta: { requiresAuth: true },
+    component: () => import('@/views/Auth/UpdatePassword.vue'),
   },
   {
-    path: '/presentation',
-    name: 'PresentationPage',
-    component: () => import('@/views/PresentationPage.vue')
+    path: '/checkout',
+    name: 'CheckoutPage',
+    meta: { requiresAuth: true },
+    component: () => import('@/views/CheckoutPage.vue'),
+  },
+
+  // Acceso (solo invitados)
+  {
+    path: '/login',
+    name: 'LoginPage',
+    meta: { guestOnly: true },
+    component: () => import('@/views/Auth/LoginPage.vue'),
   },
   {
-    // Cualquier ruta desconocida vuelve al inicio
-    path: '/:pathMatch(.*)*',
-    redirect: '/home'
-  }
-]
+    path: '/register',
+    name: 'RegisterPage',
+    meta: { guestOnly: true },
+    component: () => import('@/views/Auth/RegisterPage.vue'),
+  },
+  {
+    path: '/forgot-password',
+    name: 'ForgotPassword',
+    component: () => import('@/views/Auth/ForgotPassword.vue'),
+  },
+
+  // Cualquier ruta desconocida vuelve al inicio
+  { path: '/:pathMatch(.*)*', redirect: '/home' },
+];
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes
-})
+  routes,
+});
 
-// Espera a que Firebase restaure la sesión antes de decidir el acceso
+// Espera a que se restaure la sesión antes de decidir el acceso
 router.beforeEach(async (to) => {
   if (!to.meta.requiresAuth && !to.meta.guestOnly) return true;
 
@@ -99,4 +87,4 @@ router.beforeEach(async (to) => {
   return true;
 });
 
-export default router
+export default router;

@@ -27,7 +27,7 @@
         </div>
         
         <h2 class="user-name">{{ user?.displayName || 'Usuario' }}</h2>
-        <p class="member-since">Miembro desde {{ formattedJoinDate || '2023'}}</p>
+        <p v-if="formattedJoinDate" class="member-since">Miembro desde {{ formattedJoinDate }}</p>
       </div>
 
       <!-- Sección de acciones rápidas -->
@@ -53,7 +53,7 @@
           </ion-label>
         </ion-item>
 
-        <ion-item class="detail-item" button @click="router.push('/update-phone')">
+        <ion-item class="detail-item" button @click="router.push('/edit-profile')">
           <ion-icon :icon="callOutline" slot="start"></ion-icon>
           <ion-label>
             <h3>Número de teléfono</h3>
@@ -61,7 +61,7 @@
           </ion-label>
         </ion-item>
 
-        <ion-item class="detail-item" button @click="router.push('/update-address')">
+        <ion-item class="detail-item" button @click="router.push('/edit-profile')">
           <ion-icon :icon="locationOutline" slot="start"></ion-icon>
           <ion-label>
             <h3>Dirección de envío</h3>
@@ -73,10 +73,7 @@
       <!-- Tarjetas guardadas -->
       <div class="payment-section">
         <ion-list-header>
-          <ion-label>Métodos de pago</ion-label>
-          <ion-button fill="clear" @click="router.push('/payment-methods')">
-            Gestionar
-          </ion-button>
+          <ion-label>Métodos de pago (demostración)</ion-label>
         </ion-list-header>
         <ion-card v-for="card in paymentMethods" :key="card.id" class="payment-card">
           <ion-card-content>
@@ -94,14 +91,14 @@
         </ion-card-header>
         <ion-card-content>
           <ion-list>
-            <ion-item v-if="ordersStore.orders.length === 0" lines="none">
+            <ion-item v-if="userOrders.length === 0" lines="none">
               <ion-label>Aún no tienes pedidos</ion-label>
             </ion-item>
-            <ion-item v-for="order in ordersStore.orders" :key="order.id">
+            <ion-item v-for="order in userOrders" :key="order.id">
               <ion-label>
                 <h2>Orden #{{ order.id }}</h2>
                 <p>{{ new Date(order.date).toLocaleDateString() }}</p>
-                <p>Total: € {{ order.total.toFixed(2) }}</p>
+                <p>Total: {{ formatPrice(order.total) }}</p>
               </ion-label>
               <ion-button fill="clear" @click="viewOrder(order.id)">
                 Detalles
@@ -133,6 +130,8 @@ import {
 import { useThemeStore } from '@/stores/theme';
 import { useAuthStore } from '@/stores/auth';
 import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
+import { formatPrice } from '@/utils/format';
 import { useOrdersStore } from '@/stores/orders';
 
 const router = useRouter();
@@ -143,8 +142,8 @@ const authStore = useAuthStore();
 const user = computed(() => authStore.currentUser);
 const formattedJoinDate = computed(() => 
   user.value?.metadata?.creationTime 
-    ? format(new Date(user.value.metadata.creationTime), 'dd MMM yyyy')
-    : '2023'
+    ? format(new Date(user.value.metadata.creationTime), 'd MMM yyyy', { locale: es })
+    : ''
 );
 
 // Métodos de pago de ejemplo
@@ -155,6 +154,7 @@ const paymentMethods = ref([
 
 
 const ordersStore = useOrdersStore();
+const userOrders = computed(() => ordersStore.ordersFor(user.value?.uid));
 
 const scrollToOrders = () => {
   document.getElementById('order-history')?.scrollIntoView({ behavior: 'smooth' });
@@ -184,7 +184,7 @@ const handleLogout = async () => {
   --card-background: #FFFFFF;
 }
 
-[data-theme="dark"] .profile-content {
+.ion-palette-dark .profile-content {
   --background-primary: #2A1157;
   --background-secondary: #1A0B30;
   --text-primary: #D9D4FF;

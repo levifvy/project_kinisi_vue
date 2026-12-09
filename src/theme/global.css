@@ -1,4 +1,73 @@
+/* Estilos globales compartidos por varias vistas (se importa en main.ts) */
+
 .bg-gradient {
-    background: linear-gradient(to bottom, #8F29A9, #EF58F7);
-  }
-  
+  background: linear-gradient(to bottom, #8f29a9, #ef58f7);
+}
+
+.text-primary {
+  color: var(--ion-color-primary);
+}
+
+/* ---------- Formularios de autenticación y cuenta ---------- */
+.auth-card {
+  max-width: 500px;
+  margin: 1rem auto;
+  border-radius: 15px;
+}
+
+.auth-form ion-item {
+  --background: transparent;
+  margin-bottom: 0.75rem;
+}
+
+.auth-message {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.auth-submit {
+  margin-top: 0.5rem;
+}
+
+.auth-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.auth-links a {
+  color: var(--ion-color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-links a:hover,
+.auth-links a:focus-visible {
+  text-decoration: underline;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0.5rem;
+  color: var(--ion-color-medium);
+  font-size: 0.85rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--ion-color-step-200, rgba(0, 0, 0, 0.12));
+}
+
+.social-auth {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}

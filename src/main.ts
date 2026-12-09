@@ -38,8 +38,9 @@ import '@ionic/vue/css/text-transformation.css';
 import '@ionic/vue/css/flex-utils.css';
 import '@ionic/vue/css/display.css';
 
-// Tema personalizado 
+// Tema personalizado y estilos compartidos
 import './theme/variables.css';
+import './theme/global.css';
 
 /**
  * Modo oscuro en Ionic
@@ -84,7 +85,7 @@ Object.entries(components).forEach(([name, component]) => {
 // Inicialización de la app
 // ======================
 useThemeStore(pinia).init();
-// Restaura la sesión de Firebase guardada para no perderla al recargar
+// Restaura la sesión guardada (Firebase o modo demo) para no perderla al recargar
 useAuthStore(pinia).init();
 
 router.isReady().then(() => {

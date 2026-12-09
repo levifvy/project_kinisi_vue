@@ -1,52 +1,59 @@
-// src/stores/auth.ts
 import { defineStore } from 'pinia';
-import type { User as FirebaseUser } from 'firebase/auth';
+import { authProviderName } from '@/config/env';
+import { getAuthProvider, type AuthUser, type SocialProvider } from '@/services/auth';
+import { readJSON, writeJSON } from '@/utils/storage';
 
-interface UserMetadata {
-  creationTime?: string;
-  lastSignInTime?: string;
-}
-
-export interface User {
-  uid: string;
-  email?: string | null;
-  displayName?: string | null;
-  photoURL?: string | null;
-  phoneNumber?: string | null;
+/**
+ * Datos de perfil que el proveedor de autenticación no guarda
+ * (dirección de envío, teléfono sin verificar). Se guardan por usuario.
+ */
+export interface ProfileExtras {
   address?: string | null;
-  metadata?: UserMetadata;
+  phoneNumber?: string | null;
 }
 
-// Promesa compartida de la primera comprobación de sesión de Firebase.
+export type User = AuthUser & { address: string | null };
+
+export interface ProfileForm {
+  displayName: string;
+  photoURL: string;
+  phoneNumber: string;
+  address: string;
+}
+
+const extrasKey = (uid: string) => `kinisi.profile.${uid}`;
+
+// Promesa compartida de la primera comprobación de sesión.
 // Vive fuera del estado para que no sea reactiva ni se serialice.
 let initPromise: Promise<void> | null = null;
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
     currentUser: null as User | null,
-    // true cuando Firebase ya ha restaurado (o descartado) la sesión guardada
+    /** true cuando ya se ha restaurado (o descartado) la sesión guardada */
     authReady: false,
+    /** 'demo' si no hay Firebase configurado: cuentas locales del navegador */
+    providerName: authProviderName,
   }),
+
   getters: {
     isAuthenticated: (state) => state.currentUser !== null,
+    isDemoMode: (state) => state.providerName === 'demo',
   },
+
   actions: {
     /**
-     * Restaura la sesión persistida por Firebase y mantiene el store
-     * sincronizado con onAuthStateChanged. Es idempotente: las llamadas
-     * siguientes devuelven la misma promesa, que se resuelve cuando Firebase
-     * informa del estado inicial.
+     * Restaura la sesión persistida y mantiene el store sincronizado con el
+     * proveedor. Es idempotente: las llamadas siguientes devuelven la misma
+     * promesa, que se resuelve cuando se conoce el estado inicial.
      */
     init(): Promise<void> {
       if (!initPromise) {
         initPromise = (async () => {
-          const [{ auth }, { onAuthStateChanged }] = await Promise.all([
-            import('@/firebase'),
-            import('firebase/auth'),
-          ]);
+          const provider = await getAuthProvider();
+          this.providerName = provider.name;
           await new Promise<void>((resolve) => {
-            onAuthStateChanged(
-              auth,
+            provider.onAuthChange(
               (user) => {
                 this.setUser(user);
                 this.authReady = true;
@@ -60,44 +67,80 @@ export const useAuthStore = defineStore('auth', {
             );
           });
         })().catch((error) => {
-          // Si Firebase no carga, la app sigue funcionando como invitado
+          // Si la autenticación no carga, la app sigue funcionando como invitado
           console.error('No se pudo inicializar la autenticación:', error);
           this.authReady = true;
         });
       }
       return initPromise;
     },
-    setUser(user: FirebaseUser | null) {
-      this.currentUser = user
-        ? {
-            uid: user.uid,
-            email: user.email,
-            displayName: user.displayName,
-            photoURL: user.photoURL,
-            phoneNumber: user.phoneNumber,
-            metadata: {
-              creationTime: user.metadata.creationTime,
-              lastSignInTime: user.metadata.lastSignInTime,
-            },
-          }
-        : null;
+
+    setUser(user: AuthUser | null) {
+      if (!user) {
+        this.currentUser = null;
+        return;
+      }
+      const extras = readJSON<ProfileExtras>(extrasKey(user.uid), {});
+      this.currentUser = {
+        ...user,
+        phoneNumber: extras.phoneNumber || user.phoneNumber,
+        address: extras.address ?? null,
+      };
     },
+
+    async login(email: string, password: string) {
+      const provider = await getAuthProvider();
+      this.setUser(await provider.signIn(email.trim(), password));
+    },
+
+    async register(displayName: string, email: string, password: string) {
+      const provider = await getAuthProvider();
+      this.setUser(await provider.signUp(email.trim(), password, displayName.trim()));
+    },
+
+    async loginWithSocial(socialProvider: SocialProvider) {
+      const provider = await getAuthProvider();
+      this.setUser(await provider.signInWithSocial(socialProvider));
+    },
+
+    async resetPassword(email: string) {
+      const provider = await getAuthProvider();
+      await provider.sendPasswordReset(email.trim());
+    },
+
+    async updateProfile(form: ProfileForm) {
+      if (!this.currentUser) return;
+      // Se copian los valores antes de cualquier await: el formulario puede
+      // cambiar mientras el proveedor notifica la actualización del usuario.
+      const extras: ProfileExtras = {
+        phoneNumber: form.phoneNumber.trim() || null,
+        address: form.address.trim() || null,
+      };
+      const profile = {
+        displayName: form.displayName.trim() || null,
+        photoURL: form.photoURL.trim() || null,
+      };
+      writeJSON(extrasKey(this.currentUser.uid), extras);
+      const provider = await getAuthProvider();
+      this.setUser(await provider.updateProfile(profile));
+    },
+
+    async changePassword(currentPassword: string, newPassword: string) {
+      const provider = await getAuthProvider();
+      await provider.changePassword(currentPassword, newPassword);
+    },
+
     async logout() {
-      // Import dinámico: Firebase solo se carga cuando se usa
-      const [{ auth }, { signOut }] = await Promise.all([
-        import('@/firebase'),
-        import('firebase/auth'),
-      ]);
-      // Solo se limpia el estado local si Firebase cerró la sesión de verdad;
+      const provider = await getAuthProvider();
+      // Solo se limpia el estado local si el proveedor cerró la sesión de verdad;
       // si falla, el error llega a quien llamó y la sesión sigue coherente.
-      await signOut(auth);
+      await provider.signOut();
       this.currentUser = null;
-      localStorage.removeItem('authToken');
-    }
-  }
+    },
+  },
 });
 
-// Solo para tests: permite volver a ejecutar init() con mocks nuevos
+/** Solo para tests: permite volver a ejecutar init() con mocks nuevos. */
 export function resetAuthInit() {
   initPromise = null;
 }

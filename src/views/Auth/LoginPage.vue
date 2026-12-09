@@ -1,6 +1,5 @@
 <template>
   <AuthLayout>
-    <!-- Formulario de Login -->
     <ion-card class="auth-card">
       <ion-card-header>
         <ion-card-title class="text-primary">Bienvenido a Κίνηση</ion-card-title>
@@ -8,61 +7,63 @@
       </ion-card-header>
 
       <ion-card-content>
-        <!-- Formulario con validación -->
-        <ion-item class="ion-margin-bottom">
-          <ion-label position="stacked">Correo electrónico</ion-label>
-          <ion-input 
-            type="email" 
-            v-model="email"
-            placeholder="tucorreo@ejemplo.com"
-            required
-          ></ion-input>
-        </ion-item>
+        <DemoModeNotice />
 
-        <ion-item class="ion-margin-bottom">
-          <ion-label position="stacked">Contraseña</ion-label>
-          <ion-input 
-            type="password" 
-            v-model="password"
-            placeholder="••••••••"
-            required
-          ></ion-input>
-        </ion-item>
+        <form class="auth-form" novalidate @submit.prevent="handleLogin">
+          <ion-item>
+            <ion-input
+              v-model="email"
+              label="Correo electrónico"
+              label-placement="stacked"
+              type="email"
+              autocomplete="email"
+              inputmode="email"
+              placeholder="tucorreo@ejemplo.com"
+              data-testid="login-email"
+              required
+            />
+          </ion-item>
 
-        <!-- Mensaje de error -->
-        <ion-text v-if="errorMessage" color="danger">
-          <p class="auth-message">{{ errorMessage }}</p>
-        </ion-text>
+          <ion-item>
+            <ion-input
+              v-model="password"
+              label="Contraseña"
+              label-placement="stacked"
+              type="password"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              data-testid="login-password"
+              required
+            >
+              <ion-input-password-toggle slot="end" />
+            </ion-input>
+          </ion-item>
 
-        <!-- Botones de acción -->
-        <ion-button 
-          expand="block" 
-          @click="handleLogin"
-          :disabled="loading"
-        >
-          <ion-spinner v-if="loading"></ion-spinner>
-          <span v-else>Ingresar</span>
-        </ion-button>
+          <ion-text v-if="errorMessage" color="danger">
+            <p class="auth-message" role="alert">{{ errorMessage }}</p>
+          </ion-text>
 
-        <!-- Autenticación Social -->
-        <div class="social-auth ion-margin-top">
-          <ion-button fill="clear" @click="signInWithGoogle">
-            <ion-icon :icon="logoGoogle" slot="icon-only"></ion-icon>
+          <ion-button class="auth-submit" type="submit" expand="block" :disabled="loading" data-testid="login-submit">
+            <ion-spinner v-if="loading" name="crescent" />
+            <span v-else>Ingresar</span>
           </ion-button>
-          
-          <ion-button fill="clear" @click="signInWithFacebook">
-            <ion-icon :icon="logoFacebook" slot="icon-only"></ion-icon>
-          </ion-button>
-        </div>
+        </form>
 
-        <!-- Enlaces adicionales -->
-        <div class="auth-links ion-margin-top">
-          <router-link to="/register">
-            Crear cuenta
-          </router-link>
-          <router-link to="/forgot-password">
-            ¿Olvidaste tu contraseña?
-          </router-link>
+        <template v-if="!authStore.isDemoMode">
+          <div class="auth-divider">o continúa con</div>
+          <div class="social-auth">
+            <ion-button fill="clear" aria-label="Entrar con Google" :disabled="loading" @click="signInWithSocial('google')">
+              <ion-icon slot="icon-only" :icon="logoGoogle" />
+            </ion-button>
+            <ion-button fill="clear" aria-label="Entrar con Facebook" :disabled="loading" @click="signInWithSocial('facebook')">
+              <ion-icon slot="icon-only" :icon="logoFacebook" />
+            </ion-button>
+          </div>
+        </template>
+
+        <div class="auth-links">
+          <router-link :to="{ path: '/register', query: route.query }">Crear cuenta</router-link>
+          <router-link to="/forgot-password">¿Olvidaste tu contraseña?</router-link>
         </div>
       </ion-card-content>
     </ion-card>
@@ -73,117 +74,64 @@
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
-  IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-  IonItem, IonLabel, IonInput, IonButton, IonSpinner, IonIcon, IonText
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonCardSubtitle,
+  IonCardTitle,
+  IonIcon,
+  IonInput,
+  IonInputPasswordToggle,
+  IonItem,
+  IonSpinner,
+  IonText,
 } from '@ionic/vue';
-import { logoGoogle, logoFacebook } from 'ionicons/icons';
+import { logoFacebook, logoGoogle } from 'ionicons/icons';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { auth, googleProvider } from '@/firebase';
-import {
-  signInWithEmailAndPassword,
-  FacebookAuthProvider,
-  signInWithPopup
-} from 'firebase/auth';
+import DemoModeNotice from '@/components/DemoModeNotice.vue';
 import { useAuthStore } from '@/stores/auth';
+import type { SocialProvider } from '@/services/auth';
+import { getAuthErrorMessage, isValidEmail } from '@/utils/authErrors';
+import { safeRedirect } from '@/router/redirect';
 
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
+
 const email = ref('');
 const password = ref('');
 const loading = ref(false);
 const errorMessage = ref('');
 
-// Tras iniciar sesión, vuelve a la página protegida que se pidió (?redirect=)
-// o al inicio. Solo se aceptan rutas internas para evitar redirecciones abiertas.
-const goAfterLogin = () => {
-  const redirect = route.query.redirect;
-  const target =
-    typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')
-      ? redirect
-      : '/home';
-  router.replace(target);
-};
+// Tras entrar, vuelve a la página protegida que se pidió (?redirect=) o al inicio
+const goAfterLogin = () => router.replace(safeRedirect(route.query.redirect, '/home'));
 
-// Manejar login con email/contraseña
-const handleLogin = async () => {
-  if (!email.value || !password.value) {
-    errorMessage.value = 'Todos los campos son requeridos';
-    return;
-  }
-
+const run = async (action: () => Promise<void>) => {
+  loading.value = true;
+  errorMessage.value = '';
   try {
-    loading.value = true;
-    errorMessage.value = '';
-    const { user } = await signInWithEmailAndPassword(auth, email.value, password.value);
-    authStore.setUser(user);
+    await action();
+    password.value = '';
     goAfterLogin();
   } catch (error) {
-    handleAuthError((error as { code?: string }).code ?? 'unknown');
+    errorMessage.value = getAuthErrorMessage(error, 'No se pudo iniciar sesión. Inténtalo de nuevo.');
   } finally {
     loading.value = false;
   }
 };
 
-// Autenticación con Google
-const signInWithGoogle = async () => {
-  try {
-    const { user } = await signInWithPopup(auth, googleProvider);
-    authStore.setUser(user);
-    goAfterLogin();
-  } catch (error) {
-    handleAuthError((error as { code?: string }).code ?? 'unknown');
+const handleLogin = () => {
+  if (!email.value.trim() || !password.value) {
+    errorMessage.value = 'Introduce tu correo y tu contraseña.';
+    return;
   }
+  if (!isValidEmail(email.value)) {
+    errorMessage.value = 'El correo electrónico no es válido.';
+    return;
+  }
+  return run(() => authStore.login(email.value, password.value));
 };
 
-// Autenticación con Facebook
-const signInWithFacebook = async () => {
-  try {
-    const { user } = await signInWithPopup(auth, new FacebookAuthProvider());
-    authStore.setUser(user);
-    goAfterLogin();
-  } catch (error) {
-    handleAuthError((error as { code?: string }).code ?? 'unknown');
-  }
-};
-
-// Mapear errores de Firebase a mensajes entendibles
-const handleAuthError = (code: string) => {
-  const errors: { [key: string]: string } = {
-    'auth/invalid-email': 'Correo electrónico inválido',
-    'auth/user-disabled': 'Cuenta deshabilitada',
-    'auth/user-not-found': 'Usuario no registrado',
-    'auth/wrong-password': 'Contraseña incorrecta',
-    'auth/invalid-credential': 'Correo o contraseña incorrectos',
-    'auth/popup-closed-by-user': 'Popup de autenticación cerrado'
-  };
-  errorMessage.value = errors[code] || 'Error al autenticar';
-};
+const signInWithSocial = (provider: SocialProvider) => run(() => authStore.loginWithSocial(provider));
 </script>
-
-<style scoped>
-.auth-message {
-  margin: 0 0 12px;
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-.auth-card {
-  max-width: 500px;
-  margin: 2rem auto;
-  border-radius: 15px;
-}
-
-.social-auth {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-}
-
-.auth-links {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-}
-</style>

@@ -1,15 +1,22 @@
 {
-  "name": "proyecto-tienda-kinisi",
+  "name": "kinisi-tienda",
   "private": true,
   "version": "0.0.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc && vite build",
+    "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test:e2e": "cypress run",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"src/**/*.{ts,vue,css}\" \"tests/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.{ts,vue,css}\" \"tests/**/*.ts\"",
+    "test": "vitest run",
     "test:unit": "vitest",
-    "lint": "eslint ."
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "cypress run",
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
     "@capacitor/app": "7.0.0",
@@ -19,6 +26,7 @@
     "@capacitor/status-bar": "7.0.0",
     "@ionic/vue": "^8.0.0",
     "@ionic/vue-router": "^8.0.0",
+    "date-fns": "^4.4.0",
     "firebase": "^13.4.0",
     "ionicons": "^7.0.0",
     "pinia": "^3.0.1",
@@ -28,23 +36,27 @@
   "devDependencies": {
     "@capacitor/cli": "~7.6.11",
     "@eslint/js": "^10.0.1",
-    "@types/date-fns": "^2.5.3",
     "@vitejs/plugin-legacy": "^8.2.4",
     "@vitejs/plugin-vue": "^6.1.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "@vue/eslint-config-typescript": "^14.9.0",
     "cypress": "^16.5.0",
-    "date-fns": "^4.1.0",
     "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-vue": "^10.13.0",
     "jsdom": "^31.0.1",
+    "prettier": "^3.10.2",
     "terser": "^5.51.4",
     "typescript": "~5.6.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2",
     "vue-tsc": "^3.4.0"
   },
-  "description": "An Ionic project",
+  "description": "Κίνηση: tienda de moda construida con Ionic, Vue 3, Pinia y Firebase",
   "overrides": {
     "@grpc/grpc-js": "^1.14.7"
+  },
+  "engines": {
+    "node": ">=20.19.0"
   }
 }

@@ -2,42 +2,42 @@
   <AuthLayout>
     <ion-card class="auth-card">
       <ion-card-header>
-        <ion-card-title class="text-primary">Recuperar Contraseña</ion-card-title>
-        <ion-card-subtitle>Ingresa tu correo para restablecer</ion-card-subtitle>
+        <ion-card-title class="text-primary">Recuperar contraseña</ion-card-title>
+        <ion-card-subtitle>Te enviaremos un enlace para restablecerla</ion-card-subtitle>
       </ion-card-header>
 
       <ion-card-content>
-        <ion-item class="ion-margin-bottom">
-          <ion-label position="stacked">Correo electrónico</ion-label>
-          <ion-input 
-            type="email" 
-            v-model="email"
-            placeholder="tucorreo@ejemplo.com"
-            required
-          ></ion-input>
-        </ion-item>
+        <DemoModeNotice />
 
-        <ion-text v-if="errorMessage" color="danger">
-          <p class="auth-message">{{ errorMessage }}</p>
-        </ion-text>
+        <form class="auth-form" novalidate @submit.prevent="sendResetEmail">
+          <ion-item>
+            <ion-input
+              v-model="email"
+              label="Correo electrónico"
+              label-placement="stacked"
+              type="email"
+              autocomplete="email"
+              inputmode="email"
+              placeholder="tucorreo@ejemplo.com"
+              required
+            />
+          </ion-item>
 
-        <ion-text v-if="successMessage" color="success">
-          <p class="auth-message">{{ successMessage }}</p>
-        </ion-text>
+          <ion-text v-if="errorMessage" color="danger">
+            <p class="auth-message" role="alert">{{ errorMessage }}</p>
+          </ion-text>
+          <ion-text v-if="successMessage" color="success">
+            <p class="auth-message" role="status">{{ successMessage }}</p>
+          </ion-text>
 
-        <ion-button 
-          expand="block" 
-          @click="sendResetEmail"
-          :disabled="loading || !email"
-        >
-          <ion-spinner v-if="loading"></ion-spinner>
-          <span v-else>Enviar enlace</span>
-        </ion-button>
+          <ion-button class="auth-submit" type="submit" expand="block" :disabled="loading || !email.trim()">
+            <ion-spinner v-if="loading" name="crescent" />
+            <span v-else>Enviar enlace</span>
+          </ion-button>
+        </form>
 
-        <div class="auth-links ion-margin-top">
-          <router-link to="/login">
-            Volver al login
-          </router-link>
+        <div class="auth-links">
+          <router-link to="/login">Volver a iniciar sesión</router-link>
         </div>
       </ion-card-content>
     </ion-card>
@@ -47,66 +47,47 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import {
-  IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-  IonItem, IonLabel, IonInput, IonButton, IonSpinner, IonText
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonCardSubtitle,
+  IonCardTitle,
+  IonInput,
+  IonItem,
+  IonSpinner,
+  IonText,
 } from '@ionic/vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { auth } from '@/firebase';
-import { sendPasswordResetEmail } from 'firebase/auth';
+import DemoModeNotice from '@/components/DemoModeNotice.vue';
+import { useAuthStore } from '@/stores/auth';
+import { getAuthErrorMessage, isValidEmail } from '@/utils/authErrors';
 
+const authStore = useAuthStore();
 const email = ref('');
 const loading = ref(false);
 const successMessage = ref('');
 const errorMessage = ref('');
 
-// Enviar correo de recuperación
 const sendResetEmail = async () => {
+  successMessage.value = '';
+  errorMessage.value = '';
+  if (!isValidEmail(email.value)) {
+    errorMessage.value = 'El correo electrónico no es válido.';
+    return;
+  }
+
+  loading.value = true;
   try {
-    loading.value = true;
-    await sendPasswordResetEmail(auth, email.value);
-    successMessage.value = '¡Correo enviado! Revisa tu bandeja de entrada';
-    errorMessage.value = '';
+    await authStore.resetPassword(email.value);
+    // Mismo mensaje exista o no la cuenta, para no revelar qué correos están registrados
+    successMessage.value = authStore.isDemoMode
+      ? 'En modo demo no se envían correos. Configura Firebase para recuperar contraseñas.'
+      : 'Si existe una cuenta con ese correo, recibirás un enlace en unos minutos.';
   } catch (error) {
-    handleAuthError((error as { code?: string }).code ?? 'unknown');
-    successMessage.value = '';
+    errorMessage.value = getAuthErrorMessage(error, 'No se pudo enviar el correo. Inténtalo de nuevo.');
   } finally {
     loading.value = false;
   }
 };
-
-// Manejador de errores específico
-const handleAuthError = (code: string) => {
-  const errors: { [key: string]: string } = {
-    'auth/invalid-email': 'Correo inválido',
-    'auth/user-not-found': 'Usuario no registrado'
-  };
-  errorMessage.value = errors[code] || 'Error al enviar el correo';
-};
 </script>
-
-<style scoped>
-.auth-message {
-  margin: 0 0 12px;
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-.auth-card {
-  max-width: 500px;
-  margin: 2rem auto;
-  border-radius: 15px;
-}
-
-.social-auth {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-}
-
-.auth-links {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-}
-</style>

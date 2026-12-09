@@ -2,49 +2,68 @@
   <AuthLayout>
     <ion-card class="auth-card">
       <ion-card-header>
-        <ion-card-title class="text-primary">Crear Cuenta</ion-card-title>
+        <ion-card-title class="text-primary">Crear cuenta</ion-card-title>
         <ion-card-subtitle>Únete a nuestra comunidad</ion-card-subtitle>
       </ion-card-header>
 
       <ion-card-content>
-        <ion-item class="ion-margin-bottom">
-          <ion-label position="stacked">Nombre completo</ion-label>
-          <ion-input v-model="name" required></ion-input>
-        </ion-item>
+        <DemoModeNotice />
 
-        <ion-item class="ion-margin-bottom">
-          <ion-label position="stacked">Correo electrónico</ion-label>
-          <ion-input type="email" v-model="email" required></ion-input>
-        </ion-item>
+        <form class="auth-form" novalidate @submit.prevent="handleRegister">
+          <ion-item>
+            <ion-input v-model="name" label="Nombre completo" label-placement="stacked" autocomplete="name" required />
+          </ion-item>
 
-        <ion-item class="ion-margin-bottom">
-          <ion-label position="stacked">Contraseña</ion-label>
-          <ion-input type="password" v-model="password" required></ion-input>
-        </ion-item>
+          <ion-item>
+            <ion-input
+              v-model="email"
+              label="Correo electrónico"
+              label-placement="stacked"
+              type="email"
+              autocomplete="email"
+              inputmode="email"
+              required
+            />
+          </ion-item>
 
-        <ion-item class="ion-margin-bottom">
-          <ion-label position="stacked">Confirmar contraseña</ion-label>
-          <ion-input type="password" v-model="confirmPassword" required></ion-input>
-        </ion-item>
+          <ion-item>
+            <ion-input
+              v-model="password"
+              label="Contraseña"
+              label-placement="stacked"
+              type="password"
+              autocomplete="new-password"
+              :helper-text="`Mínimo ${MIN_PASSWORD_LENGTH} caracteres`"
+              required
+            >
+              <ion-input-password-toggle slot="end" />
+            </ion-input>
+          </ion-item>
 
-        <ion-text v-if="errorMessage" color="danger">
-          <p class="auth-message">{{ errorMessage }}</p>
-        </ion-text>
+          <ion-item>
+            <ion-input
+              v-model="confirmPassword"
+              label="Confirmar contraseña"
+              label-placement="stacked"
+              type="password"
+              autocomplete="new-password"
+              required
+            />
+          </ion-item>
 
-        <ion-button 
-          expand="block" 
-          @click="handleRegister"
-          :disabled="loading"
-        >
-          <ion-spinner v-if="loading"></ion-spinner>
-          <span v-else>Registrarse</span>
-        </ion-button>
+          <ion-text v-if="errorMessage" color="danger">
+            <p class="auth-message" role="alert">{{ errorMessage }}</p>
+          </ion-text>
 
-        <div class="auth-links ion-margin-top">
+          <ion-button class="auth-submit" type="submit" expand="block" :disabled="loading">
+            <ion-spinner v-if="loading" name="crescent" />
+            <span v-else>Registrarse</span>
+          </ion-button>
+        </form>
+
+        <div class="auth-links">
           <span>¿Ya tienes cuenta?</span>
-          <router-link to="/login">
-            Inicia sesión
-          </router-link>
+          <router-link :to="{ path: '/login', query: route.query }">Inicia sesión</router-link>
         </div>
       </ion-card-content>
     </ion-card>
@@ -52,19 +71,31 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import {
-  IonCard, IonCardHeader, IonCardTitle, IonCardSubtitle, IonCardContent,
-  IonItem, IonLabel, IonInput, IonButton, IonSpinner, IonText
+  IonButton,
+  IonCard,
+  IonCardContent,
+  IonCardHeader,
+  IonCardSubtitle,
+  IonCardTitle,
+  IonInput,
+  IonInputPasswordToggle,
+  IonItem,
+  IonSpinner,
+  IonText,
 } from '@ionic/vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
-import { auth } from '@/firebase';
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import DemoModeNotice from '@/components/DemoModeNotice.vue';
 import { useAuthStore } from '@/stores/auth';
+import { MIN_PASSWORD_LENGTH, getAuthErrorMessage, isValidEmail } from '@/utils/authErrors';
+import { safeRedirect } from '@/router/redirect';
 
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
+
 const name = ref('');
 const email = ref('');
 const password = ref('');
@@ -72,74 +103,28 @@ const confirmPassword = ref('');
 const loading = ref(false);
 const errorMessage = ref('');
 
-// Validar contraseñas coincidentes
-const passwordsMatch = computed(() => 
-  password.value === confirmPassword.value && password.value.length >= 6
-);
+const validate = (): string => {
+  if (!name.value.trim() || !email.value.trim() || !password.value) return 'Completa todos los campos.';
+  if (!isValidEmail(email.value)) return 'El correo electrónico no es válido.';
+  if (password.value.length < MIN_PASSWORD_LENGTH)
+    return `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`;
+  if (password.value !== confirmPassword.value) return 'Las contraseñas no coinciden.';
+  return '';
+};
 
-// Registrar nuevo usuario
 const handleRegister = async () => {
-  if (!passwordsMatch.value) {
-    errorMessage.value = 'Las contraseñas no coinciden o son demasiado cortas';
-    return;
-  }
+  errorMessage.value = validate();
+  if (errorMessage.value) return;
 
+  loading.value = true;
   try {
-    loading.value = true;
-    const userCredential = await createUserWithEmailAndPassword(
-      auth, 
-      email.value, 
-      password.value
-    );
-    
-    // Actualizar perfil con nombre
-    await updateProfile(userCredential.user, {
-      displayName: name.value
-    });
-
-    authStore.setUser(userCredential.user);
-    router.push('/profile');
+    await authStore.register(name.value, email.value, password.value);
+    password.value = confirmPassword.value = '';
+    router.replace(safeRedirect(route.query.redirect, '/profile'));
   } catch (error) {
-    handleAuthError((error as { code?: string }).code ?? 'unknown');
+    errorMessage.value = getAuthErrorMessage(error, 'No se pudo crear la cuenta. Inténtalo de nuevo.');
   } finally {
     loading.value = false;
   }
 };
-
-// Manejador de errores similar al login
-const handleAuthError = (code: string) => {
-  const errors: { [key: string]: string } = {
-    'auth/email-already-in-use': 'El correo ya está registrado',
-    'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres',
-    'auth/invalid-email': 'Correo electrónico inválido'
-  };
-  errorMessage.value = errors[code] || 'Error en el registro';
-};
 </script>
-
-<style scoped>
-.auth-message {
-  margin: 0 0 12px;
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-.auth-card {
-  max-width: 500px;
-  margin: 2rem auto;
-  border-radius: 15px;
-}
-
-.social-auth {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-}
-
-.auth-links {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-}
-</style>

@@ -29,7 +29,7 @@
 
       <main class="catalog-body">
         <ul v-if="filteredProducts.length" class="product-grid">
-          <li v-for="product in filteredProducts" :key="product.id">
+          <li v-for="product in filteredProducts" :key="product.id" class="product-item">
             <!-- Toda la tarjeta lleva al detalle, donde se elige la talla -->
             <router-link
               class="product-card"
@@ -56,6 +56,8 @@
                 </span>
               </div>
             </router-link>
+            <!-- Fuera del enlace: un botón no puede ir dentro de otro elemento interactivo -->
+            <WishlistButton class="card-wish" :product-id="product.id" :product-name="product.name" />
           </li>
         </ul>
 
@@ -77,6 +79,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { products } from '@/data/products';
 import type { Product } from '@/types';
 import FooterCustom from '@/layouts/partials/AppFooter.vue';
+import WishlistButton from '@/components/WishlistButton.vue';
+import { formatPrice } from '@/utils/format';
 
 const router = useRouter();
 const route = useRoute();
@@ -114,11 +118,20 @@ const sizesLabel = (product: Product) =>
     : `Tallas ${product.sizes[0]} – ${product.sizes[product.sizes.length - 1]}`;
 const inCart = (product: Product) => cartStore.items.some(item => item.id === product.id);
 
-const priceFormat = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
-const formatPrice = (price: number) => priceFormat.format(price);
 </script>
 
 <style scoped>
+.product-item {
+  position: relative;
+}
+
+.card-wish {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+}
+
 /* Misma paleta violeta oscuro que el inicio y la presentación */
 .catalog {
   --k-night: #12061f;
