@@ -3,6 +3,7 @@
     <AppHeader />
 
     <ion-content class="catalog">
+      <PageShell>
       <!-- Una sola barra compacta: título + filtros. Se queda fija al hacer scroll -->
       <div class="catalog-bar">
         <div class="bar-inner">
@@ -64,12 +65,13 @@
         <p v-else class="empty">Pronto habrá novedades en esta categoría.</p>
       </main>
 
-      <FooterCustom class="global-footer" />
+      </PageShell>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import PageShell from '@/layouts/PageShell.vue';
 import AppHeader from '@/layouts/partials/AppHeader.vue';
 import { ref, computed, watch } from 'vue';
 import { IonPage, IonContent, IonIcon } from '@ionic/vue';
@@ -78,7 +80,6 @@ import { useCartStore } from '@/stores/cart';
 import { useRoute, useRouter } from 'vue-router';
 import { products } from '@/data/products';
 import type { Product } from '@/types';
-import FooterCustom from '@/layouts/partials/AppFooter.vue';
 import WishlistButton from '@/components/WishlistButton.vue';
 import { formatPrice } from '@/utils/format';
 
@@ -258,7 +259,10 @@ const inCart = (product: Product) => cartStore.items.some(item => item.id === pr
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  /* auto-fit + ancho máximo: las columnas vacías desaparecen y la rejilla
+     queda centrada aunque haya pocas prendas en la categoría */
+  grid-template-columns: repeat(auto-fit, minmax(230px, 290px));
+  justify-content: center;
   gap: 2rem 1.5rem;
 }
 

@@ -2,29 +2,28 @@
   <ion-page class="auth-layout">
     <AppHeader />
     <ion-content class="auth-content">
-      <div class="brand-section">
-        <LogoKinisi class="logo" :width="240" wordmark-color="#FFFFFF" tagline-color="#F5F3FF" />
-        <p class="brand-subtitle">Tu estilo, nuestra pasión</p>
-      </div>
+      <PageShell>
+        <div class="brand-section">
+          <LogoKinisi class="logo" :width="240" wordmark-color="#FFFFFF" tagline-color="#F5F3FF" />
+          <p class="brand-subtitle">Tu estilo, nuestra pasión</p>
+        </div>
 
-      <ion-grid class="form-container">
-        <ion-row class="ion-justify-content-center">
-          <ion-col size="12" size-md="8" size-lg="6">
-            <!-- Contenido específico de cada pantalla de autenticación -->
-            <slot />
-          </ion-col>
-        </ion-row>
-      </ion-grid>
-
-      <!-- El pie va dentro del contenido para que no ocupe media pantalla fija -->
-      <AppFooter />
+        <ion-grid class="form-container">
+          <ion-row class="ion-justify-content-center">
+            <ion-col size="12" size-md="8" size-lg="6">
+              <!-- Contenido específico de cada pantalla de autenticación -->
+              <slot />
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </PageShell>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import PageShell from '@/layouts/PageShell.vue';
 import { IonCol, IonContent, IonGrid, IonPage, IonRow } from '@ionic/vue';
-import AppFooter from '@/layouts/partials/AppFooter.vue';
 import AppHeader from '@/layouts/partials/AppHeader.vue';
 import LogoKinisi from '@/components/LogoKinisi.vue';
 </script>

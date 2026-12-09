@@ -3,56 +3,59 @@
     <AppHeader />
 
     <ion-content class="k-page">
-      <div class="k-container">
-        <template v-if="items.length">
-          <h1 class="k-page-title">Lista de deseos</h1>
-          <p class="k-page-subtitle">
-            {{ items.length }} {{ items.length === 1 ? 'prenda guardada' : 'prendas guardadas' }}
-          </p>
+      <PageShell>
+        <div class="k-container">
+          <template v-if="items.length">
+            <h1 class="k-page-title">Lista de deseos</h1>
+            <p class="k-page-subtitle">
+              {{ items.length }} {{ items.length === 1 ? 'prenda guardada' : 'prendas guardadas' }}
+            </p>
 
-          <ul class="wish-grid">
-            <li v-for="product in items" :key="product.id" class="wish-card k-card">
-              <router-link :to="{ name: 'ProductDetail', params: { id: product.id } }" class="wish-link">
-                <span class="wish-media">
-                  <img :src="product.image" :alt="product.name" loading="lazy" />
-                  <span class="wish-tag">{{ product.category }}</span>
-                </span>
-                <span class="wish-info">
-                  <span class="wish-name">{{ product.name }}</span>
-                  <span class="wish-price">{{ formatPrice(product.price) }}</span>
-                </span>
-              </router-link>
-              <button
-                type="button"
-                class="wish-remove"
-                :aria-label="`Quitar ${product.name} de la lista de deseos`"
-                title="Quitar de deseos"
-                @click="remove(product)"
-              >
-                <ion-icon :icon="heart" aria-hidden="true" />
-              </button>
-              <div class="wish-actions">
-                <router-link :to="`/product/${product.id}`" class="k-btn k-btn-block">
-                  <ion-icon :icon="bagAddOutline" aria-hidden="true" />
-                  {{ product.sizes.length === 1 ? 'Ver y añadir' : 'Elegir talla' }}
+            <ul class="wish-grid">
+              <li v-for="product in items" :key="product.id" class="wish-card k-card">
+                <router-link :to="{ name: 'ProductDetail', params: { id: product.id } }" class="wish-link">
+                  <span class="wish-media">
+                    <img :src="product.image" :alt="product.name" loading="lazy" />
+                    <span class="wish-tag">{{ product.category }}</span>
+                  </span>
+                  <span class="wish-info">
+                    <span class="wish-name">{{ product.name }}</span>
+                    <span class="wish-price">{{ formatPrice(product.price) }}</span>
+                  </span>
                 </router-link>
-              </div>
-            </li>
-          </ul>
-        </template>
+                <button
+                  type="button"
+                  class="wish-remove"
+                  :aria-label="`Quitar ${product.name} de la lista de deseos`"
+                  title="Quitar de deseos"
+                  @click="remove(product)"
+                >
+                  <ion-icon :icon="heart" aria-hidden="true" />
+                </button>
+                <div class="wish-actions">
+                  <router-link :to="`/product/${product.id}`" class="k-btn k-btn-block">
+                    <ion-icon :icon="bagAddOutline" aria-hidden="true" />
+                    {{ product.sizes.length === 1 ? 'Ver y añadir' : 'Elegir talla' }}
+                  </router-link>
+                </div>
+              </li>
+            </ul>
+          </template>
 
-        <div v-else class="k-empty k-card">
-          <ion-icon :icon="heartOutline" aria-hidden="true" />
-          <h2>Tu lista de deseos está vacía</h2>
-          <p>Pulsa el corazón de cualquier prenda para guardarla aquí y encontrarla después.</p>
-          <router-link to="/catalog" class="k-btn">Descubrir la colección</router-link>
+          <div v-else class="k-empty k-card">
+            <ion-icon :icon="heartOutline" aria-hidden="true" />
+            <h2>Tu lista de deseos está vacía</h2>
+            <p>Pulsa el corazón de cualquier prenda para guardarla aquí y encontrarla después.</p>
+            <router-link to="/catalog" class="k-btn">Descubrir la colección</router-link>
+          </div>
         </div>
-      </div>
+      </PageShell>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import PageShell from '@/layouts/PageShell.vue';
 import { computed } from 'vue';
 import { IonContent, IonIcon, IonPage, toastController } from '@ionic/vue';
 import { bagAddOutline, heart, heartOutline } from 'ionicons/icons';
@@ -84,7 +87,8 @@ const remove = async (product: Product) => {
 <style scoped>
 .wish-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 280px));
+  justify-content: center;
   gap: 1.25rem;
   margin: 0;
   padding: 0;
@@ -195,5 +199,27 @@ const remove = async (product: Product) => {
 .wish-actions .k-btn {
   min-height: 42px;
   font-size: 0.9rem;
+}
+
+@media (max-width: 560px) {
+  .wish-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .wish-info {
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.7rem 0.75rem 0.3rem;
+  }
+
+  .wish-actions {
+    padding: 0.4rem 0.75rem 0.75rem;
+  }
+
+  .wish-actions .k-btn {
+    padding: 0 0.75rem;
+    font-size: 0.82rem;
+  }
 }
 </style>

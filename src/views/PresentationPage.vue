@@ -2,6 +2,7 @@
   <ion-page>
     <AppHeader />
     <ion-content class="brand">
+      <PageShell>
       <!-- Portada de marca: texto a un lado y el vídeo enmarcado al otro -->
       <section class="brand-hero">
         <div class="glow glow-a" aria-hidden="true"></div>
@@ -92,18 +93,18 @@
         </div>
       </section>
 
-      <FooterCustom />
+      </PageShell>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import PageShell from '@/layouts/PageShell.vue';
 import { onMounted, ref } from 'vue';
 import { IonPage, IonContent, IonButton, IonIcon } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import { arrowForward, sparklesOutline, bodyOutline, leafOutline } from 'ionicons/icons';
 import AppHeader from '@/layouts/partials/AppHeader.vue';
-import FooterCustom from '@/layouts/partials/AppFooter.vue';
 
 const router = useRouter();
 const goTo = (path: string) => router.push(path);

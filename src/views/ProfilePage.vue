@@ -3,125 +3,138 @@
     <AppHeader />
 
     <ion-content class="k-page">
-      <!-- Cabecera del perfil -->
-      <section class="hero">
-        <div class="hero-inner">
-          <div class="avatar-ring">
-            <UserAvatar :name="user?.displayName" :email="user?.email" :photo-url="user?.photoURL" :size="104" />
+      <PageShell>
+        <!-- Cabecera del perfil -->
+        <section class="hero">
+          <div class="hero-inner">
+            <div class="avatar-ring">
+              <UserAvatar :name="user?.displayName" :email="user?.email" :photo-url="user?.photoURL" :size="104" />
+            </div>
+            <div class="hero-text">
+              <p class="hero-kicker">Mi cuenta</p>
+              <h1 class="hero-name">{{ displayName }}</h1>
+              <p class="hero-meta">
+                <span>{{ user?.email }}</span>
+                <span v-if="joinDate" class="sep" aria-hidden="true">·</span>
+                <span v-if="joinDate">Miembro desde {{ joinDate }}</span>
+              </p>
+            </div>
+            <router-link to="/edit-profile" class="hero-edit">
+              <ion-icon :icon="createOutline" aria-hidden="true" />
+              Editar perfil
+            </router-link>
           </div>
-          <div class="hero-text">
-            <p class="hero-kicker">Mi cuenta</p>
-            <h1 class="hero-name">{{ displayName }}</h1>
-            <p class="hero-meta">
-              <span>{{ user?.email }}</span>
-              <span v-if="joinDate" class="sep" aria-hidden="true">·</span>
-              <span v-if="joinDate">Miembro desde {{ joinDate }}</span>
-            </p>
+        </section>
+
+        <div class="k-container profile-body">
+          <!-- Resumen rápido -->
+          <div class="stats">
+            <a href="#pedidos" class="stat k-card" @click.prevent="scrollToOrders">
+              <ion-icon :icon="bagCheckOutline" aria-hidden="true" />
+              <strong>{{ userOrders.length }}</strong>
+              <span>{{ userOrders.length === 1 ? 'Pedido' : 'Pedidos' }}</span>
+            </a>
+            <router-link to="/wishlist" class="stat k-card">
+              <ion-icon :icon="heartOutline" aria-hidden="true" />
+              <strong>{{ wishlist.count }}</strong>
+              <span>En deseos</span>
+            </router-link>
+            <router-link to="/cart" class="stat k-card">
+              <ion-icon :icon="bagHandleOutline" aria-hidden="true" />
+              <strong>{{ cart.totalItems }}</strong>
+              <span>En el carrito</span>
+            </router-link>
           </div>
-          <router-link to="/edit-profile" class="hero-edit">
-            <ion-icon :icon="createOutline" aria-hidden="true" />
-            Editar perfil
-          </router-link>
-        </div>
-      </section>
 
-      <div class="k-container profile-body">
-        <!-- Resumen rápido -->
-        <div class="stats">
-          <a href="#pedidos" class="stat k-card" @click.prevent="scrollToOrders">
-            <ion-icon :icon="bagCheckOutline" aria-hidden="true" />
-            <strong>{{ userOrders.length }}</strong>
-            <span>{{ userOrders.length === 1 ? 'Pedido' : 'Pedidos' }}</span>
-          </a>
-          <router-link to="/wishlist" class="stat k-card">
-            <ion-icon :icon="heartOutline" aria-hidden="true" />
-            <strong>{{ wishlist.count }}</strong>
-            <span>En deseos</span>
-          </router-link>
-          <router-link to="/cart" class="stat k-card">
-            <ion-icon :icon="bagHandleOutline" aria-hidden="true" />
-            <strong>{{ cart.totalItems }}</strong>
-            <span>En el carrito</span>
-          </router-link>
-        </div>
+          <div class="grid">
+            <!-- Pedidos -->
+            <section id="pedidos" class="k-card panel orders" aria-labelledby="orders-title">
+              <header class="panel-head">
+                <h2 id="orders-title" class="k-section-title">Mis pedidos</h2>
+              </header>
 
-        <div class="grid">
-          <!-- Pedidos -->
-          <section id="pedidos" class="k-card panel orders" aria-labelledby="orders-title">
-            <header class="panel-head">
-              <h2 id="orders-title" class="k-section-title">Mis pedidos</h2>
-            </header>
+              <ul v-if="userOrders.length" class="order-list">
+                <li v-for="order in userOrders" :key="order.id">
+                  <router-link :to="`/orders/${order.id}`" class="order-row">
+                    <div class="order-thumbs" aria-hidden="true">
+                      <img
+                        v-for="item in order.items.slice(0, 3)"
+                        :key="`${item.id}-${item.selectedSize}`"
+                        :src="item.image"
+                        alt=""
+                      />
+                    </div>
+                    <div class="order-info">
+                      <strong>Pedido {{ order.id }}</strong>
+                      <span
+                        >{{ formatDate(order.date) }} · {{ itemCount(order) }}
+                        {{ itemCount(order) === 1 ? 'artículo' : 'artículos' }}</span
+                      >
+                    </div>
+                    <div class="order-side">
+                      <span class="status">Confirmado</span>
+                      <strong>{{ formatPrice(order.total) }}</strong>
+                    </div>
+                    <ion-icon :icon="chevronForward" class="chev" aria-hidden="true" />
+                  </router-link>
+                </li>
+              </ul>
 
-            <ul v-if="userOrders.length" class="order-list">
-              <li v-for="order in userOrders" :key="order.id">
-                <router-link :to="`/orders/${order.id}`" class="order-row">
-                  <div class="order-thumbs" aria-hidden="true">
-                    <img v-for="item in order.items.slice(0, 3)" :key="`${item.id}-${item.selectedSize}`" :src="item.image" alt="" />
+              <div v-else class="orders-empty">
+                <ion-icon :icon="bagCheckOutline" aria-hidden="true" />
+                <p>Aún no has hecho ningún pedido.</p>
+                <router-link to="/catalog" class="k-btn">Descubrir la colección</router-link>
+              </div>
+            </section>
+
+            <aside class="side">
+              <!-- Datos de la cuenta -->
+              <section class="k-card panel" aria-labelledby="details-title">
+                <header class="panel-head">
+                  <h2 id="details-title" class="k-section-title">Datos de la cuenta</h2>
+                  <router-link to="/edit-profile" class="panel-link">Editar</router-link>
+                </header>
+                <dl class="details">
+                  <div>
+                    <dt><ion-icon :icon="mailOutline" aria-hidden="true" />Correo</dt>
+                    <dd>{{ user?.email || '—' }}</dd>
                   </div>
-                  <div class="order-info">
-                    <strong>Pedido {{ order.id }}</strong>
-                    <span>{{ formatDate(order.date) }} · {{ itemCount(order) }} {{ itemCount(order) === 1 ? 'artículo' : 'artículos' }}</span>
+                  <div>
+                    <dt><ion-icon :icon="callOutline" aria-hidden="true" />Teléfono</dt>
+                    <dd :class="{ missing: !user?.phoneNumber }">{{ user?.phoneNumber || 'Añade tu teléfono' }}</dd>
                   </div>
-                  <div class="order-side">
-                    <span class="status">Confirmado</span>
-                    <strong>{{ formatPrice(order.total) }}</strong>
+                  <div>
+                    <dt><ion-icon :icon="locationOutline" aria-hidden="true" />Dirección de envío</dt>
+                    <dd :class="{ missing: !user?.address }">
+                      {{ user?.address || 'Añade una dirección para comprar más rápido' }}
+                    </dd>
                   </div>
+                </dl>
+              </section>
+
+              <!-- Seguridad y sesión -->
+              <section class="k-card panel" aria-labelledby="security-title">
+                <h2 id="security-title" class="k-section-title">Seguridad</h2>
+                <router-link to="/update-password" class="action-row">
+                  <ion-icon :icon="lockClosedOutline" aria-hidden="true" />
+                  <span>Cambiar contraseña</span>
                   <ion-icon :icon="chevronForward" class="chev" aria-hidden="true" />
                 </router-link>
-              </li>
-            </ul>
-
-            <div v-else class="orders-empty">
-              <ion-icon :icon="bagCheckOutline" aria-hidden="true" />
-              <p>Aún no has hecho ningún pedido.</p>
-              <router-link to="/catalog" class="k-btn">Descubrir la colección</router-link>
-            </div>
-          </section>
-
-          <aside class="side">
-            <!-- Datos de la cuenta -->
-            <section class="k-card panel" aria-labelledby="details-title">
-              <header class="panel-head">
-                <h2 id="details-title" class="k-section-title">Datos de la cuenta</h2>
-                <router-link to="/edit-profile" class="panel-link">Editar</router-link>
-              </header>
-              <dl class="details">
-                <div>
-                  <dt><ion-icon :icon="mailOutline" aria-hidden="true" />Correo</dt>
-                  <dd>{{ user?.email || '—' }}</dd>
-                </div>
-                <div>
-                  <dt><ion-icon :icon="callOutline" aria-hidden="true" />Teléfono</dt>
-                  <dd :class="{ missing: !user?.phoneNumber }">{{ user?.phoneNumber || 'Añade tu teléfono' }}</dd>
-                </div>
-                <div>
-                  <dt><ion-icon :icon="locationOutline" aria-hidden="true" />Dirección de envío</dt>
-                  <dd :class="{ missing: !user?.address }">{{ user?.address || 'Añade una dirección para comprar más rápido' }}</dd>
-                </div>
-              </dl>
-            </section>
-
-            <!-- Seguridad y sesión -->
-            <section class="k-card panel" aria-labelledby="security-title">
-              <h2 id="security-title" class="k-section-title">Seguridad</h2>
-              <router-link to="/update-password" class="action-row">
-                <ion-icon :icon="lockClosedOutline" aria-hidden="true" />
-                <span>Cambiar contraseña</span>
-                <ion-icon :icon="chevronForward" class="chev" aria-hidden="true" />
-              </router-link>
-              <button type="button" class="action-row danger" @click="handleLogout">
-                <ion-icon :icon="logOutOutline" aria-hidden="true" />
-                <span>Cerrar sesión</span>
-              </button>
-            </section>
-          </aside>
+                <button type="button" class="action-row danger" @click="handleLogout">
+                  <ion-icon :icon="logOutOutline" aria-hidden="true" />
+                  <span>Cerrar sesión</span>
+                </button>
+              </section>
+            </aside>
+          </div>
         </div>
-      </div>
+      </PageShell>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import PageShell from '@/layouts/PageShell.vue';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { IonContent, IonIcon, IonPage, onIonViewDidEnter } from '@ionic/vue';
@@ -157,7 +170,9 @@ const wishlist = useWishlistStore();
 const user = computed(() => authStore.currentUser);
 const displayName = computed(() => user.value?.displayName || user.value?.email?.split('@')[0] || 'Mi cuenta');
 const joinDate = computed(() =>
-  user.value?.metadata?.creationTime ? format(new Date(user.value.metadata.creationTime), 'MMMM yyyy', { locale: es }) : '',
+  user.value?.metadata?.creationTime
+    ? format(new Date(user.value.metadata.creationTime), 'MMMM yyyy', { locale: es })
+    : '',
 );
 const userOrders = computed(() => ordersStore.ordersFor(user.value?.uid));
 

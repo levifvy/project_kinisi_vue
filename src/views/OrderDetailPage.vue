@@ -3,116 +3,123 @@
     <AppHeader />
 
     <ion-content class="k-page">
-      <div class="k-container">
-        <div v-if="!order" class="k-empty k-card">
-          <ion-icon :icon="alertCircleOutline" aria-hidden="true" />
-          <h2>Pedido no encontrado</h2>
-          <p>Este pedido no existe o pertenece a otra cuenta.</p>
-          <router-link to="/profile#pedidos" class="k-btn">Ver mis pedidos</router-link>
-        </div>
+      <PageShell>
+        <div class="k-container">
+          <div v-if="!order" class="k-empty k-card">
+            <ion-icon :icon="alertCircleOutline" aria-hidden="true" />
+            <h2>Pedido no encontrado</h2>
+            <p>Este pedido no existe o pertenece a otra cuenta.</p>
+            <router-link to="/profile#pedidos" class="k-btn">Ver mis pedidos</router-link>
+          </div>
 
-        <template v-else>
-          <CheckoutSteps v-if="isNew" :current="3" />
+          <template v-else>
+            <CheckoutSteps v-if="isNew" :current="3" />
 
-          <!-- Confirmación tras comprar -->
-          <section v-if="isNew" class="success k-card" role="status">
-            <span class="success-icon"><ion-icon :icon="checkmark" aria-hidden="true" /></span>
-            <div>
-              <h1>¡Gracias por tu compra{{ firstName ? `, ${firstName}` : '' }}!</h1>
-              <p>
-                Hemos recibido tu pedido <strong>{{ order.id }}</strong>. Te enviaremos la confirmación a
-                {{ authStore.currentUser?.email }}.
-              </p>
-            </div>
-          </section>
-
-          <nav v-else class="crumbs" aria-label="Ruta">
-            <router-link to="/profile#pedidos">
-              <ion-icon :icon="arrowBack" aria-hidden="true" />
-              Mis pedidos
-            </router-link>
-          </nav>
-
-          <header class="order-head">
-            <div>
-              <p class="kicker">Pedido</p>
-              <h2 class="order-id">{{ order.id }}</h2>
-              <p class="order-date">Realizado el {{ formatDate(order.date) }}</p>
-            </div>
-            <span class="status"><ion-icon :icon="checkmarkCircle" aria-hidden="true" />Confirmado</span>
-          </header>
-
-          <!-- Seguimiento -->
-          <ol class="timeline k-card" aria-label="Estado del pedido">
-            <li class="done"><span class="tl-dot"></span><strong>Confirmado</strong><span>{{ formatShort(order.date) }}</span></li>
-            <li><span class="tl-dot"></span><strong>Preparando</strong><span>En curso</span></li>
-            <li><span class="tl-dot"></span><strong>Enviado</strong><span>Pendiente</span></li>
-            <li><span class="tl-dot"></span><strong>Entregado</strong><span>Est. {{ eta }}</span></li>
-          </ol>
-
-          <div class="layout">
-            <section class="k-card panel" aria-labelledby="items-title">
-              <h3 id="items-title" class="k-section-title">
-                Artículos <span class="count">({{ itemCount }})</span>
-              </h3>
-              <ul class="items">
-                <li v-for="item in order.items" :key="`${item.id}-${item.selectedSize}`">
-                  <router-link :to="`/product/${item.id}`" class="item-img">
-                    <img :src="item.image" :alt="item.name" />
-                  </router-link>
-                  <div class="item-text">
-                    <router-link :to="`/product/${item.id}`" class="item-name">{{ item.name }}</router-link>
-                    <span>Talla {{ item.selectedSize }} · {{ item.quantity }} × {{ formatPrice(item.price) }}</span>
-                  </div>
-                  <strong class="item-total">{{ formatPrice(item.price * item.quantity) }}</strong>
-                </li>
-              </ul>
+            <!-- Confirmación tras comprar -->
+            <section v-if="isNew" class="success k-card" role="status">
+              <span class="success-icon"><ion-icon :icon="checkmark" aria-hidden="true" /></span>
+              <div>
+                <h1>¡Gracias por tu compra{{ firstName ? `, ${firstName}` : '' }}!</h1>
+                <p>
+                  Hemos recibido tu pedido <strong>{{ order.id }}</strong>. Te enviaremos la confirmación a
+                  {{ authStore.currentUser?.email }}.
+                </p>
+              </div>
             </section>
 
-            <aside class="side">
-              <section class="k-card panel" aria-labelledby="totals-title">
-                <h3 id="totals-title" class="k-section-title">Resumen</h3>
-                <div class="k-summary-row">
-                  <span>Subtotal</span><span>{{ formatPrice(subtotal) }}</span>
-                </div>
-                <div class="k-summary-row">
-                  <span>Envío</span>
-                  <span :class="{ 'k-free': !shipping }">{{ shipping ? formatPrice(shipping) : 'Gratis' }}</span>
-                </div>
-                <div class="k-summary-row total">
-                  <span>Total</span><span>{{ formatPrice(order.total) }}</span>
-                </div>
+            <nav v-else class="crumbs" aria-label="Ruta">
+              <router-link to="/profile#pedidos">
+                <ion-icon :icon="arrowBack" aria-hidden="true" />
+                Mis pedidos
+              </router-link>
+            </nav>
+
+            <header class="order-head">
+              <div>
+                <p class="kicker">Pedido</p>
+                <h2 class="order-id">{{ order.id }}</h2>
+                <p class="order-date">Realizado el {{ formatDate(order.date) }}</p>
+              </div>
+              <span class="status"><ion-icon :icon="checkmarkCircle" aria-hidden="true" />Confirmado</span>
+            </header>
+
+            <!-- Seguimiento -->
+            <ol class="timeline k-card" aria-label="Estado del pedido">
+              <li class="done">
+                <span class="tl-dot"></span><strong>Confirmado</strong><span>{{ formatShort(order.date) }}</span>
+              </li>
+              <li><span class="tl-dot"></span><strong>Preparando</strong><span>En curso</span></li>
+              <li><span class="tl-dot"></span><strong>Enviado</strong><span>Pendiente</span></li>
+              <li>
+                <span class="tl-dot"></span><strong>Entregado</strong><span>Est. {{ eta }}</span>
+              </li>
+            </ol>
+
+            <div class="layout">
+              <section class="k-card panel" aria-labelledby="items-title">
+                <h3 id="items-title" class="k-section-title">
+                  Artículos <span class="count">({{ itemCount }})</span>
+                </h3>
+                <ul class="items">
+                  <li v-for="item in order.items" :key="`${item.id}-${item.selectedSize}`">
+                    <router-link :to="`/product/${item.id}`" class="item-img">
+                      <img :src="item.image" :alt="item.name" />
+                    </router-link>
+                    <div class="item-text">
+                      <router-link :to="`/product/${item.id}`" class="item-name">{{ item.name }}</router-link>
+                      <span>Talla {{ item.selectedSize }} · {{ item.quantity }} × {{ formatPrice(item.price) }}</span>
+                    </div>
+                    <strong class="item-total">{{ formatPrice(item.price * item.quantity) }}</strong>
+                  </li>
+                </ul>
               </section>
 
-              <section class="k-card panel info" aria-labelledby="ship-title">
-                <h3 id="ship-title" class="k-section-title">Entrega</h3>
-                <p class="info-row">
-                  <ion-icon :icon="locationOutline" aria-hidden="true" />
-                  <span>
-                    <strong v-if="order.contactName">{{ order.contactName }}</strong>
-                    <span class="pre">{{ order.shippingAddress }}</span>
-                    <span v-if="order.phone">{{ order.phone }}</span>
-                  </span>
-                </p>
-                <p class="info-row">
-                  <ion-icon :icon="cardOutline" aria-hidden="true" />
-                  <span>{{ order.paymentMethod }}</span>
-                </p>
-              </section>
-            </aside>
-          </div>
+              <aside class="side">
+                <section class="k-card panel" aria-labelledby="totals-title">
+                  <h3 id="totals-title" class="k-section-title">Resumen</h3>
+                  <div class="k-summary-row">
+                    <span>Subtotal</span><span>{{ formatPrice(subtotal) }}</span>
+                  </div>
+                  <div class="k-summary-row">
+                    <span>Envío</span>
+                    <span :class="{ 'k-free': !shipping }">{{ shipping ? formatPrice(shipping) : 'Gratis' }}</span>
+                  </div>
+                  <div class="k-summary-row total">
+                    <span>Total</span><span>{{ formatPrice(order.total) }}</span>
+                  </div>
+                </section>
 
-          <div class="actions">
-            <router-link to="/catalog" class="k-btn">Seguir comprando</router-link>
-            <router-link to="/profile#pedidos" class="k-btn-ghost">Ver todos mis pedidos</router-link>
-          </div>
-        </template>
-      </div>
+                <section class="k-card panel info" aria-labelledby="ship-title">
+                  <h3 id="ship-title" class="k-section-title">Entrega</h3>
+                  <p class="info-row">
+                    <ion-icon :icon="locationOutline" aria-hidden="true" />
+                    <span>
+                      <strong v-if="order.contactName">{{ order.contactName }}</strong>
+                      <span class="pre">{{ order.shippingAddress }}</span>
+                      <span v-if="order.phone">{{ order.phone }}</span>
+                    </span>
+                  </p>
+                  <p class="info-row">
+                    <ion-icon :icon="cardOutline" aria-hidden="true" />
+                    <span>{{ order.paymentMethod }}</span>
+                  </p>
+                </section>
+              </aside>
+            </div>
+
+            <div class="actions">
+              <router-link to="/catalog" class="k-btn">Seguir comprando</router-link>
+              <router-link to="/profile#pedidos" class="k-btn-ghost">Ver todos mis pedidos</router-link>
+            </div>
+          </template>
+        </div>
+      </PageShell>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import PageShell from '@/layouts/PageShell.vue';
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { IonContent, IonIcon, IonPage } from '@ionic/vue';
@@ -137,9 +144,7 @@ const authStore = useAuthStore();
 const ordersStore = useOrdersStore();
 
 // Solo se muestran pedidos de la cuenta con sesión
-const order = computed(() =>
-  ordersStore.ordersFor(authStore.currentUser?.uid).find((o) => o.id === route.params.id),
-);
+const order = computed(() => ordersStore.ordersFor(authStore.currentUser?.uid).find((o) => o.id === route.params.id));
 const isNew = computed(() => route.query.nuevo === '1');
 const firstName = computed(() => (order.value?.contactName || authStore.currentUser?.displayName || '').split(' ')[0]);
 
@@ -150,7 +155,9 @@ const shipping = computed(() => order.value?.shipping ?? 0);
 
 const formatDate = (iso: string) => format(new Date(iso), "d 'de' MMMM yyyy, HH:mm", { locale: es });
 const formatShort = (iso: string) => format(new Date(iso), 'd MMM', { locale: es });
-const eta = computed(() => (order.value ? format(addDays(new Date(order.value.date), 2), 'd MMM', { locale: es }) : ''));
+const eta = computed(() =>
+  order.value ? format(addDays(new Date(order.value.date), 2), 'd MMM', { locale: es }) : '',
+);
 </script>
 
 <style scoped>

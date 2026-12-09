@@ -3,120 +3,123 @@
     <AppHeader />
 
     <ion-content class="k-page">
-      <div class="k-container">
-        <CheckoutSteps :current="1" />
+      <PageShell>
+        <div class="k-container">
+          <CheckoutSteps :current="1" />
 
-        <template v-if="cart.items.length">
-          <h1 class="k-page-title">Tu carrito</h1>
-          <p class="k-page-subtitle">
-            {{ cart.totalItems }} {{ cart.totalItems === 1 ? 'artículo' : 'artículos' }}
-          </p>
+          <template v-if="cart.items.length">
+            <h1 class="k-page-title">Tu carrito</h1>
+            <p class="k-page-subtitle">{{ cart.totalItems }} {{ cart.totalItems === 1 ? 'artículo' : 'artículos' }}</p>
 
-          <div class="layout">
-            <ul class="lines" aria-label="Artículos del carrito">
-              <li v-for="item in cart.items" :key="`${item.id}-${item.selectedSize}`" class="line k-card">
-                <router-link :to="`/product/${item.id}`" class="line-img">
-                  <img :src="item.image" :alt="item.name" />
-                </router-link>
+            <div class="layout">
+              <ul class="lines" aria-label="Artículos del carrito">
+                <li v-for="item in cart.items" :key="`${item.id}-${item.selectedSize}`" class="line k-card">
+                  <router-link :to="`/product/${item.id}`" class="line-img">
+                    <img :src="item.image" :alt="item.name" />
+                  </router-link>
 
-                <div class="line-body">
-                  <div class="line-top">
-                    <div>
-                      <router-link :to="`/product/${item.id}`" class="line-name">{{ item.name }}</router-link>
-                      <p class="line-meta">{{ item.category }} · Talla {{ item.selectedSize }}</p>
+                  <div class="line-body">
+                    <div class="line-top">
+                      <div>
+                        <router-link :to="`/product/${item.id}`" class="line-name">{{ item.name }}</router-link>
+                        <p class="line-meta">{{ item.category }} · Talla {{ item.selectedSize }}</p>
+                      </div>
+                      <strong class="line-total">{{ formatPrice(item.price * item.quantity) }}</strong>
                     </div>
-                    <strong class="line-total">{{ formatPrice(item.price * item.quantity) }}</strong>
+
+                    <div class="line-bottom">
+                      <div class="stepper" role="group" :aria-label="`Cantidad de ${item.name}`">
+                        <button
+                          type="button"
+                          :aria-label="item.quantity === 1 ? 'Eliminar del carrito' : 'Quitar una unidad'"
+                          @click="cart.setQuantity(item.id, item.selectedSize, item.quantity - 1)"
+                        >
+                          <ion-icon :icon="item.quantity === 1 ? trashOutline : removeOutline" aria-hidden="true" />
+                        </button>
+                        <span aria-live="polite">{{ item.quantity }}</span>
+                        <button
+                          type="button"
+                          aria-label="Añadir una unidad"
+                          @click="cart.setQuantity(item.id, item.selectedSize, item.quantity + 1)"
+                        >
+                          <ion-icon :icon="addOutline" aria-hidden="true" />
+                        </button>
+                      </div>
+                      <span v-if="item.quantity > 1" class="unit">{{ formatPrice(item.price) }} / ud.</span>
+
+                      <div class="line-actions">
+                        <button type="button" class="text-btn" @click="saveForLater(item)">
+                          <ion-icon :icon="heartOutline" aria-hidden="true" />
+                          Guardar en deseos
+                        </button>
+                        <button type="button" class="text-btn danger" @click="remove(item)">
+                          <ion-icon :icon="trashOutline" aria-hidden="true" />
+                          Eliminar
+                        </button>
+                      </div>
+                    </div>
                   </div>
-
-                  <div class="line-bottom">
-                    <div class="stepper" role="group" :aria-label="`Cantidad de ${item.name}`">
-                      <button
-                        type="button"
-                        :aria-label="item.quantity === 1 ? 'Eliminar del carrito' : 'Quitar una unidad'"
-                        @click="cart.setQuantity(item.id, item.selectedSize, item.quantity - 1)"
-                      >
-                        <ion-icon :icon="item.quantity === 1 ? trashOutline : removeOutline" aria-hidden="true" />
-                      </button>
-                      <span aria-live="polite">{{ item.quantity }}</span>
-                      <button
-                        type="button"
-                        aria-label="Añadir una unidad"
-                        @click="cart.setQuantity(item.id, item.selectedSize, item.quantity + 1)"
-                      >
-                        <ion-icon :icon="addOutline" aria-hidden="true" />
-                      </button>
-                    </div>
-                    <span v-if="item.quantity > 1" class="unit">{{ formatPrice(item.price) }} / ud.</span>
-
-                    <div class="line-actions">
-                      <button type="button" class="text-btn" @click="saveForLater(item)">
-                        <ion-icon :icon="heartOutline" aria-hidden="true" />
-                        Guardar en deseos
-                      </button>
-                      <button type="button" class="text-btn danger" @click="remove(item)">
-                        <ion-icon :icon="trashOutline" aria-hidden="true" />
-                        Eliminar
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </li>
-            </ul>
-
-            <aside class="summary k-card" aria-labelledby="summary-title">
-              <h2 id="summary-title" class="k-section-title">Resumen</h2>
-
-              <div class="free-ship" :class="{ reached: !missing }">
-                <p v-if="missing">
-                  Te faltan <strong>{{ formatPrice(missing) }}</strong> para el envío gratis
-                </p>
-                <p v-else><ion-icon :icon="checkmarkCircle" aria-hidden="true" /> Tienes envío gratis</p>
-                <div class="bar" aria-hidden="true"><span :style="{ width: `${progress}%` }"></span></div>
-              </div>
-
-              <div class="k-summary-row">
-                <span>Subtotal</span><span>{{ formatPrice(cart.totalPrice) }}</span>
-              </div>
-              <div class="k-summary-row">
-                <span>Envío</span>
-                <span :class="{ 'k-free': !cart.shipping }">{{ cart.shipping ? formatPrice(cart.shipping) : 'Gratis' }}</span>
-              </div>
-              <div class="k-summary-row total">
-                <span>Total</span><span>{{ formatPrice(cart.grandTotal) }}</span>
-              </div>
-              <p class="tax-note">IVA incluido</p>
-
-              <button type="button" class="k-btn k-btn-block" @click="goToCheckout">
-                <ion-icon :icon="lockClosedOutline" aria-hidden="true" />
-                {{ authStore.isAuthenticated ? 'Tramitar pedido' : 'Iniciar sesión y tramitar' }}
-              </button>
-              <router-link to="/catalog" class="continue">Seguir comprando</router-link>
-
-              <ul class="perks">
-                <li><ion-icon :icon="carOutline" aria-hidden="true" />Entrega en 24-48 h</li>
-                <li><ion-icon :icon="swapHorizontalOutline" aria-hidden="true" />Cambio de talla gratis</li>
-                <li><ion-icon :icon="shieldCheckmarkOutline" aria-hidden="true" />Pago seguro</li>
+                </li>
               </ul>
-            </aside>
-          </div>
-        </template>
 
-        <div v-else class="k-empty k-card">
-          <ion-icon :icon="bagHandleOutline" aria-hidden="true" />
-          <h2>Tu carrito está vacío</h2>
-          <p>Las prendas que añadas aparecerán aquí.</p>
-          <router-link to="/catalog" class="k-btn">Ver la colección</router-link>
-          <p v-if="wishlist.count" class="wish-hint">
-            Tienes {{ wishlist.count }} {{ wishlist.count === 1 ? 'prenda' : 'prendas' }} en tu
-            <router-link to="/wishlist">lista de deseos</router-link>.
-          </p>
+              <aside class="summary k-card" aria-labelledby="summary-title">
+                <h2 id="summary-title" class="k-section-title">Resumen</h2>
+
+                <div class="free-ship" :class="{ reached: !missing }">
+                  <p v-if="missing">
+                    Te faltan <strong>{{ formatPrice(missing) }}</strong> para el envío gratis
+                  </p>
+                  <p v-else><ion-icon :icon="checkmarkCircle" aria-hidden="true" /> Tienes envío gratis</p>
+                  <div class="bar" aria-hidden="true"><span :style="{ width: `${progress}%` }"></span></div>
+                </div>
+
+                <div class="k-summary-row">
+                  <span>Subtotal</span><span>{{ formatPrice(cart.totalPrice) }}</span>
+                </div>
+                <div class="k-summary-row">
+                  <span>Envío</span>
+                  <span :class="{ 'k-free': !cart.shipping }">{{
+                    cart.shipping ? formatPrice(cart.shipping) : 'Gratis'
+                  }}</span>
+                </div>
+                <div class="k-summary-row total">
+                  <span>Total</span><span>{{ formatPrice(cart.grandTotal) }}</span>
+                </div>
+                <p class="tax-note">IVA incluido</p>
+
+                <button type="button" class="k-btn k-btn-block" @click="goToCheckout">
+                  <ion-icon :icon="lockClosedOutline" aria-hidden="true" />
+                  {{ authStore.isAuthenticated ? 'Tramitar pedido' : 'Iniciar sesión y tramitar' }}
+                </button>
+                <router-link to="/catalog" class="continue">Seguir comprando</router-link>
+
+                <ul class="perks">
+                  <li><ion-icon :icon="carOutline" aria-hidden="true" />Entrega en 24-48 h</li>
+                  <li><ion-icon :icon="swapHorizontalOutline" aria-hidden="true" />Cambio de talla gratis</li>
+                  <li><ion-icon :icon="shieldCheckmarkOutline" aria-hidden="true" />Pago seguro</li>
+                </ul>
+              </aside>
+            </div>
+          </template>
+
+          <div v-else class="k-empty k-card">
+            <ion-icon :icon="bagHandleOutline" aria-hidden="true" />
+            <h2>Tu carrito está vacío</h2>
+            <p>Las prendas que añadas aparecerán aquí.</p>
+            <router-link to="/catalog" class="k-btn">Ver la colección</router-link>
+            <p v-if="wishlist.count" class="wish-hint">
+              Tienes {{ wishlist.count }} {{ wishlist.count === 1 ? 'prenda' : 'prendas' }} en tu
+              <router-link to="/wishlist">lista de deseos</router-link>.
+            </p>
+          </div>
         </div>
-      </div>
+      </PageShell>
     </ion-content>
   </ion-page>
 </template>
 
 <script setup lang="ts">
+import PageShell from '@/layouts/PageShell.vue';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { IonContent, IonIcon, IonPage, toastController } from '@ionic/vue';
@@ -163,7 +166,10 @@ const remove = async (item: CartItem) => {
 const saveForLater = async (item: CartItem) => {
   wishlist.add(item.id);
   cart.removeItem(item.id, item.selectedSize);
-  const toast = await toastController.create({ message: `${item.name} guardado en tu lista de deseos`, duration: 2500 });
+  const toast = await toastController.create({
+    message: `${item.name} guardado en tu lista de deseos`,
+    duration: 2500,
+  });
   await toast.present();
 };
 
