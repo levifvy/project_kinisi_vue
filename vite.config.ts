@@ -24,8 +24,9 @@ export default defineConfig({
     },
   },
   build: {
-    // Ionic se sirve como un único trozo de proveedor (~520 kB, ~135 kB gzip) cacheable
-    chunkSizeWarningLimit: 600,
+    // Ionic se sirve como un único trozo de proveedor cacheable (~540 kB, ~140 kB gzip;
+    // su versión legacy para navegadores antiguos ronda los 615 kB)
+    chunkSizeWarningLimit: 650,
     rollupOptions: {
       output: {
         // Firebase y Ionic en trozos propios: se cachean entre despliegues

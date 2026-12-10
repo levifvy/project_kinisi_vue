@@ -9,6 +9,11 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_APP_ID?: string;
   readonly VITE_FIREBASE_AUTH_EMULATOR_URL?: string;
   readonly VITE_AUTH_PROVIDER?: 'firebase' | 'demo';
+  readonly VITE_MAIL_PROVIDER?: 'emailjs' | 'http' | 'demo';
+  readonly VITE_EMAILJS_SERVICE_ID?: string;
+  readonly VITE_EMAILJS_TEMPLATE_ID?: string;
+  readonly VITE_EMAILJS_PUBLIC_KEY?: string;
+  readonly VITE_RECEIPT_ENDPOINT?: string;
 }
 
 interface ImportMeta {

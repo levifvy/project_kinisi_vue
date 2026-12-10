@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import type { CartItem } from '@/types';
 import { readJSON, removeKey, writeJSON } from '@/utils/storage';
-import { shippingFor } from '@/utils/pricing';
+import { roundMoney, shippingFor } from '@/utils/pricing';
 import { readGuest, scopedKey } from './userScoped';
 
 const PREFIX = 'cart';
@@ -16,12 +16,12 @@ export const useCartStore = defineStore('cart', {
   }),
 
   getters: {
-    totalPrice: (state) => state.items.reduce((total, item) => total + item.price * item.quantity, 0),
+    totalPrice: (state) => roundMoney(state.items.reduce((total, item) => total + item.price * item.quantity, 0)),
     shipping(): number {
       return shippingFor(this.totalPrice);
     },
     grandTotal(): number {
-      return this.totalPrice + this.shipping;
+      return roundMoney(this.totalPrice + this.shipping);
     },
     isItemInCart: (state) => (productId: number, size: string) =>
       state.items.some((item) => sameLine(item, productId, size)),

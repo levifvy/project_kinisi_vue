@@ -21,8 +21,17 @@
               <div>
                 <h1>¡Gracias por tu compra{{ firstName ? `, ${firstName}` : '' }}!</h1>
                 <p>
-                  Hemos recibido tu pedido <strong>{{ order.id }}</strong>. Te enviaremos la confirmación a
-                  {{ authStore.currentUser?.email }}.
+                  Hemos recibido tu pedido <strong>{{ order.id }}</strong>.
+                  <template v-if="order.receipt?.status === 'sent'">
+                    Te hemos enviado el comprobante a {{ order.receipt.to }}.
+                  </template>
+                  <template v-else-if="order.receipt?.status === 'sending'">
+                    Estamos enviando el comprobante a {{ order.receipt.to }}.
+                  </template>
+                  <template v-else-if="order.receipt?.status === 'failed'">
+                    No pudimos enviar el comprobante; puedes reenviarlo más abajo.
+                  </template>
+                  <template v-else-if="order.receipt">Tu comprobante está disponible más abajo.</template>
                 </p>
               </div>
             </section>
@@ -104,6 +113,8 @@
                     <span>{{ order.paymentMethod }}</span>
                   </p>
                 </section>
+
+                <ReceiptPanel :order="order" :fallback-email="authStore.currentUser?.email" />
               </aside>
             </div>
 
@@ -135,6 +146,7 @@ import { addDays, format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import AppHeader from '@/layouts/partials/AppHeader.vue';
 import CheckoutSteps from '@/components/CheckoutSteps.vue';
+import ReceiptPanel from '@/components/ReceiptPanel.vue';
 import { useAuthStore } from '@/stores/auth';
 import { useOrdersStore } from '@/stores/orders';
 import { formatPrice } from '@/utils/format';

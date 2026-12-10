@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import type { CartItem } from '@/types';
 import { readJSON, writeJSON } from '@/utils/storage';
+import { sendReceipt } from '@/services/mail';
 
 export type PaymentMethodId = 'card' | 'paypal' | 'cod';
 
@@ -9,6 +10,17 @@ export const PAYMENT_METHODS: Record<PaymentMethodId, { label: string; descripti
   paypal: { label: 'PayPal', description: 'Paga con tu cuenta de PayPal' },
   cod: { label: 'Contra reembolso', description: 'Pagas en efectivo al recibir el pedido' },
 };
+
+export type ReceiptStatus = 'sending' | 'sent' | 'simulated' | 'failed';
+
+/** Estado del comprobante enviado por correo */
+export interface ReceiptInfo {
+  to: string;
+  status: ReceiptStatus;
+  /** Fecha del último intento */
+  updatedAt: string;
+  error?: string;
+}
 
 export interface Order {
   id: string;
@@ -24,6 +36,9 @@ export interface Order {
   shippingAddress: string;
   contactName?: string;
   phone?: string;
+  /** Correo de la cuenta al hacer el pedido */
+  email?: string;
+  receipt?: ReceiptInfo;
 }
 
 const STORAGE_KEY = 'orders';
@@ -47,6 +62,44 @@ export const useOrdersStore = defineStore('orders', {
   actions: {
     addOrder(order: Order) {
       this.orders.unshift(order);
+      this.persist();
+    },
+
+    setReceipt(orderId: string, receipt: ReceiptInfo) {
+      const order = this.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      order.receipt = receipt;
+      this.persist();
+    },
+
+    /**
+     * Envía (o reenvía) el comprobante del pedido y guarda el resultado en el pedido.
+     * Nunca lanza: un fallo del correo no debe estropear una compra ya hecha.
+     */
+    async sendReceipt(orderId: string, to?: string): Promise<ReceiptInfo | undefined> {
+      const order = this.orders.find((o) => o.id === orderId);
+      const recipient = (to ?? order?.receipt?.to ?? order?.email ?? '').trim();
+      if (!order || !recipient) return undefined;
+
+      this.setReceipt(orderId, { to: recipient, status: 'sending', updatedAt: new Date().toISOString() });
+      let receipt: ReceiptInfo;
+      try {
+        const { status } = await sendReceipt(order, recipient);
+        receipt = { to: recipient, status, updatedAt: new Date().toISOString() };
+      } catch (error) {
+        console.error('No se pudo enviar el comprobante:', error);
+        receipt = {
+          to: recipient,
+          status: 'failed',
+          updatedAt: new Date().toISOString(),
+          error: error instanceof Error ? error.message : String(error),
+        };
+      }
+      this.setReceipt(orderId, receipt);
+      return receipt;
+    },
+
+    persist() {
       writeJSON(STORAGE_KEY, this.orders);
     },
   },

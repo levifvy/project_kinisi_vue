@@ -31,6 +31,22 @@ La app queda en http://localhost:5173.
 - **Emulador:** con `VITE_FIREBASE_AUTH_EMULATOR_URL=http://127.0.0.1:9099` la app usa el emulador
   local de Firebase Auth (`firebase emulators:start --only auth`).
 
+### Comprobante de compra por correo
+
+Al confirmar un pedido se envía un comprobante (HTML y texto) al correo de la cuenta. Desde el
+detalle del pedido se puede ver, reenviar o mandar a otro correo. El proveedor se elige en `.env`:
+
+- **EmailJS:** rellena `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID` y
+  `VITE_EMAILJS_PUBLIC_KEY`. En la plantilla de EmailJS usa `{{to_email}}` como destinatario,
+  `{{subject}}` como asunto y `{{{receipt_html}}}` (tres llaves) como contenido.
+- **Endpoint propio:** `VITE_RECEIPT_ENDPOINT` recibe un `POST` JSON
+  `{ to, subject, html, text, orderId }` y debe responder 2xx. Sirve una Cloud Function o cualquier
+  API que envíe el correo con su propio SMTP o servicio transaccional.
+- **Modo demo** (sin configurar): el comprobante se genera y se guarda en el navegador, pero no sale
+  ningún correo. Se puede ver desde el pedido.
+
+Un fallo al enviar nunca anula la compra: el pedido queda guardado y el detalle ofrece reenviar.
+
 ## Scripts
 
 | Script                  | Qué hace                                             |
@@ -54,11 +70,12 @@ src/
 ├── components/        Componentes reutilizables (logo, navegación, tema, deseos…)
 ├── config/env.ts      Lectura centralizada de variables de entorno
 ├── data/              Catálogo de productos
-├── layouts/           Layouts (AuthLayout) y parciales (cabecera, pie)
+├── layouts/           Layouts (AuthLayout, PageShell) y parciales (cabecera, pie)
 ├── router/            Rutas, guardas de sesión y validación de redirecciones
 ├── services/
 │   ├── firebase.ts    Inicialización perezosa de Firebase
-│   └── auth/          Proveedores de autenticación (Firebase y demo) con un contrato común
+│   ├── auth/          Proveedores de autenticación (Firebase y demo) con un contrato común
+│   └── mail/          Comprobante de compra y envío por correo (EmailJS, endpoint propio o demo)
 ├── stores/            Estado global con Pinia (auth, carrito, pedidos, deseos, tema)
 ├── theme/             Variables de Ionic y estilos globales
 ├── types/             Tipos compartidos
