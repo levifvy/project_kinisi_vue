@@ -229,7 +229,8 @@ const placeOrder = async () => {
       id: createOrderId(),
       userId: user?.uid,
       date: new Date().toISOString(),
-      items: cart.items.map((item) => ({ ...item })),
+      // Solo lo necesario de cada prenda (sin descripción)
+      items: cart.items.map(({ description: _description, ...item }) => ({ ...item })),
       subtotal: cart.totalPrice,
       shipping: cart.shipping,
       total: cart.grandTotal,
@@ -237,9 +238,12 @@ const placeOrder = async () => {
       shippingAddress: form.address.trim(),
       contactName: form.name.trim(),
       phone: form.phone.trim(),
+      email: user?.email ?? undefined,
     };
     ordersStore.addOrder(order);
     cart.clearCart();
+    // El comprobante se envía en segundo plano; el detalle del pedido muestra cómo va
+    if (order.email) void ordersStore.sendReceipt(order.id);
     // replace: al volver atrás no se regresa a un checkout ya pagado
     await router.replace({ path: `/orders/${order.id}`, query: { nuevo: '1' } });
   } catch (error) {

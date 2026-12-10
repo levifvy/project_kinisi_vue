@@ -32,3 +32,35 @@ export type AuthProviderName = 'firebase' | 'demo';
 
 export const authProviderName: AuthProviderName =
   read(import.meta.env.VITE_AUTH_PROVIDER) === 'demo' || !isFirebaseConfigured ? 'demo' : 'firebase';
+
+/**
+ * Envío del comprobante de compra por correo:
+ * - 'emailjs' si están las tres claves de EmailJS (servicio pensado para enviar
+ *   desde el navegador sin exponer credenciales SMTP).
+ * - 'http' si hay un endpoint propio (Cloud Function, API...) que recibe el correo ya montado.
+ * - 'demo' en caso contrario: el correo se guarda en el navegador y se puede ver desde el pedido.
+ * Se puede forzar con VITE_MAIL_PROVIDER.
+ */
+export type MailProviderName = 'emailjs' | 'http' | 'demo';
+
+export const emailjsConfig = {
+  serviceId: read(import.meta.env.VITE_EMAILJS_SERVICE_ID),
+  templateId: read(import.meta.env.VITE_EMAILJS_TEMPLATE_ID),
+  publicKey: read(import.meta.env.VITE_EMAILJS_PUBLIC_KEY),
+};
+
+export const receiptEndpoint = read(import.meta.env.VITE_RECEIPT_ENDPOINT);
+
+const isEmailjsConfigured = Boolean(emailjsConfig.serviceId && emailjsConfig.templateId && emailjsConfig.publicKey);
+
+const resolveMailProvider = (): MailProviderName => {
+  const forced = read(import.meta.env.VITE_MAIL_PROVIDER);
+  if (forced === 'demo') return 'demo';
+  if (forced === 'emailjs' && isEmailjsConfigured) return 'emailjs';
+  if (forced === 'http' && receiptEndpoint) return 'http';
+  if (isEmailjsConfigured) return 'emailjs';
+  if (receiptEndpoint) return 'http';
+  return 'demo';
+};
+
+export const mailProviderName: MailProviderName = resolveMailProvider();
