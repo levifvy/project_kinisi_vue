@@ -26,7 +26,8 @@ const order = (overrides: Partial<Order> = {}): Order => ({
   ...overrides,
 })
 
-const normalize = (text: string) => text.replace(/ /g, ' ')
+// Intl separa importe y símbolo con un espacio no separable; \s lo incluye
+const normalize = (text: string) => text.replace(/[^\S\n]/g, ' ')
 
 describe('comprobante de compra', () => {
   test('incluye pedido, líneas, totales, envío y enlace al pedido', () => {
