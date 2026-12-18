@@ -7,6 +7,7 @@ const routes: RouteRecordRaw[] = [
   { path: '/', redirect: '/home' },
   { path: '/home', name: 'HomePage', component: HomePage },
   { path: '/catalog', name: 'CatalogPage', component: () => import('@/views/CatalogPage.vue') },
+  { path: '/styles', name: 'StylesPage', component: () => import('@/views/StylesPage.vue') },
   {
     path: '/product/:id',
     name: 'ProductDetail',

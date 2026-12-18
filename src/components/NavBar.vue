@@ -15,7 +15,7 @@
 
 <script setup lang="ts">
 import { IonSegment, IonSegmentButton, IonIcon, IonLabel } from '@ionic/vue';
-import { homeOutline, shirtOutline } from 'ionicons/icons';
+import { homeOutline, shirtOutline, sparklesOutline } from 'ionicons/icons';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -25,6 +25,7 @@ const route = useRoute();
 const navItems = [
   { value: 'home', path: '/home', icon: homeOutline, label: 'Inicio' },
   { value: 'catalog', path: '/catalog', icon: shirtOutline, label: 'Ropa' },
+  { value: 'styles', path: '/styles', icon: sparklesOutline, label: 'Estilos' },
 ];
 // La marca se abre desde el logo; deseos, carrito y cuenta son iconos a la derecha
 
@@ -39,7 +40,7 @@ const navigateTo = (path: string) => {
 <style scoped>
 /* Va dentro de la barra principal (AppHeader), sin barra propia */
 .nav-segment {
-  max-width: 260px;
+  max-width: 340px;
   margin: 0 auto;
   --background: transparent;
 }
