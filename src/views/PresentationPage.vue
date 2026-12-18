@@ -50,18 +50,27 @@
                   <video
                     ref="videoRef"
                     class="frame-video"
-                    :autoplay="!prefersReducedMotion"
-                    :preload="prefersReducedMotion ? 'metadata' : 'auto'"
+                    autoplay
                     muted
                     loop
                     playsinline
+                    preload="auto"
                     poster="/assets/presentation-poster.jpg"
                     aria-hidden="true"
                   >
-                    <source src="/assets/presentation.webm" type="video/webm" />
                     <source src="/assets/presentation.mp4" type="video/mp4" />
+                    <source src="/assets/presentation.webm" type="video/webm" />
                   </video>
                   <div class="frame-shade" aria-hidden="true"></div>
+                  <button
+                    type="button"
+                    class="frame-toggle"
+                    :aria-label="isPlaying ? 'Pausar vídeo' : 'Reproducir vídeo'"
+                    :aria-pressed="!isPlaying"
+                    @click="toggleVideo"
+                  >
+                    <ion-icon :icon="isPlaying ? pauseOutline : playOutline" aria-hidden="true" />
+                  </button>
                 </div>
                 <figcaption class="frame-badge">
                   <span class="badge-dot" aria-hidden="true"></span>
@@ -99,21 +108,56 @@
 <script setup lang="ts">
 import PageShell from '@/layouts/PageShell.vue';
 import { onMounted, ref } from 'vue';
-import { IonPage, IonContent, IonButton, IonIcon } from '@ionic/vue';
+import { IonPage, IonContent, IonButton, IonIcon, onIonViewDidEnter, onIonViewWillLeave } from '@ionic/vue';
 import { useRouter } from 'vue-router';
-import { arrowForward, sparklesOutline, bodyOutline, leafOutline } from 'ionicons/icons';
+import { arrowForward, sparklesOutline, bodyOutline, leafOutline, playOutline, pauseOutline } from 'ionicons/icons';
 import AppHeader from '@/layouts/partials/AppHeader.vue';
 
 const router = useRouter();
 const goTo = (path: string) => router.push(path);
 
-// Si el sistema pide reducir el movimiento, el vídeo se queda quieto en el póster
+// Si el sistema pide reducir el movimiento, el vídeo arranca en pausa en el póster
+// pero el usuario puede reproducirlo con el botón de la esquina.
 const prefersReducedMotion =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const videoRef = ref<HTMLVideoElement | null>(null);
+const isPlaying = ref(false);
+
+const startPlayback = async () => {
+  const video = videoRef.value;
+  if (!video) return;
+  video.muted = true;
+  video.playsInline = true;
+  try {
+    await video.play();
+    isPlaying.value = true;
+  } catch {
+    isPlaying.value = false;
+  }
+};
+
+const pausePlayback = () => {
+  videoRef.value?.pause();
+  isPlaying.value = false;
+};
+
+const toggleVideo = () => {
+  if (isPlaying.value) pausePlayback();
+  else void startPlayback();
+};
 
 onMounted(() => {
-  if (prefersReducedMotion) videoRef.value?.pause();
+  if (prefersReducedMotion) pausePlayback();
+  else void startPlayback();
+});
+
+// Ionic mantiene las vistas en caché: se reanuda al volver y se pausa al salir
+onIonViewDidEnter(() => {
+  if (!prefersReducedMotion) void startPlayback();
+});
+
+onIonViewWillLeave(() => {
+  pausePlayback();
 });
 
 const pillars = [
@@ -377,6 +421,40 @@ const pillars = [
   position: absolute;
   inset: 0;
   background: linear-gradient(0deg, rgba(18, 6, 31, 0.55) 0%, transparent 35%);
+  pointer-events: none;
+}
+
+.frame-toggle {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(18, 6, 31, 0.65);
+  color: #fff;
+  font-size: 1.15rem;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.frame-toggle:hover {
+  background: rgba(90, 36, 209, 0.85);
+  transform: scale(1.06);
+}
+
+.frame-toggle:focus-visible {
+  outline: 2px solid var(--k-orchid);
+  outline-offset: 2px;
 }
 
 .frame-badge {
