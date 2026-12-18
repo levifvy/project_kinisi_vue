@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import type { CartItem } from '@/types';
-import { readJSON, writeJSON } from '@/utils/storage';
+import { readJSON, removeKey, writeJSON } from '@/utils/storage';
 import { sendReceipt } from '@/services/mail';
 
 export type PaymentMethodId = 'card' | 'paypal' | 'cod';
@@ -41,7 +41,18 @@ export interface Order {
   receipt?: ReceiptInfo;
 }
 
-const STORAGE_KEY = 'orders';
+const STORAGE_KEY = 'kinisi.orders';
+const LEGACY_STORAGE_KEY = 'orders';
+
+function loadOrders(): Order[] {
+  const legacy = readJSON<Order[] | null>(LEGACY_STORAGE_KEY, null);
+  if (legacy !== null) {
+    writeJSON(STORAGE_KEY, legacy);
+    removeKey(LEGACY_STORAGE_KEY);
+    return legacy;
+  }
+  return readJSON<Order[]>(STORAGE_KEY, []);
+}
 
 /** Número de pedido corto y legible: KIN-2412-AB12C */
 export function createOrderId(date = new Date()): string {
@@ -52,7 +63,7 @@ export function createOrderId(date = new Date()): string {
 
 export const useOrdersStore = defineStore('orders', {
   state: () => ({
-    orders: readJSON<Order[]>(STORAGE_KEY, []),
+    orders: loadOrders(),
   }),
   getters: {
     /** Pedidos de un usuario, el más reciente primero */

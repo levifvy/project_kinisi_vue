@@ -13,12 +13,14 @@ const MESSAGES: Record<string, string> = {
   'auth/network-request-failed': 'Sin conexión con el servidor. Revisa tu conexión a internet.',
   'auth/popup-closed-by-user': 'Se cerró la ventana de inicio de sesión antes de terminar.',
   'auth/cancelled-popup-request': 'Se canceló el inicio de sesión.',
-  'auth/popup-blocked': 'El navegador bloqueó la ventana emergente. Permite las ventanas emergentes e inténtalo de nuevo.',
+  'auth/popup-blocked':
+    'El navegador bloqueó la ventana emergente. Permite las ventanas emergentes e inténtalo de nuevo.',
   'auth/account-exists-with-different-credential': 'Ya tienes una cuenta con ese correo usando otro método de acceso.',
   'auth/operation-not-allowed': 'Este método de acceso no está habilitado en Firebase.',
   'auth/unauthorized-domain': 'Este dominio no está autorizado en la consola de Firebase.',
   'auth/invalid-api-key': 'La configuración de Firebase no es válida (API key). Revisa el archivo .env.',
-  'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'La configuración de Firebase no es válida (API key). Revisa el archivo .env.',
+  'auth/api-key-not-valid.-please-pass-a-valid-api-key.':
+    'La configuración de Firebase no es válida (API key). Revisa el archivo .env.',
   'auth/requires-recent-login': 'Por seguridad, vuelve a iniciar sesión antes de hacer este cambio.',
   'auth/not-supported-in-demo': 'Esta opción no está disponible en modo demo.',
   'auth/no-current-user': 'Tu sesión ha caducado. Vuelve a iniciar sesión.',
@@ -33,7 +35,10 @@ export function getAuthErrorCode(error: unknown): string {
 }
 
 /** Convierte cualquier error de autenticación en un mensaje en español para el usuario. */
-export function getAuthErrorMessage(error: unknown, fallback = 'No se pudo completar la operación. Inténtalo de nuevo.'): string {
+export function getAuthErrorMessage(
+  error: unknown,
+  fallback = 'No se pudo completar la operación. Inténtalo de nuevo.',
+): string {
   return MESSAGES[getAuthErrorCode(error)] ?? fallback;
 }
 

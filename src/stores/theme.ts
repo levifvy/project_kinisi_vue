@@ -5,7 +5,7 @@ const STORAGE_KEY = 'themePreference';
 
 export const useThemeStore = defineStore('theme', {
   state: () => ({
-    isDark: false
+    isDark: false,
   }),
   actions: {
     /** Aplica la preferencia guardada o, si no hay, la del sistema. */
@@ -23,6 +23,6 @@ export const useThemeStore = defineStore('theme', {
       if (persist) {
         localStorage.setItem(STORAGE_KEY, enable ? 'dark' : 'light');
       }
-    }
-  }
+    },
+  },
 });

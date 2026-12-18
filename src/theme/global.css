@@ -121,22 +121,34 @@
   box-shadow: var(--k-shadow);
 }
 
+/* Toasts coherentes con la identidad violeta de Κίνηση */
+ion-toast.kinisi-toast {
+  --background: #2a0d45;
+  --color: #fff;
+  --button-color: #e4c8ff;
+  --border-radius: 14px;
+  --box-shadow: 0 14px 36px rgba(18, 6, 31, 0.35);
+}
+
 .k-page-title {
   margin: 0 0 0.25rem;
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: 700;
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.75rem, 3.2vw, 2.3rem);
+  font-weight: 500;
   letter-spacing: -0.01em;
 }
 
 .k-page-subtitle {
   margin: 0 0 1.5rem;
   color: var(--k-muted);
+  font-size: 0.96rem;
 }
 
 .k-section-title {
   margin: 0 0 1rem;
   font-size: 1.05rem;
   font-weight: 700;
+  letter-spacing: -0.005em;
 }
 
 .k-btn {
@@ -145,26 +157,32 @@
   justify-content: center;
   gap: 0.5rem;
   min-height: 48px;
-  padding: 0 1.4rem;
+  padding: 0 1.5rem;
   border: 0;
   border-radius: 999px;
-  background: var(--k-accent);
+  background: linear-gradient(135deg, #4b1a7a, #6b2bd9 55%, #8f29a9);
   color: #fff;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
+  box-shadow: 0 10px 24px -10px rgba(90, 36, 209, 0.65);
   transition:
     transform 0.15s ease,
-    filter 0.15s ease;
+    filter 0.15s ease,
+    box-shadow 0.2s ease;
 }
 
 .ion-palette-dark .k-btn {
-  color: #1a0b2e;
+  background: linear-gradient(135deg, #9d85ff, #c75aef);
+  color: #12061f;
+  box-shadow: 0 10px 24px -10px rgba(199, 90, 239, 0.45);
 }
 
-.k-btn:hover {
+.k-btn:hover:not(:disabled) {
   filter: brightness(1.08);
+  box-shadow: 0 14px 28px -10px rgba(90, 36, 209, 0.75);
 }
 
 .k-btn:active {

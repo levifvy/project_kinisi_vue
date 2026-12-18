@@ -1,9 +1,9 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'proyecto-tienda-kinisi',
-  webDir: 'dist'
+  appId: 'com.kinisi.tienda',
+  appName: 'kinisi-tienda',
+  webDir: 'dist',
 };
 
 export default config;

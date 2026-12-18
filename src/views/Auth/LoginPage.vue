@@ -52,10 +52,20 @@
         <template v-if="!authStore.isDemoMode">
           <div class="auth-divider">o continúa con</div>
           <div class="social-auth">
-            <ion-button fill="clear" aria-label="Entrar con Google" :disabled="loading" @click="signInWithSocial('google')">
+            <ion-button
+              fill="clear"
+              aria-label="Entrar con Google"
+              :disabled="loading"
+              @click="signInWithSocial('google')"
+            >
               <ion-icon slot="icon-only" :icon="logoGoogle" />
             </ion-button>
-            <ion-button fill="clear" aria-label="Entrar con Facebook" :disabled="loading" @click="signInWithSocial('facebook')">
+            <ion-button
+              fill="clear"
+              aria-label="Entrar con Facebook"
+              :disabled="loading"
+              @click="signInWithSocial('facebook')"
+            >
               <ion-icon slot="icon-only" :icon="logoFacebook" />
             </ion-button>
           </div>

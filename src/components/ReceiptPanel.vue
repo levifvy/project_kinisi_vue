@@ -97,6 +97,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { buildReceipt } from '@/services/mail';
 import { useOrdersStore, type Order } from '@/stores/orders';
+import { isValidEmail } from '@/utils/authErrors';
 
 const props = defineProps<{ order: Order; fallbackEmail?: string | null }>();
 
@@ -148,7 +149,7 @@ const toggleEditing = () => {
 
 const sendTo = async (email: string) => {
   otherError.value = '';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+  if (!isValidEmail(email)) {
     otherError.value = 'Introduce un correo válido.';
     return;
   }

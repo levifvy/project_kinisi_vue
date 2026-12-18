@@ -3,140 +3,138 @@
     <AppHeader />
     <ion-content class="home">
       <PageShell>
-      <!-- Portada: deja claro desde el primer vistazo que es ropa para bailar -->
-      <section class="hero">
-        <video autoplay muted loop playsinline poster="/assets/hero-poster.jpg" class="hero-video" aria-hidden="true">
-          <source src="/assets/hero-video.webm" type="video/webm">
-          <source src="/assets/hero-video-optimized.mp4" type="video/mp4">
-        </video>
-        <div class="hero-shade"></div>
+        <!-- Portada: deja claro desde el primer vistazo que es ropa para bailar -->
+        <section class="hero">
+          <video autoplay muted loop playsinline poster="/assets/hero-poster.jpg" class="hero-video" aria-hidden="true">
+            <source src="/assets/hero-video.webm" type="video/webm" />
+            <source src="/assets/hero-video-optimized.mp4" type="video/mp4" />
+          </video>
+          <div class="hero-shade"></div>
 
-        <div class="hero-inner">
-          <p class="eyebrow">Ropa y calzado para bailarines</p>
-          <h1 class="hero-title">
-            Viste tu <em>movimiento</em>.
-          </h1>
-          <p class="hero-text">
-            Prendas que se mueven contigo en la pista, el ensayo y el escenario.
-            De la salsa al tango, del salón al estudio urbano, en nuestra paleta violeta de noche.
-          </p>
-          <div class="hero-actions">
-            <ion-button shape="round" class="btn-primary" @click="goToCatalog()">
-              Comprar la colección
+          <div class="hero-inner">
+            <p class="eyebrow">Ropa y calzado para bailarines</p>
+            <h1 class="hero-title">Viste tu <em>movimiento</em>.</h1>
+            <p class="hero-text">
+              Prendas que se mueven contigo en la pista, el ensayo y el escenario. De la salsa al tango, del salón al
+              estudio urbano, en nuestra paleta violeta de noche.
+            </p>
+            <div class="hero-actions">
+              <ion-button shape="round" class="btn-primary" @click="goToCatalog()">
+                Comprar la colección
+                <ion-icon slot="end" :icon="arrowForward" />
+              </ion-button>
+              <ion-button shape="round" fill="outline" class="btn-ghost" @click="scrollToStyles">
+                Elegir por estilo
+              </ion-button>
+            </div>
+            <ul class="hero-perks">
+              <li><ion-icon :icon="cubeOutline" /> Envío 24-48 h</li>
+              <li><ion-icon :icon="swapHorizontalOutline" /> Cambio de talla gratis</li>
+              <li><ion-icon :icon="sparklesOutline" /> Tejidos con elasticidad</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Cinta con los estilos de baile -->
+        <div class="styles-ribbon" aria-label="Estilos de baile">
+          <div class="ribbon-track">
+            <span v-for="(style, i) in ribbonStyles" :key="i">{{ style }}</span>
+          </div>
+        </div>
+
+        <!-- Comprar por estilo de baile -->
+        <section ref="stylesSection" class="section">
+          <header class="section-head">
+            <p class="section-kicker">Encuentra tu look</p>
+            <h2 class="section-title">Compra por estilo de baile</h2>
+            <p class="section-lead">
+              Cada baile pide algo distinto: caída, brillo, libertad o agarre. Empieza por el tuyo.
+            </p>
+          </header>
+
+          <div class="styles-grid">
+            <button
+              v-for="style in danceStyles"
+              :key="style.name"
+              type="button"
+              class="style-card"
+              @click="goToCatalog(style.category)"
+            >
+              <img :src="style.image" :alt="style.name" loading="lazy" />
+              <div class="style-info">
+                <span class="style-tag">{{ style.tag }}</span>
+                <h3>{{ style.name }}</h3>
+                <p>{{ style.description }}</p>
+                <span class="style-link">{{ style.linkLabel }} <ion-icon :icon="arrowForward" /></span>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Los más elegidos -->
+        <section class="section section-alt">
+          <header class="section-head">
+            <p class="section-kicker">Listos para la pista</p>
+            <h2 class="section-title">Los favoritos de nuestros bailarines</h2>
+          </header>
+
+          <div class="products-grid">
+            <article
+              v-for="product in bestSellers"
+              :key="product.id"
+              class="product-card"
+              role="link"
+              tabindex="0"
+              :aria-label="`${product.name}, ${formatPrice(product.price)}`"
+              @click="goToProduct(product.id)"
+              @keydown.enter.prevent="goToProduct(product.id)"
+              @keydown.space.prevent="goToProduct(product.id)"
+            >
+              <div class="product-media">
+                <img :src="product.image" :alt="product.name" loading="lazy" />
+              </div>
+              <div class="product-body">
+                <span class="product-category">{{ product.category }}</span>
+                <h3 class="product-name">{{ product.name }}</h3>
+                <span class="product-price">{{ formatPrice(product.price) }}</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="center">
+            <ion-button shape="round" fill="outline" class="btn-outline" @click="goToCatalog()">
+              Ver todo el catálogo
               <ion-icon slot="end" :icon="arrowForward" />
             </ion-button>
-            <ion-button shape="round" fill="outline" class="btn-ghost" @click="scrollToStyles">
-              Elegir por estilo
-            </ion-button>
           </div>
-          <ul class="hero-perks">
-            <li><ion-icon :icon="cubeOutline" /> Envío 24-48 h</li>
-            <li><ion-icon :icon="swapHorizontalOutline" /> Cambio de talla gratis</li>
-            <li><ion-icon :icon="sparklesOutline" /> Tejidos con elasticidad</li>
-          </ul>
-        </div>
-      </section>
+        </section>
 
-      <!-- Cinta con los estilos de baile -->
-      <div class="styles-ribbon" aria-label="Estilos de baile">
-        <div class="ribbon-track">
-          <span v-for="(style, i) in ribbonStyles" :key="i">{{ style }}</span>
-        </div>
-      </div>
+        <!-- Por qué Κίνηση -->
+        <section class="section">
+          <header class="section-head">
+            <p class="section-kicker">Por qué Κίνηση</p>
+            <h2 class="section-title">Pensado para bailar, no solo para posar</h2>
+          </header>
 
-      <!-- Comprar por estilo de baile -->
-      <section ref="stylesSection" class="section">
-        <header class="section-head">
-          <p class="section-kicker">Encuentra tu look</p>
-          <h2 class="section-title">Compra por estilo de baile</h2>
-          <p class="section-lead">Cada baile pide algo distinto: caída, brillo, libertad o agarre. Empieza por el tuyo.</p>
-        </header>
-
-        <div class="styles-grid">
-          <button
-            v-for="style in danceStyles"
-            :key="style.name"
-            type="button"
-            class="style-card"
-            @click="goToCatalog(style.category)"
-          >
-            <img :src="style.image" :alt="style.name" loading="lazy">
-            <div class="style-info">
-              <span class="style-tag">{{ style.tag }}</span>
-              <h3>{{ style.name }}</h3>
-              <p>{{ style.description }}</p>
-              <span class="style-link">{{ style.linkLabel }} <ion-icon :icon="arrowForward" /></span>
+          <div class="values-grid">
+            <div v-for="value in values" :key="value.title" class="value-card">
+              <div class="value-icon"><ion-icon :icon="value.icon" /></div>
+              <h3>{{ value.title }}</h3>
+              <p>{{ value.text }}</p>
             </div>
-          </button>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      <!-- Los más elegidos -->
-      <section class="section section-alt">
-        <header class="section-head">
-          <p class="section-kicker">Listos para la pista</p>
-          <h2 class="section-title">Los favoritos de nuestros bailarines</h2>
-        </header>
-
-        <div class="products-grid">
-          <article
-            v-for="product in bestSellers"
-            :key="product.id"
-            class="product-card"
-            role="link"
-            tabindex="0"
-            :aria-label="`${product.name}, ${formatPrice(product.price)}`"
-            @click="goToProduct(product.id)"
-            @keydown.enter.prevent="goToProduct(product.id)"
-            @keydown.space.prevent="goToProduct(product.id)"
-          >
-            <div class="product-media">
-              <img :src="product.image" :alt="product.name" loading="lazy">
-            </div>
-            <div class="product-body">
-              <span class="product-category">{{ product.category }}</span>
-              <h3 class="product-name">{{ product.name }}</h3>
-              <span class="product-price">{{ formatPrice(product.price) }}</span>
-            </div>
-          </article>
-        </div>
-
-        <div class="center">
-          <ion-button shape="round" fill="outline" class="btn-outline" @click="goToCatalog()">
-            Ver todo el catálogo
-            <ion-icon slot="end" :icon="arrowForward" />
+        <!-- Cierre de marca -->
+        <section class="manifesto">
+          <p class="manifesto-word" aria-hidden="true">Κίνηση</p>
+          <blockquote>
+            «Κίνηση» significa <em>movimiento</em> en griego. Por eso cada prenda nace para acompañar un paso.
+          </blockquote>
+          <ion-button shape="round" class="btn-primary" @click="goToCatalog()">
+            Encuentra tu próxima prenda de baile
           </ion-button>
-        </div>
-      </section>
-
-      <!-- Por qué Κίνηση -->
-      <section class="section">
-        <header class="section-head">
-          <p class="section-kicker">Por qué Κίνηση</p>
-          <h2 class="section-title">Pensado para bailar, no solo para posar</h2>
-        </header>
-
-        <div class="values-grid">
-          <div v-for="value in values" :key="value.title" class="value-card">
-            <div class="value-icon"><ion-icon :icon="value.icon" /></div>
-            <h3>{{ value.title }}</h3>
-            <p>{{ value.text }}</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Cierre de marca -->
-      <section class="manifesto">
-        <p class="manifesto-word" aria-hidden="true">Κίνηση</p>
-        <blockquote>
-          «Κίνηση» significa <em>movimiento</em> en griego.
-          Por eso cada prenda nace para acompañar un paso.
-        </blockquote>
-        <ion-button shape="round" class="btn-primary" @click="goToCatalog()">
-          Encuentra tu próxima prenda de baile
-        </ion-button>
-      </section>
-
+        </section>
       </PageShell>
     </ion-content>
   </ion-page>
@@ -155,7 +153,7 @@ import {
   bodyOutline,
   footstepsOutline,
   colorPaletteOutline,
-  refreshOutline
+  refreshOutline,
 } from 'ionicons/icons';
 import AppHeader from '@/layouts/partials/AppHeader.vue';
 import { products } from '@/data/products';
@@ -183,7 +181,7 @@ const danceStyles = [
     description: 'Vestidos con vuelo y caída para giros que se ven desde la última fila.',
     image: '/vestido_violeta.jpg',
     category: 'Vestidos',
-    linkLabel: 'Ver vestidos'
+    linkLabel: 'Ver vestidos',
   },
   {
     name: 'Latino',
@@ -191,7 +189,7 @@ const danceStyles = [
     description: 'Camisas satinadas y cortes ligeros que respiran en cada vuelta.',
     image: '/camisa_violeta_hombre.jpg',
     category: 'Camisas',
-    linkLabel: 'Ver camisas'
+    linkLabel: 'Ver camisas',
   },
   {
     name: 'Urbano',
@@ -199,7 +197,7 @@ const danceStyles = [
     description: 'Capas cómodas y holgadas para ensayar y salir del estudio igual de bien.',
     image: '/jersey_capucha.jpg',
     category: 'Jersey',
-    linkLabel: 'Ver jerseys'
+    linkLabel: 'Ver jerseys',
   },
   {
     name: 'Swing y escenario',
@@ -207,36 +205,36 @@ const danceStyles = [
     description: 'Sombreros y accesorios con brillo para rematar cualquier coreografía.',
     image: '/sombrero_brillo_mujer.jpg',
     category: 'Sombreros',
-    linkLabel: 'Ver sombreros'
-  }
+    linkLabel: 'Ver sombreros',
+  },
 ];
 
 const bestSellerIds = [1, 4, 22, 19];
 const bestSellers = bestSellerIds
-  .map(id => products.find(p => p.id === id))
+  .map((id) => products.find((p) => p.id === id))
   .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
 const values = [
   {
     icon: bodyOutline,
     title: 'Libertad de movimiento',
-    text: 'Patrones y tejidos que estiran contigo en giros, saltos y extensiones.'
+    text: 'Patrones y tejidos que estiran contigo en giros, saltos y extensiones.',
   },
   {
     icon: footstepsOutline,
     title: 'De la clase al escenario',
-    text: 'Prendas para ensayar a diario y piezas especiales para tu actuación.'
+    text: 'Prendas para ensayar a diario y piezas especiales para tu actuación.',
   },
   {
     icon: colorPaletteOutline,
     title: 'Nuestra paleta violeta',
-    text: 'Tonos violeta oscuro que combinan entre sí y destacan bajo los focos.'
+    text: 'Tonos violeta oscuro que combinan entre sí y destacan bajo los focos.',
   },
   {
     icon: refreshOutline,
     title: 'Cambios sin coste',
-    text: '¿No era tu talla? Te la cambiamos gratis para que no pierdas ni un ensayo.'
-  }
+    text: '¿No era tu talla? Te la cambiamos gratis para que no pierdas ni un ensayo.',
+  },
 ];
 </script>
 
@@ -297,7 +295,13 @@ const values = [
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(18, 6, 31, 0.96) 0%, rgba(42, 13, 69, 0.88) 40%, rgba(42, 13, 69, 0.45) 75%, rgba(18, 6, 31, 0.35) 100%),
+    linear-gradient(
+      90deg,
+      rgba(18, 6, 31, 0.96) 0%,
+      rgba(42, 13, 69, 0.88) 40%,
+      rgba(42, 13, 69, 0.45) 75%,
+      rgba(18, 6, 31, 0.35) 100%
+    ),
     linear-gradient(0deg, rgba(18, 6, 31, 0.85) 0%, transparent 35%);
 }
 
@@ -449,12 +453,18 @@ const values = [
 }
 
 @keyframes ribbon {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ribbon-track { animation: none; }
+  .ribbon-track {
+    animation: none;
+  }
 }
 
 /* ---------- Secciones ---------- */
@@ -514,7 +524,9 @@ const values = [
   color: #fff;
   background: var(--k-plum);
   font: inherit;
-  box-shadow: 0 0 0 1px var(--k-border), 0 12px 30px rgba(42, 13, 69, 0.12);
+  box-shadow:
+    0 0 0 1px var(--k-border),
+    0 12px 30px rgba(42, 13, 69, 0.12);
 }
 
 .style-card img {
@@ -530,7 +542,7 @@ const values = [
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(18, 6, 31, 0) 35%, rgba(18, 6, 31, 0.92) 100%);
+  background: linear-gradient(180deg, rgba(18, 6, 31, 0) 20%, rgba(18, 6, 31, 0.72) 58%, rgba(18, 6, 31, 0.96) 100%);
 }
 
 .style-card:hover img,
@@ -550,6 +562,7 @@ const values = [
   bottom: 0;
   z-index: 1;
   padding: 1.5rem;
+  text-shadow: 0 1px 6px rgba(18, 6, 31, 0.65);
 }
 
 .style-tag {
@@ -600,7 +613,9 @@ const values = [
   overflow: hidden;
   cursor: pointer;
   border: 1px solid var(--k-border);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
 .product-card:hover,

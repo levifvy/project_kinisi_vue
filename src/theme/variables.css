@@ -1,65 +1,66 @@
 /* src/theme/variables.css */
 /* Paleta de colores principal */
 :root {
-    /* Colores base */
-    --ion-color-primary: #5A24D1;
-    --ion-color-primary-rgb: 90, 36, 209;
-    --ion-color-primary-contrast: #ffffff;
-    --ion-color-primary-contrast-rgb: 255, 255, 255;
-    --ion-color-primary-shade: #4f20b7;
-    --ion-color-primary-tint: #6b3ad6;
-  
-    --ion-color-secondary: #8F29A9;
-    --ion-color-secondary-rgb: 143, 41, 169;
-    --ion-color-secondary-contrast: #ffffff;
-    --ion-color-secondary-contrast-rgb: 255, 255, 255;
-    --ion-color-secondary-shade: #7e2495;
-    --ion-color-secondary-tint: #9a3eb2;
-  
-    --ion-color-tertiary: #C75AEF;
-    --ion-color-tertiary-rgb: 199, 90, 239;
-    --ion-color-tertiary-contrast: #000000;
-    --ion-color-tertiary-contrast-rgb: 0, 0, 0;
-    --ion-color-tertiary-shade: #af4fd2;
-    --ion-color-tertiary-tint: #cd6bf1;
-  
-    --ion-color-light: #D9D4FF;
-    --ion-color-light-rgb: 217, 212, 255;
-    --ion-color-light-contrast: #000000;
-    --ion-color-light-contrast-rgb: 0, 0, 0;
-    --ion-color-light-shade: #bfbbdf;
-    --ion-color-light-tint: #ddd8ff;
-  
-    /* Colores adicionales de la marca */
-    --ion-color-soft-lavender: #9D85FF;
-    --ion-color-deep-purple: #651076;
-    
-    /* Configuración general */
-    --ion-background-color: #ffffff;
-    --ion-text-color: #2c2c2c;
-    --ion-font-family: 'Helvetica Neue', sans-serif;
-  }
-  
-  /* Tema oscuro: se activa con la clase .ion-palette-dark en <html> (ver stores/theme.ts) */
-  :root.ion-palette-dark {
-    --ion-color-primary: #9D85FF;
-    --ion-color-primary-rgb: 157, 133, 255;
-    --ion-color-primary-contrast: #000000;
-    --ion-color-primary-contrast-rgb: 0, 0, 0;
-    --ion-color-primary-shade: #8a75e0;
-    --ion-color-primary-tint: #a791ff;
+  /* Colores base */
+  --ion-color-primary: #5a24d1;
+  --ion-color-primary-rgb: 90, 36, 209;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #4f20b7;
+  --ion-color-primary-tint: #6b3ad6;
 
-    --ion-color-secondary: #C75AEF;
-    --ion-color-secondary-rgb: 199, 90, 239;
-    --ion-color-secondary-contrast: #000000;
-    --ion-color-secondary-contrast-rgb: 0, 0, 0;
-    --ion-color-secondary-shade: #af4fd2;
-    --ion-color-secondary-tint: #cd6bf1;
+  --ion-color-secondary: #8f29a9;
+  --ion-color-secondary-rgb: 143, 41, 169;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #7e2495;
+  --ion-color-secondary-tint: #9a3eb2;
 
-    --ion-background-color: #1a1a1a;
-    --ion-text-color: #ffffff;
-    --ion-border-color: #333333;
+  --ion-color-tertiary: #c75aef;
+  --ion-color-tertiary-rgb: 199, 90, 239;
+  --ion-color-tertiary-contrast: #000000;
+  --ion-color-tertiary-contrast-rgb: 0, 0, 0;
+  --ion-color-tertiary-shade: #af4fd2;
+  --ion-color-tertiary-tint: #cd6bf1;
 
-    --ion-item-background: #2a2a2a;
-    --ion-toolbar-background: #2a2a2a;
-  }
+  --ion-color-light: #d9d4ff;
+  --ion-color-light-rgb: 217, 212, 255;
+  --ion-color-light-contrast: #000000;
+  --ion-color-light-contrast-rgb: 0, 0, 0;
+  --ion-color-light-shade: #bfbbdf;
+  --ion-color-light-tint: #ddd8ff;
+
+  /* Colores adicionales de la marca */
+  --ion-color-soft-lavender: #9d85ff;
+  --ion-color-deep-purple: #651076;
+
+  /* Configuración general */
+  --ion-background-color: #faf8ff;
+  --ion-text-color: #1f1430;
+  --ion-font-family: 'Helvetica Neue', system-ui, -apple-system, sans-serif;
+}
+
+/* Tema oscuro: se activa con la clase .ion-palette-dark en <html> (ver stores/theme.ts) */
+:root.ion-palette-dark {
+  --ion-color-primary: #b69cff;
+  --ion-color-primary-rgb: 182, 156, 255;
+  --ion-color-primary-contrast: #12061f;
+  --ion-color-primary-contrast-rgb: 18, 6, 31;
+  --ion-color-primary-shade: #a089e0;
+  --ion-color-primary-tint: #bda6ff;
+
+  --ion-color-secondary: #d47ef5;
+  --ion-color-secondary-rgb: 212, 126, 245;
+  --ion-color-secondary-contrast: #12061f;
+  --ion-color-secondary-contrast-rgb: 18, 6, 31;
+  --ion-color-secondary-shade: #bb6fd8;
+  --ion-color-secondary-tint: #d88bf6;
+
+  --ion-background-color: #12061f;
+  --ion-text-color: #f3eefc;
+  --ion-border-color: rgba(228, 200, 255, 0.14);
+
+  --ion-item-background: #1d0f30;
+  --ion-toolbar-background: #180b29;
+  --ion-card-background: #1d0f30;
+}

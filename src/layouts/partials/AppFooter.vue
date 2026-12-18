@@ -12,12 +12,7 @@
         </router-link>
 
         <nav class="footer-nav" aria-label="Pie de página">
-          <router-link
-            v-for="link in links"
-            :key="link.to"
-            :to="link.to"
-            class="footer-link"
-          >
+          <router-link v-for="link in links" :key="link.to" :to="link.to" class="footer-link">
             {{ link.label }}
           </router-link>
         </nav>
@@ -55,14 +50,7 @@
 
 <script setup lang="ts">
 import { IonIcon } from '@ionic/vue';
-import {
-  logoInstagram,
-  logoFacebook,
-  logoPinterest,
-  logoTiktok,
-  heart,
-  arrowUp
-} from 'ionicons/icons';
+import { logoInstagram, logoFacebook, logoPinterest, logoTiktok, heart, arrowUp } from 'ionicons/icons';
 import LogoComponent from '@/components/LogoComponent.vue';
 
 const currentYear = new Date().getFullYear();
@@ -73,21 +61,20 @@ const links = [
   { to: '/catalog', label: 'Colección' },
   { to: '/presentation', label: 'Nuestra historia' },
   { to: '/wishlist', label: 'Lista de deseos' },
-  { to: '/profile', label: 'Mi cuenta' }
+  { to: '/profile', label: 'Mi cuenta' },
 ];
 
 const socials = [
   { label: 'Instagram', href: 'https://instagram.com', icon: logoInstagram },
   { label: 'TikTok', href: 'https://tiktok.com', icon: logoTiktok },
   { label: 'Pinterest', href: 'https://pinterest.com', icon: logoPinterest },
-  { label: 'Facebook', href: 'https://facebook.com', icon: logoFacebook }
+  { label: 'Facebook', href: 'https://facebook.com', icon: logoFacebook },
 ];
 
 // El pie vive dentro de un ion-content: se sube con su propio scroll
 const scrollToTop = (event: MouseEvent) => {
   const content = (event.currentTarget as HTMLElement).closest('ion-content') as
-    | (HTMLElement & { scrollToTop?: (duration?: number) => Promise<void> })
-    | null;
+    (HTMLElement & { scrollToTop?: (duration?: number) => Promise<void> }) | null;
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   if (content?.scrollToTop) {
     content.scrollToTop(reduceMotion ? 0 : 400);
@@ -155,7 +142,9 @@ const scrollToTop = (event: MouseEvent) => {
   height: 34px;
   border-radius: 50%;
   /* Halo claro para que el círculo morado del logo se lea sobre el fondo oscuro */
-  box-shadow: 0 0 0 2px rgba(199, 168, 255, 0.35), 0 0 18px rgba(199, 90, 239, 0.35);
+  box-shadow:
+    0 0 0 2px rgba(199, 168, 255, 0.35),
+    0 0 18px rgba(199, 90, 239, 0.35);
 }
 
 .brand-copy {
@@ -192,7 +181,9 @@ const scrollToTop = (event: MouseEvent) => {
   font-weight: 500;
   padding: 0.35rem 0.75rem;
   border-radius: 999px;
-  transition: color 0.2s ease, background 0.2s ease;
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
 }
 
 .footer-link:hover,
@@ -219,7 +210,10 @@ const scrollToTop = (event: MouseEvent) => {
   border: 1px solid var(--f-line);
   color: var(--f-text);
   font-size: 1.05rem;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .social-link:hover {

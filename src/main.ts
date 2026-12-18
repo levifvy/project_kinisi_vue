@@ -1,16 +1,16 @@
 import { createApp } from 'vue';
-import { 
-  IonicVue, 
-  IonHeader, 
-  IonToolbar, 
-  IonButtons, 
+import {
+  IonicVue,
+  IonHeader,
+  IonToolbar,
+  IonButtons,
   IonMenuButton,
   IonMenuToggle,
-  IonSegment, 
-  IonSegmentButton, 
-  IonIcon, 
-  IonButton, 
-  IonTitle 
+  IonSegment,
+  IonSegmentButton,
+  IonIcon,
+  IonButton,
+  IonTitle,
 } from '@ionic/vue';
 import App from './App.vue';
 import router from './router';
@@ -58,7 +58,7 @@ const pinia = createPinia();
 const app = createApp(App)
   .use(pinia)
   .use(IonicVue, {
-    hardwareBackButton: false // Controla el botón de retroceso en dispositivos móviles
+    hardwareBackButton: false, // Controla el botón de retroceso en dispositivos móviles
   })
   .use(router);
 
@@ -75,7 +75,7 @@ const components = {
   IonSegmentButton,
   IonIcon,
   IonButton,
-  IonTitle
+  IonTitle,
 };
 
 Object.entries(components).forEach(([name, component]) => {

@@ -2,7 +2,13 @@
   <ion-header class="app-header">
     <!-- Una sola barra: logo, pestañas de navegación, tema y sesión -->
     <ion-toolbar color="primary" class="brand-toolbar">
-      <router-link slot="start" to="/presentation" class="logo-section" title="Conoce la marca" aria-label="Κίνηση, conoce la marca">
+      <router-link
+        slot="start"
+        to="/presentation"
+        class="logo-section"
+        title="Conoce la marca"
+        aria-label="Κίνηση, conoce la marca"
+      >
         <logo-component class="logo-img" />
         <span class="logo-text">Κίνηση</span>
       </router-link>

@@ -2,8 +2,8 @@
   <ion-note v-if="authStore.isDemoMode" class="demo-notice" role="status">
     <ion-icon :icon="informationCircleOutline" aria-hidden="true" />
     <span>
-      <strong>Modo demo:</strong> Firebase no está configurado, así que las cuentas se guardan solo en
-      este navegador. Configura el archivo <code>.env</code> para usar cuentas reales.
+      <strong>Modo demo:</strong> Firebase no está configurado, así que las cuentas se guardan solo en este navegador.
+      Configura el archivo <code>.env</code> para usar cuentas reales.
     </span>
   </ion-note>
 </template>

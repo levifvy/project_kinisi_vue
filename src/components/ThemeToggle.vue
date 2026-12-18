@@ -1,16 +1,12 @@
 <template>
-  <ion-button 
+  <ion-button
     @click="toggleTheme"
     fill="clear"
     class="theme-toggle"
     :aria-label="themeStore.isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
     :title="themeStore.isDark ? 'Tema claro' : 'Tema oscuro'"
   >
-    <ion-icon 
-      slot="icon-only"
-      :icon="currentThemeIcon" 
-      class="theme-icon"
-    />
+    <ion-icon slot="icon-only" :icon="currentThemeIcon" class="theme-icon" />
   </ion-button>
 </template>
 
@@ -22,9 +18,7 @@ import { useThemeStore } from '@/stores/theme';
 
 const themeStore = useThemeStore();
 
-const currentThemeIcon = computed(() =>
-  themeStore.isDark ? sunnyOutline : moonOutline
-);
+const currentThemeIcon = computed(() => (themeStore.isDark ? sunnyOutline : moonOutline));
 
 const toggleTheme = () => themeStore.toggleDarkMode();
 </script>

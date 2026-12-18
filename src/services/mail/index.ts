@@ -1,6 +1,7 @@
 import { emailjsConfig, mailProviderName, receiptEndpoint, type MailProviderName } from '@/config/env';
 import type { Order } from '@/stores/orders';
 import { readJSON, writeJSON } from '@/utils/storage';
+import { isValidEmail } from '@/utils/authErrors';
 import { buildReceipt, type ReceiptMessage } from './receipt';
 
 export { buildReceipt } from './receipt';
@@ -75,12 +76,10 @@ const senders: Record<MailProviderName, (to: string, order: Order, message: Rece
   },
 };
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 /** Envía el comprobante del pedido al correo indicado con el proveedor configurado. */
 export async function sendReceipt(order: Order, to: string, origin = window.location.origin): Promise<SendResult> {
   const recipient = to.trim();
-  if (!EMAIL_RE.test(recipient)) throw new Error('La dirección de correo no es válida');
+  if (!isValidEmail(recipient)) throw new Error('La dirección de correo no es válida');
   return senders[mailProviderName](recipient, order, buildReceipt(order, { origin }));
 }
 

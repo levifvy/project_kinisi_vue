@@ -3,96 +3,94 @@
     <AppHeader />
     <ion-content class="brand">
       <PageShell>
-      <!-- Portada de marca: texto a un lado y el vídeo enmarcado al otro -->
-      <section class="brand-hero">
-        <div class="glow glow-a" aria-hidden="true"></div>
-        <div class="glow glow-b" aria-hidden="true"></div>
+        <!-- Portada de marca: texto a un lado y el vídeo enmarcado al otro -->
+        <section class="brand-hero">
+          <div class="glow glow-a" aria-hidden="true"></div>
+          <div class="glow glow-b" aria-hidden="true"></div>
 
-        <div class="brand-inner">
-          <div class="brand-copy">
-            <p class="eyebrow">La marca · Colección 2026</p>
-            <h1 class="brand-title">
-              Muévete con estilo, <em>vive con pasión</em>.
-            </h1>
-            <p class="brand-text">
-              Bienvenidos a <strong class="brand-name">Κίνηση</strong>, donde el movimiento encuentra su expresión.
-              Diseñamos prendas que se adaptan a tu arte, desde los giros más suaves hasta los breaks más intensos.
+          <div class="brand-inner">
+            <div class="brand-copy">
+              <p class="eyebrow">La marca · Colección 2026</p>
+              <h1 class="brand-title">Muévete con estilo, <em>vive con pasión</em>.</h1>
+              <p class="brand-text">
+                Bienvenidos a <strong class="brand-name">Κίνηση</strong>, donde el movimiento encuentra su expresión.
+                Diseñamos prendas que se adaptan a tu arte, desde los giros más suaves hasta los breaks más intensos.
+              </p>
+
+              <ul class="brand-stats">
+                <li>
+                  <span class="stat-value">+30%</span>
+                  <span class="stat-label">de flexibilidad en el tejido</span>
+                </li>
+                <li>
+                  <span class="stat-value">360°</span>
+                  <span class="stat-label">patronaje ergonómico</span>
+                </li>
+                <li>
+                  <span class="stat-value">24-48 h</span>
+                  <span class="stat-label">envío a tu estudio</span>
+                </li>
+              </ul>
+
+              <div class="brand-actions">
+                <ion-button shape="round" class="btn-primary" @click="goTo('/catalog')">
+                  Explorar la colección
+                  <ion-icon slot="end" :icon="arrowForward" />
+                </ion-button>
+                <ion-button shape="round" fill="outline" class="btn-ghost" @click="goTo('/home')">
+                  Volver al inicio
+                </ion-button>
+              </div>
+            </div>
+
+            <div class="brand-visual">
+              <!-- figure propio: <figcaption> debe ser hijo directo de un <figure> -->
+              <figure class="frame-wrap">
+                <div class="frame">
+                  <video
+                    ref="videoRef"
+                    class="frame-video"
+                    :autoplay="!prefersReducedMotion"
+                    :preload="prefersReducedMotion ? 'metadata' : 'auto'"
+                    muted
+                    loop
+                    playsinline
+                    poster="/assets/presentation-poster.jpg"
+                    aria-hidden="true"
+                  >
+                    <source src="/assets/presentation.webm" type="video/webm" />
+                    <source src="/assets/presentation.mp4" type="video/mp4" />
+                  </video>
+                  <div class="frame-shade" aria-hidden="true"></div>
+                </div>
+                <figcaption class="frame-badge">
+                  <span class="badge-dot" aria-hidden="true"></span>
+                  Nueva colección · Edición París
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        <!-- Significado del nombre y pilares de la marca -->
+        <section class="brand-story">
+          <p class="story-word" aria-hidden="true">Κίνηση</p>
+          <div class="story-inner">
+            <p class="section-kicker">Nuestra historia</p>
+            <h2 class="section-title">«Κίνηση» significa <em>movimiento</em> en griego</h2>
+            <p class="section-lead">
+              Nacimos en la pista: cada prenda se prueba bailando antes de llegar a tu armario.
             </p>
 
-            <ul class="brand-stats">
-              <li>
-                <span class="stat-value">+30%</span>
-                <span class="stat-label">de flexibilidad en el tejido</span>
-              </li>
-              <li>
-                <span class="stat-value">360°</span>
-                <span class="stat-label">patronaje ergonómico</span>
-              </li>
-              <li>
-                <span class="stat-value">24-48 h</span>
-                <span class="stat-label">envío a tu estudio</span>
-              </li>
-            </ul>
-
-            <div class="brand-actions">
-              <ion-button shape="round" class="btn-primary" @click="goTo('/catalog')">
-                Explorar la colección
-                <ion-icon slot="end" :icon="arrowForward" />
-              </ion-button>
-              <ion-button shape="round" fill="outline" class="btn-ghost" @click="goTo('/home')">
-                Volver al inicio
-              </ion-button>
-            </div>
-          </div>
-
-          <div class="brand-visual">
-            <!-- figure propio: <figcaption> debe ser hijo directo de un <figure> -->
-            <figure class="frame-wrap">
-              <div class="frame">
-                <video
-                  ref="videoRef"
-                  class="frame-video"
-                  :autoplay="!prefersReducedMotion"
-                  muted
-                  loop
-                  playsinline
-                  poster="/assets/presentation-poster.jpg"
-                  aria-hidden="true"
-                >
-                  <source src="/assets/presentation.webm" type="video/webm">
-                  <source src="/assets/presentation.mp4" type="video/mp4">
-                </video>
-                <div class="frame-shade" aria-hidden="true"></div>
+            <div class="pillars">
+              <div v-for="pillar in pillars" :key="pillar.title" class="pillar">
+                <div class="pillar-icon"><ion-icon :icon="pillar.icon" /></div>
+                <h3>{{ pillar.title }}</h3>
+                <p>{{ pillar.text }}</p>
               </div>
-              <figcaption class="frame-badge">
-                <span class="badge-dot" aria-hidden="true"></span>
-                Nueva colección · Edición París
-              </figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      <!-- Significado del nombre y pilares de la marca -->
-      <section class="brand-story">
-        <p class="story-word" aria-hidden="true">Κίνηση</p>
-        <div class="story-inner">
-          <p class="section-kicker">Nuestra historia</p>
-          <h2 class="section-title">«Κίνηση» significa <em>movimiento</em> en griego</h2>
-          <p class="section-lead">
-            Nacimos en la pista: cada prenda se prueba bailando antes de llegar a tu armario.
-          </p>
-
-          <div class="pillars">
-            <div v-for="pillar in pillars" :key="pillar.title" class="pillar">
-              <div class="pillar-icon"><ion-icon :icon="pillar.icon" /></div>
-              <h3>{{ pillar.title }}</h3>
-              <p>{{ pillar.text }}</p>
             </div>
           </div>
-        </div>
-      </section>
-
+        </section>
       </PageShell>
     </ion-content>
   </ion-page>
@@ -110,8 +108,8 @@ const router = useRouter();
 const goTo = (path: string) => router.push(path);
 
 // Si el sistema pide reducir el movimiento, el vídeo se queda quieto en el póster
-const prefersReducedMotion = typeof window !== 'undefined'
-  && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const prefersReducedMotion =
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const videoRef = ref<HTMLVideoElement | null>(null);
 
 onMounted(() => {
@@ -122,18 +120,18 @@ const pillars = [
   {
     icon: bodyOutline,
     title: 'Hecho para moverse',
-    text: 'Cortes que acompañan cada giro, salto y caída sin perder la forma.'
+    text: 'Cortes que acompañan cada giro, salto y caída sin perder la forma.',
   },
   {
     icon: sparklesOutline,
     title: 'Estilo de escenario',
-    text: 'Brillo, textura y color violeta para que se te vea desde la última fila.'
+    text: 'Brillo, textura y color violeta para que se te vea desde la última fila.',
   },
   {
     icon: leafOutline,
     title: 'Tejidos que respiran',
-    text: 'Materiales elásticos y transpirables para ensayos largos.'
-  }
+    text: 'Materiales elásticos y transpirables para ensayos largos.',
+  },
 ];
 </script>
 
@@ -362,7 +360,9 @@ const pillars = [
   border-radius: 28px;
   overflow: hidden;
   background: var(--k-plum);
-  box-shadow: 0 30px 70px rgba(10, 2, 20, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 30px 70px rgba(10, 2, 20, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 .frame-video {

@@ -68,6 +68,7 @@
                 <div class="free-ship" :class="{ reached: !missing }">
                   <p v-if="missing">
                     Te faltan <strong>{{ formatPrice(missing) }}</strong> para el envío gratis
+                    <router-link to="/catalog" class="free-link">Ver más</router-link>
                   </p>
                   <p v-else><ion-icon :icon="checkmarkCircle" aria-hidden="true" /> Tienes envío gratis</p>
                   <div class="bar" aria-hidden="true"><span :style="{ width: `${progress}%` }"></span></div>
@@ -100,6 +101,33 @@
                 </ul>
               </aside>
             </div>
+
+            <section v-if="missing && suggestedAddons.length" class="addons" aria-labelledby="addons-title">
+              <h2 id="addons-title" class="addons-title">Completa tu pedido para envío gratis</h2>
+              <ul class="addons-grid">
+                <li v-for="item in suggestedAddons" :key="item.id" class="addon-card k-card">
+                  <router-link :to="{ name: 'ProductDetail', params: { id: item.id } }" class="addon-link">
+                    <img :src="item.image" :alt="item.name" loading="lazy" />
+                    <span class="addon-info">
+                      <strong>{{ item.name }}</strong>
+                      <span>{{ formatPrice(item.price) }}</span>
+                    </span>
+                  </router-link>
+                  <button
+                    v-if="item.sizes.length === 1"
+                    type="button"
+                    class="addon-add"
+                    :aria-label="`Añadir ${item.name} al carrito`"
+                    @click="quickAdd(item)"
+                  >
+                    <ion-icon :icon="addOutline" aria-hidden="true" /> Añadir
+                  </button>
+                  <router-link v-else :to="{ name: 'ProductDetail', params: { id: item.id } }" class="addon-add">
+                    Ver talla
+                  </router-link>
+                </li>
+              </ul>
+            </section>
           </template>
 
           <div v-else class="k-empty k-card">
@@ -140,7 +168,8 @@ import CheckoutSteps from '@/components/CheckoutSteps.vue';
 import { useCartStore } from '@/stores/cart';
 import { useWishlistStore } from '@/stores/wishlist';
 import { useAuthStore } from '@/stores/auth';
-import type { CartItem } from '@/types';
+import { products } from '@/data/products';
+import type { CartItem, Product } from '@/types';
 import { formatPrice } from '@/utils/format';
 import { FREE_SHIPPING_THRESHOLD, remainingForFreeShipping } from '@/utils/pricing';
 
@@ -152,12 +181,32 @@ const authStore = useAuthStore();
 const missing = computed(() => remainingForFreeShipping(cart.totalPrice));
 const progress = computed(() => Math.min(100, (cart.totalPrice / FREE_SHIPPING_THRESHOLD) * 100));
 
+// Sugiere complementos asequibles que no estén ya en el carrito para llegar al envío gratis
+const suggestedAddons = computed(() => {
+  const inCartIds = new Set(cart.items.map((i) => i.id));
+  return products
+    .filter((p) => !inCartIds.has(p.id))
+    .sort((a, b) => a.price - b.price)
+    .slice(0, 3);
+});
+
+const quickAdd = async (product: Product) => {
+  cart.addItem({ ...product, quantity: 1, selectedSize: product.sizes[0] });
+  const toast = await toastController.create({
+    message: `${product.name} añadido al carrito`,
+    duration: 2500,
+    cssClass: 'kinisi-toast',
+  });
+  await toast.present();
+};
+
 // Eliminar se puede deshacer desde el aviso, para no perder nada por error
 const remove = async (item: CartItem) => {
   cart.removeItem(item.id, item.selectedSize);
   const toast = await toastController.create({
     message: `${item.name} eliminado del carrito`,
     duration: 4000,
+    cssClass: 'kinisi-toast',
     buttons: [{ text: 'Deshacer', handler: () => cart.addItem(item) }],
   });
   await toast.present();
@@ -169,6 +218,7 @@ const saveForLater = async (item: CartItem) => {
   const toast = await toastController.create({
     message: `${item.name} guardado en tu lista de deseos`,
     duration: 2500,
+    cssClass: 'kinisi-toast',
   });
   await toast.present();
 };
@@ -332,9 +382,115 @@ const goToCheckout = () => {
 
 .free-ship p {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.35rem;
   margin: 0 0 0.5rem;
+}
+
+.free-link {
+  margin-left: auto;
+  color: var(--k-accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.free-link:hover {
+  text-decoration: underline;
+}
+
+/* Complementos para envío gratis */
+.addons {
+  margin-top: 2.5rem;
+}
+
+.addons-title {
+  margin: 0 0 1rem;
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+
+.addons-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.addon-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.addon-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  color: var(--k-text);
+  text-decoration: none;
+}
+
+.addon-link img {
+  width: 56px;
+  height: 70px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.addon-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.addon-info strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.addon-info span {
+  color: var(--k-accent);
+  font-weight: 700;
+}
+
+.addon-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  height: 36px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--k-border);
+  border-radius: 999px;
+  background: var(--k-accent-soft);
+  color: var(--k-accent);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.addon-add:hover {
+  border-color: var(--k-accent);
+}
+
+@media (max-width: 900px) {
+  .addons-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .free-ship.reached {

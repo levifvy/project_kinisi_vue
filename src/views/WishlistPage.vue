@@ -87,8 +87,8 @@ const remove = async (product: Product) => {
 <style scoped>
 .wish-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 280px));
-  justify-content: center;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 280px));
+  justify-content: start;
   gap: 1.25rem;
   margin: 0;
   padding: 0;

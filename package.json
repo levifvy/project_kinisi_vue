@@ -27,7 +27,7 @@
     "@ionic/vue": "^8.0.0",
     "@ionic/vue-router": "^8.0.0",
     "date-fns": "^4.4.0",
-    "firebase": "^13.4.0",
+    "firebase": "^13.5.1",
     "ionicons": "^7.0.0",
     "pinia": "^3.0.1",
     "vue": "^3.3.0",

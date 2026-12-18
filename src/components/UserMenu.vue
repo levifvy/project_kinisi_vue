@@ -53,7 +53,12 @@ const displayName = computed(() => user.value?.displayName || user.value?.email?
 
 const items = computed(() => [
   { to: '/profile', label: 'Mi perfil', icon: personCircleOutline, count: 0 },
-  { to: '/profile#pedidos', label: 'Mis pedidos', icon: bagCheckOutline, count: orders.ordersFor(user.value?.uid).length },
+  {
+    to: '/profile#pedidos',
+    label: 'Mis pedidos',
+    icon: bagCheckOutline,
+    count: orders.ordersFor(user.value?.uid).length,
+  },
   { to: '/wishlist', label: 'Lista de deseos', icon: heartOutline, count: wishlist.count },
   { to: '/edit-profile', label: 'Ajustes de la cuenta', icon: settingsOutline, count: 0 },
 ]);

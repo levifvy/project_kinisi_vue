@@ -1,9 +1,5 @@
 <template>
-  <ion-segment
-    :value="activeSegment"
-    class="nav-segment"
-    :scrollable="true"
-  >
+  <ion-segment :value="activeSegment" class="nav-segment" :scrollable="true">
     <ion-segment-button
       v-for="item in navItems"
       :key="item.value"
@@ -19,10 +15,7 @@
 
 <script setup lang="ts">
 import { IonSegment, IonSegmentButton, IonIcon, IonLabel } from '@ionic/vue';
-import {
-  homeOutline,
-  shirtOutline
-} from 'ionicons/icons';
+import { homeOutline, shirtOutline } from 'ionicons/icons';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -31,14 +24,12 @@ const route = useRoute();
 
 const navItems = [
   { value: 'home', path: '/home', icon: homeOutline, label: 'Inicio' },
-  { value: 'catalog', path: '/catalog', icon: shirtOutline, label: 'Ropa' }
+  { value: 'catalog', path: '/catalog', icon: shirtOutline, label: 'Ropa' },
 ];
 // La marca se abre desde el logo; deseos, carrito y cuenta son iconos a la derecha
 
 // Si la página actual no está en la barra (p. ej. login), no se marca ninguna
-const activeSegment = computed(() =>
-  navItems.find(item => route.path.startsWith(item.path))?.value ?? ''
-);
+const activeSegment = computed(() => navItems.find((item) => route.path.startsWith(item.path))?.value ?? '');
 
 const navigateTo = (path: string) => {
   if (route.path !== path) router.push(path);

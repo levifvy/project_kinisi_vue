@@ -2,15 +2,23 @@
   <ol class="steps" aria-label="Pasos de la compra">
     <li
       v-for="(step, index) in steps"
-      :key="step"
+      :key="step.label"
       :class="{ done: index + 1 < current, current: index + 1 === current }"
       :aria-current="index + 1 === current ? 'step' : undefined"
     >
-      <span class="dot" aria-hidden="true">
-        <ion-icon v-if="index + 1 < current" :icon="checkmark" />
-        <template v-else>{{ index + 1 }}</template>
-      </span>
-      <span class="label">{{ step }}</span>
+      <router-link v-if="index + 1 < current && step.to && current < 3" :to="step.to" class="step-link">
+        <span class="dot" aria-hidden="true">
+          <ion-icon :icon="checkmark" />
+        </span>
+        <span class="label">{{ step.label }}</span>
+      </router-link>
+      <template v-else>
+        <span class="dot" aria-hidden="true">
+          <ion-icon v-if="index + 1 < current" :icon="checkmark" />
+          <template v-else>{{ index + 1 }}</template>
+        </span>
+        <span class="label">{{ step.label }}</span>
+      </template>
     </li>
   </ol>
 </template>
@@ -20,7 +28,11 @@ import { IonIcon } from '@ionic/vue';
 import { checkmark } from 'ionicons/icons';
 
 defineProps<{ current: 1 | 2 | 3 }>();
-const steps = ['Carrito', 'Envío y pago', 'Confirmación'];
+const steps: { label: string; to?: string }[] = [
+  { label: 'Carrito', to: '/cart' },
+  { label: 'Envío y pago' },
+  { label: 'Confirmación' },
+];
 </script>
 
 <style scoped>
@@ -79,6 +91,25 @@ const steps = ['Carrito', 'Envío y pago', 'Confirmación'];
 .ion-palette-dark .done .dot,
 .ion-palette-dark .current .dot {
   color: #1a0b2e;
+}
+
+.step-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--k-text);
+  text-decoration: none;
+  border-radius: 999px;
+}
+
+.step-link:hover .label {
+  color: var(--k-accent);
+  text-decoration: underline;
+}
+
+.step-link:focus-visible {
+  outline: 2px solid #c75aef;
+  outline-offset: 3px;
 }
 
 .current {

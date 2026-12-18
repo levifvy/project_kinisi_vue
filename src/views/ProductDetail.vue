@@ -4,107 +4,141 @@
 
     <ion-content class="detail">
       <PageShell>
-      <div v-if="product" class="detail-inner">
-        <!-- Migas: sustituyen a la barra "Detalles del Producto" -->
-        <nav class="crumbs" aria-label="Ruta">
-          <button type="button" class="crumb-back" @click="goBack">
-            <ion-icon :icon="arrowBackOutline" aria-hidden="true" />
-            <span>Ropa</span>
-          </button>
-          <span class="crumb-sep" aria-hidden="true">/</span>
-          <router-link class="crumb-link" :to="{ path: '/catalog', query: { category: product.category } }">
-            {{ product.category }}
-          </router-link>
-        </nav>
+        <div v-if="product" class="detail-inner">
+          <!-- Migas: sustituyen a la barra "Detalles del Producto" -->
+          <nav class="crumbs" aria-label="Ruta">
+            <button type="button" class="crumb-back" @click="goBack">
+              <ion-icon :icon="arrowBackOutline" aria-hidden="true" />
+              <span>Ropa</span>
+            </button>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <router-link class="crumb-link" :to="{ path: '/catalog', query: { category: product.category } }">
+              {{ product.category }}
+            </router-link>
+          </nav>
 
-        <div class="layout">
-          <figure class="gallery">
-            <img :src="product.image" :alt="product.name" class="gallery-img" />
-          </figure>
+          <div class="layout">
+            <figure class="gallery">
+              <img :src="product.image" :alt="product.name" class="gallery-img" />
+            </figure>
 
-          <section class="buy" aria-labelledby="product-name">
-            <div class="title-row">
-              <div>
-                <p class="kicker">{{ product.category }}</p>
-                <h1 id="product-name" class="name">{{ product.name }}</h1>
+            <section class="buy" aria-labelledby="product-name">
+              <div class="title-row">
+                <div>
+                  <p class="kicker">{{ product.category }}</p>
+                  <h1 id="product-name" class="name">{{ product.name }}</h1>
+                </div>
+                <WishlistButton :product-id="product.id" :product-name="product.name" />
               </div>
-              <WishlistButton :product-id="product.id" :product-name="product.name" />
-            </div>
-            <p class="price">{{ formatPrice(product.price) }}</p>
+              <p class="price">{{ formatPrice(product.price) }}</p>
 
-            <!-- Talla: el paso principal, justo bajo el precio -->
-            <div class="block">
-              <div class="block-head">
-                <span id="size-label" class="block-title">Talla</span>
-                <span class="block-note" :class="{ warn: sizeHint }" aria-live="polite">
-                  <template v-if="sizeHint">Elige una talla para continuar</template>
-                  <template v-else-if="selectedSize">Seleccionada: {{ selectedSize }}</template>
-                  <template v-else>Elige tu talla</template>
-                </span>
-              </div>
-              <div
-                class="sizes"
-                :class="{ 'needs-size': sizeHint }"
-                role="radiogroup"
-                aria-labelledby="size-label"
-              >
-                <button
-                  v-for="size in product.sizes"
-                  :key="size"
-                  type="button"
-                  role="radio"
-                  class="size"
-                  :class="{ selected: selectedSize === size }"
-                  :aria-checked="selectedSize === size"
-                  :tabindex="isTabStop(size) ? 0 : -1"
-                  @click="chooseSize(size)"
-                  @keydown="onSizeKey($event, size)"
-                >
-                  {{ size }}
-                </button>
-              </div>
-            </div>
-
-            <div class="block">
-              <span id="qty-label" class="block-title">Cantidad</span>
-              <div class="purchase">
-                <div class="stepper" role="group" aria-labelledby="qty-label">
-                  <button type="button" aria-label="Quitar una unidad" :disabled="quantity <= 1" @click="adjustQuantity(-1)">
-                    <ion-icon :icon="removeOutline" aria-hidden="true" />
-                  </button>
-                  <span class="stepper-value" aria-live="polite">{{ quantity }}</span>
-                  <button type="button" aria-label="Añadir una unidad" @click="adjustQuantity(1)">
-                    <ion-icon :icon="addOutline" aria-hidden="true" />
+              <!-- Talla: el paso principal, justo bajo el precio -->
+              <div class="block">
+                <div class="block-head">
+                  <span id="size-label" class="block-title">Talla</span>
+                  <span class="block-note" :class="{ warn: sizeHint }" aria-live="polite">
+                    <template v-if="sizeHint">Elige una talla para continuar</template>
+                    <template v-else-if="selectedSize">Seleccionada: {{ selectedSize }}</template>
+                    <template v-else>Elige tu talla</template>
+                  </span>
+                </div>
+                <div class="sizes" :class="{ 'needs-size': sizeHint }" role="radiogroup" aria-labelledby="size-label">
+                  <button
+                    v-for="size in product.sizes"
+                    :key="size"
+                    type="button"
+                    role="radio"
+                    class="size"
+                    :class="{ selected: selectedSize === size }"
+                    :aria-checked="selectedSize === size"
+                    :tabindex="isTabStop(size) ? 0 : -1"
+                    @click="chooseSize(size)"
+                    @keydown="onSizeKey($event, size)"
+                  >
+                    {{ size }}
                   </button>
                 </div>
-
-                <button type="button" class="cart-btn" @click="addToCart">
-                  <ion-icon :icon="bagAddOutline" aria-hidden="true" />
-                  <span>Añadir al carrito<span class="btn-total"> · {{ formatPrice(product.price * quantity) }}</span></span>
-                </button>
               </div>
-              <!-- Si ya está en el carrito se puede seguir añadiendo unidades -->
-              <p v-if="inCart" class="in-cart-note">
-                <ion-icon :icon="checkmark" aria-hidden="true" />
-                Ya tienes la talla {{ selectedSize }} en el carrito.
-                <router-link :to="{ name: 'CartPage' }">Ver carrito</router-link>
-              </p>
-            </div>
 
-            <div v-if="product.description" class="description">
-              <h2 class="block-title">Descripción</h2>
-              <p>{{ product.description }}</p>
-            </div>
+              <div class="block">
+                <span id="qty-label" class="block-title">Cantidad</span>
+                <div class="purchase">
+                  <div class="stepper" role="group" aria-labelledby="qty-label">
+                    <button
+                      type="button"
+                      aria-label="Quitar una unidad"
+                      :disabled="quantity <= 1"
+                      @click="adjustQuantity(-1)"
+                    >
+                      <ion-icon :icon="removeOutline" aria-hidden="true" />
+                    </button>
+                    <span class="stepper-value" aria-live="polite">{{ quantity }}</span>
+                    <button type="button" aria-label="Añadir una unidad" @click="adjustQuantity(1)">
+                      <ion-icon :icon="addOutline" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <button type="button" class="cart-btn" @click="addToCart">
+                    <ion-icon :icon="bagAddOutline" aria-hidden="true" />
+                    <span
+                      >Añadir al carrito<span class="btn-total">
+                        · {{ formatPrice(product.price * quantity) }}</span
+                      ></span
+                    >
+                  </button>
+                </div>
+                <!-- Si ya está en el carrito se puede seguir añadiendo unidades -->
+                <p v-if="inCart" class="in-cart-note">
+                  <ion-icon :icon="checkmark" aria-hidden="true" />
+                  Ya tienes la talla {{ selectedSize }} en el carrito.
+                  <router-link :to="{ name: 'CartPage' }">Ver carrito</router-link>
+                </p>
+              </div>
+
+              <ul class="trust-strip" aria-label="Ventajas de compra">
+                <li>
+                  <ion-icon :icon="carOutline" aria-hidden="true" />Envío gratis desde
+                  {{ formatPrice(FREE_SHIPPING_THRESHOLD) }}
+                </li>
+                <li><ion-icon :icon="swapHorizontalOutline" aria-hidden="true" />Cambio de talla sin coste</li>
+                <li><ion-icon :icon="shieldCheckmarkOutline" aria-hidden="true" />Entrega en 24-48 h</li>
+              </ul>
+
+              <div v-if="product.description" class="description">
+                <h2 class="block-title">Descripción</h2>
+                <p>{{ product.description }}</p>
+              </div>
+            </section>
+          </div>
+
+          <section v-if="relatedProducts.length" class="related" aria-labelledby="related-title">
+            <h2 id="related-title" class="related-title">También te puede gustar</h2>
+            <ul class="related-grid">
+              <li v-for="item in relatedProducts" :key="item.id">
+                <router-link
+                  :to="{ name: 'ProductDetail', params: { id: item.id } }"
+                  class="related-card"
+                  :aria-label="`${item.name}, ${formatPrice(item.price)}`"
+                >
+                  <span class="related-media">
+                    <img :src="item.image" alt="" loading="lazy" />
+                  </span>
+                  <span class="related-body">
+                    <span class="related-cat">{{ item.category }}</span>
+                    <span class="related-name">{{ item.name }}</span>
+                    <span class="related-price">{{ formatPrice(item.price) }}</span>
+                  </span>
+                </router-link>
+              </li>
+            </ul>
           </section>
         </div>
-      </div>
 
-      <div v-else class="not-found">
-        <ion-icon :icon="alertCircle" class="not-found-icon" aria-hidden="true" />
-        <h1>Producto no encontrado</h1>
-        <button type="button" class="cart-btn" @click="goBack">Volver al catálogo</button>
-      </div>
-
+        <div v-else class="not-found">
+          <ion-icon :icon="alertCircle" class="not-found-icon" aria-hidden="true" />
+          <h1>Producto no encontrado</h1>
+          <button type="button" class="cart-btn" @click="goBack">Volver al catálogo</button>
+        </div>
       </PageShell>
     </ion-content>
   </ion-page>
@@ -115,7 +149,15 @@ import PageShell from '@/layouts/PageShell.vue';
 import AppHeader from '@/layouts/partials/AppHeader.vue';
 import { IonPage, IonContent, IonIcon, toastController } from '@ionic/vue';
 import {
-  arrowBackOutline, alertCircle, bagAddOutline, checkmark, addOutline, removeOutline
+  arrowBackOutline,
+  alertCircle,
+  bagAddOutline,
+  carOutline,
+  checkmark,
+  addOutline,
+  removeOutline,
+  shieldCheckmarkOutline,
+  swapHorizontalOutline,
 } from 'ionicons/icons';
 import { ref, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -124,6 +166,7 @@ import { products } from '@/data/products';
 import type { Product, CartItem } from '@/types';
 import WishlistButton from '@/components/WishlistButton.vue';
 import { formatPrice } from '@/utils/format';
+import { FREE_SHIPPING_THRESHOLD } from '@/utils/pricing';
 
 const router = useRouter();
 const route = useRoute();
@@ -137,21 +180,29 @@ const sizeHint = ref(false);
 // Se recarga al cambiar de producto (Ionic puede reutilizar la página)
 watch(
   () => route.params.id,
-  id => {
+  (id) => {
     if (route.name !== 'ProductDetail') return;
-    product.value = products.find(p => p.id === Number(id)) || null;
+    product.value = products.find((p) => p.id === Number(id)) || null;
     quantity.value = 1;
     sizeHint.value = false;
     // Las prendas de talla única no obligan a elegir nada
     selectedSize.value = product.value?.sizes.length === 1 ? product.value.sizes[0] : '';
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 const inCart = computed(
-  () => !!product.value && !!selectedSize.value && cartStore.isItemInCart(product.value.id, selectedSize.value)
+  () => !!product.value && !!selectedSize.value && cartStore.isItemInCart(product.value.id, selectedSize.value),
 );
 
+// Misma categoría primero y luego el resto del catálogo para seguir descubriendo
+const relatedProducts = computed(() => {
+  if (!product.value) return [];
+  const current = product.value;
+  const sameCategory = products.filter((p) => p.id !== current.id && p.category === current.category);
+  const others = products.filter((p) => p.id !== current.id && p.category !== current.category);
+  return [...sameCategory, ...others].slice(0, 4);
+});
 
 const chooseSize = (size: string) => {
   selectedSize.value = size;
@@ -191,7 +242,7 @@ const addToCart = async () => {
   const cartItem: CartItem = {
     ...product.value,
     quantity: quantity.value,
-    selectedSize: selectedSize.value
+    selectedSize: selectedSize.value,
   };
   cartStore.addItem(cartItem);
 
@@ -200,7 +251,14 @@ const addToCart = async () => {
     duration: 3000,
     position: 'bottom',
     cssClass: 'kinisi-toast',
-    buttons: [{ text: 'Ver carrito', handler: () => { router.push({ name: 'CartPage' }); } }]
+    buttons: [
+      {
+        text: 'Ver carrito',
+        handler: () => {
+          router.push({ name: 'CartPage' });
+        },
+      },
+    ],
   });
   await toast.present();
 };
@@ -410,7 +468,10 @@ const goBack = () => {
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .size:hover {
@@ -424,9 +485,16 @@ const goBack = () => {
 }
 
 @keyframes nudge {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5px); }
-  75% { transform: translateX(5px); }
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
 }
 
 /* ---------- Cantidad y carrito ---------- */
@@ -490,7 +558,9 @@ const goBack = () => {
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 12px 26px -12px rgba(107, 43, 217, 0.85);
-  transition: filter 0.2s ease, transform 0.1s ease;
+  transition:
+    filter 0.2s ease,
+    transform 0.1s ease;
 }
 
 .cart-btn ion-icon {
@@ -528,9 +598,129 @@ const goBack = () => {
   background: linear-gradient(135deg, #7a3de6, #a233bf);
 }
 
+.trust-strip {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--k-border);
+  border-radius: 14px;
+  background: var(--k-card);
+  color: var(--k-muted);
+  font-size: 0.86rem;
+  list-style: none;
+}
+
+.trust-strip li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.trust-strip ion-icon {
+  flex-shrink: 0;
+  color: var(--k-accent);
+  font-size: 1.1rem;
+}
+
 .description {
   padding-top: 1.5rem;
   border-top: 1px solid var(--k-border);
+}
+
+/* ---------- Relacionados ---------- */
+.related {
+  margin-top: 4rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--k-border);
+}
+
+.related-title {
+  margin: 0 0 1.25rem;
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.4rem, 2.8vw, 1.85rem);
+  font-weight: 500;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.related-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--k-border);
+  border-radius: 16px;
+  background: var(--k-card);
+  color: var(--k-text);
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.related-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--k-accent) 40%, transparent);
+  box-shadow: 0 14px 32px -16px rgba(75, 26, 122, 0.35);
+}
+
+.related-media {
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--k-chip);
+}
+
+.related-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.related-card:hover .related-media img {
+  transform: scale(1.04);
+}
+
+.related-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.85rem 0.95rem 1rem;
+}
+
+.related-cat {
+  color: var(--k-muted);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.related-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.related-price {
+  color: var(--k-accent);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+@media (max-width: 860px) {
+  .related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
 }
 
 .description p {
@@ -649,15 +839,5 @@ const goBack = () => {
   .sizes.needs-size {
     animation: none;
   }
-}
-</style>
-
-<style>
-/* El toast vive fuera del componente: estilo global acotado a su clase */
-ion-toast.kinisi-toast {
-  --background: #2a0d45;
-  --color: #fff;
-  --button-color: #e4c8ff;
-  --border-radius: 12px;
 }
 </style>

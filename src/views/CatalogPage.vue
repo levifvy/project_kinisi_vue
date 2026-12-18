@@ -4,67 +4,102 @@
 
     <ion-content class="catalog">
       <PageShell>
-      <!-- Una sola barra compacta: título + filtros. Se queda fija al hacer scroll -->
-      <div class="catalog-bar">
-        <div class="bar-inner">
-          <div class="bar-heading">
-            <h1 class="bar-title">{{ selectedCategory === 'Todos' ? 'Toda la colección' : selectedCategory }}</h1>
-            <span class="bar-count">{{ filteredProducts.length }} {{ filteredProducts.length === 1 ? 'prenda' : 'prendas' }}</span>
-          </div>
+        <!-- Una sola barra compacta: título + filtros. Se queda fija al hacer scroll -->
+        <div class="catalog-bar">
+          <div class="bar-inner">
+            <div class="bar-heading">
+              <h1 class="bar-title">{{ selectedCategory === 'Todos' ? 'Toda la colección' : selectedCategory }}</h1>
+              <span class="bar-count"
+                >{{ filteredProducts.length }} {{ filteredProducts.length === 1 ? 'prenda' : 'prendas' }}</span
+              >
+            </div>
 
-          <div class="filters" role="group" aria-label="Filtrar por categoría">
-            <button
-              v-for="category in categories"
-              :key="category"
-              type="button"
-              class="filter-chip"
-              :class="{ active: selectedCategory === category }"
-              :aria-pressed="selectedCategory === category"
-              @click="selectCategory(category)"
-            >
-              {{ category }}
-            </button>
+            <div class="filters" role="group" aria-label="Filtrar por categoría">
+              <button
+                v-for="category in categories"
+                :key="category"
+                type="button"
+                class="filter-chip"
+                :class="{ active: selectedCategory === category }"
+                :aria-pressed="selectedCategory === category"
+                @click="selectCategory(category)"
+              >
+                {{ category }}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <main class="catalog-body">
-        <ul v-if="filteredProducts.length" class="product-grid">
-          <li v-for="product in filteredProducts" :key="product.id" class="product-item">
-            <!-- Toda la tarjeta lleva al detalle, donde se elige la talla -->
-            <router-link
-              class="product-card"
-              :to="{ name: 'ProductDetail', params: { id: product.id } }"
-              :aria-label="`${product.name}, ${formatPrice(product.price)}. Ver detalle y elegir talla`"
-            >
-              <div class="media">
-                <img :src="product.image" alt="" class="media-img" loading="lazy" />
-                <span class="media-tag">{{ product.category }}</span>
-                <span v-if="inCart(product)" class="media-incart">
-                  <ion-icon :icon="checkmark" aria-hidden="true" /> En el carrito
-                </span>
-              </div>
+        <section class="catalog-body" aria-label="Productos">
+          <div class="catalog-tools">
+            <label class="search-box">
+              <ion-icon :icon="searchOutline" aria-hidden="true" />
+              <input
+                v-model="searchQuery"
+                type="search"
+                placeholder="Buscar prenda..."
+                aria-label="Buscar en el catálogo"
+              />
+              <button
+                v-if="searchQuery"
+                type="button"
+                class="search-clear"
+                aria-label="Limpiar búsqueda"
+                @click="searchQuery = ''"
+              >
+                <ion-icon :icon="closeOutline" aria-hidden="true" />
+              </button>
+            </label>
 
-              <div class="info">
-                <div class="info-row">
-                  <h2 class="name">{{ product.name }}</h2>
-                  <span class="price">{{ formatPrice(product.price) }}</span>
+            <label class="sort-box">
+              <span class="sr-only">Ordenar productos</span>
+              <select v-model="sortBy" aria-label="Ordenar productos">
+                <option value="featured">Relevancia</option>
+                <option value="price-asc">Precio: menor a mayor</option>
+                <option value="price-desc">Precio: mayor a menor</option>
+                <option value="name-asc">Nombre: A–Z</option>
+              </select>
+            </label>
+          </div>
+
+          <div v-if="filteredProducts.length === 0" class="empty">
+            <p>No hemos encontrado prendas con esos filtros.</p>
+            <button type="button" class="k-btn-ghost" @click="resetFilters">Limpiar filtros</button>
+          </div>
+
+          <ul v-else class="product-grid">
+            <li v-for="product in filteredProducts" :key="product.id" class="product-item">
+              <!-- Toda la tarjeta lleva al detalle, donde se elige la talla -->
+              <router-link
+                class="product-card"
+                :to="{ name: 'ProductDetail', params: { id: product.id } }"
+                :aria-label="`${product.name}, ${formatPrice(product.price)}. Ver detalle y elegir talla`"
+              >
+                <div class="media">
+                  <img :src="product.image" alt="" class="media-img" loading="lazy" />
+                  <span class="media-tag">{{ product.category }}</span>
+                  <span v-if="inCart(product)" class="media-incart">
+                    <ion-icon :icon="checkmark" aria-hidden="true" /> En el carrito
+                  </span>
                 </div>
-                <p class="sizes-line">{{ sizesLabel(product) }}</p>
-                <span class="card-cta">
-                  {{ isOneSize(product) ? 'Ver producto' : 'Elegir talla' }}
-                  <ion-icon :icon="arrowForward" aria-hidden="true" />
-                </span>
-              </div>
-            </router-link>
-            <!-- Fuera del enlace: un botón no puede ir dentro de otro elemento interactivo -->
-            <WishlistButton class="card-wish" :product-id="product.id" :product-name="product.name" />
-          </li>
-        </ul>
 
-        <p v-else class="empty">Pronto habrá novedades en esta categoría.</p>
-      </main>
-
+                <div class="info">
+                  <div class="info-row">
+                    <h2 class="name">{{ product.name }}</h2>
+                    <span class="price">{{ formatPrice(product.price) }}</span>
+                  </div>
+                  <p class="sizes-line">{{ sizesLabel(product) }}</p>
+                  <span class="card-cta">
+                    {{ isOneSize(product) ? 'Ver producto' : 'Elegir talla' }}
+                    <ion-icon :icon="arrowForward" aria-hidden="true" />
+                  </span>
+                </div>
+              </router-link>
+              <!-- Fuera del enlace: un botón no puede ir dentro de otro elemento interactivo -->
+              <WishlistButton class="card-wish" :product-id="product.id" :product-name="product.name" />
+            </li>
+          </ul>
+        </section>
       </PageShell>
     </ion-content>
   </ion-page>
@@ -75,7 +110,7 @@ import PageShell from '@/layouts/PageShell.vue';
 import AppHeader from '@/layouts/partials/AppHeader.vue';
 import { ref, computed, watch } from 'vue';
 import { IonPage, IonContent, IonIcon } from '@ionic/vue';
-import { checkmark, arrowForward } from 'ionicons/icons';
+import { checkmark, arrowForward, searchOutline, closeOutline } from 'ionicons/icons';
 import { useCartStore } from '@/stores/cart';
 import { useRoute, useRouter } from 'vue-router';
 import { products } from '@/data/products';
@@ -105,20 +140,39 @@ const selectCategory = (category: string) => {
   router.replace({ path: '/catalog', query: category === 'Todos' ? {} : { category } });
 };
 
-const filteredProducts = computed(() =>
-  selectedCategory.value === 'Todos'
-    ? products
-    : products.filter(p => p.category === selectedCategory.value)
-);
+const searchQuery = ref('');
+const sortBy = ref<'featured' | 'price-asc' | 'price-desc' | 'name-asc'>('featured');
+
+const resetFilters = () => {
+  searchQuery.value = '';
+  sortBy.value = 'featured';
+  selectCategory('Todos');
+};
+
+const filteredProducts = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase();
+  const list = products.filter((p) => {
+    const matchesCat = selectedCategory.value === 'Todos' || p.category === selectedCategory.value;
+    if (!matchesCat) return false;
+    if (!q) return true;
+    return (
+      p.name.toLowerCase().includes(q) ||
+      p.category.toLowerCase().includes(q) ||
+      (p.description ?? '').toLowerCase().includes(q)
+    );
+  });
+
+  if (sortBy.value === 'price-asc') return [...list].sort((a, b) => a.price - b.price);
+  if (sortBy.value === 'price-desc') return [...list].sort((a, b) => b.price - a.price);
+  if (sortBy.value === 'name-asc') return [...list].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+  return list;
+});
 
 const isOneSize = (product: Product) => product.sizes.length === 1;
 // Resumen de tallas en la tarjeta: "Tallas XS – XL" o "Talla única"
 const sizesLabel = (product: Product) =>
-  isOneSize(product)
-    ? 'Talla única'
-    : `Tallas ${product.sizes[0]} – ${product.sizes[product.sizes.length - 1]}`;
-const inCart = (product: Product) => cartStore.items.some(item => item.id === product.id);
-
+  isOneSize(product) ? 'Talla única' : `Tallas ${product.sizes[0]} – ${product.sizes[product.sizes.length - 1]}`;
+const inCart = (product: Product) => cartStore.items.some((item) => item.id === product.id);
 </script>
 
 <style scoped>
@@ -205,10 +259,10 @@ const inCart = (product: Product) => cartStore.items.some(item => item.id === pr
 
 .filters {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.5rem;
   margin-left: auto;
-  overflow-x: auto;
-  scrollbar-width: none;
   padding: 2px;
 }
 
@@ -227,7 +281,10 @@ const inCart = (product: Product) => cartStore.items.some(item => item.id === pr
   padding: 0.45rem 1rem;
   border-radius: 999px;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .filter-chip:hover {
@@ -245,6 +302,102 @@ const inCart = (product: Product) => cartStore.items.some(item => item.id === pr
   background: var(--k-accent);
   border-color: var(--k-accent);
   color: var(--k-night);
+}
+
+/* ---------- Herramientas de búsqueda y orden ---------- */
+.catalog-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 220px;
+  max-width: 380px;
+  height: 44px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--k-border);
+  border-radius: 999px;
+  background: var(--k-card);
+  color: var(--k-muted);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.search-box:focus-within {
+  border-color: var(--k-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-accent) 18%, transparent);
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--k-text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.search-box input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--k-muted);
+  cursor: pointer;
+}
+
+.search-clear:hover {
+  color: var(--k-text);
+  background: var(--k-chip);
+}
+
+.sort-box select {
+  height: 44px;
+  padding: 0 2.2rem 0 1rem;
+  border: 1px solid var(--k-border);
+  border-radius: 999px;
+  background: var(--k-card);
+  color: var(--k-text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sort-box select:focus-visible {
+  outline: 2px solid var(--k-orchid);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ---------- Rejilla ---------- */
@@ -278,7 +431,10 @@ const inCart = (product: Product) => cartStore.items.some(item => item.id === pr
   color: var(--k-text);
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .product-card:hover {
@@ -402,6 +558,10 @@ const inCart = (product: Product) => cartStore.items.some(item => item.id === pr
   padding: 4rem 1rem;
 }
 
+.empty p {
+  margin: 0 0 1rem;
+}
+
 /* ---------- Móvil ---------- */
 @media (max-width: 760px) {
   .bar-inner {
@@ -420,7 +580,11 @@ const inCart = (product: Product) => cartStore.items.some(item => item.id === pr
   }
 
   .filters {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
     margin-left: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
     padding: 2px 1rem;
   }
 
@@ -479,4 +643,3 @@ const inCart = (product: Product) => cartStore.items.some(item => item.id === pr
   }
 }
 </style>
-
