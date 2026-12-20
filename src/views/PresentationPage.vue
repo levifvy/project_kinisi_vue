@@ -116,12 +116,9 @@ import AppHeader from '@/layouts/partials/AppHeader.vue';
 const router = useRouter();
 const goTo = (path: string) => router.push(path);
 
-// Si el sistema pide reducir el movimiento, el vídeo arranca en pausa en el póster
-// pero el usuario puede reproducirlo con el botón de la esquina.
-const prefersReducedMotion =
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Arranca en reproducción automática silenciada y ofrece control manual en la esquina
 const videoRef = ref<HTMLVideoElement | null>(null);
-const isPlaying = ref(false);
+const isPlaying = ref(true);
 
 const startPlayback = async () => {
   const video = videoRef.value;
@@ -147,13 +144,12 @@ const toggleVideo = () => {
 };
 
 onMounted(() => {
-  if (prefersReducedMotion) pausePlayback();
-  else void startPlayback();
+  void startPlayback();
 });
 
 // Ionic mantiene las vistas en caché: se reanuda al volver y se pausa al salir
 onIonViewDidEnter(() => {
-  if (!prefersReducedMotion) void startPlayback();
+  void startPlayback();
 });
 
 onIonViewWillLeave(() => {

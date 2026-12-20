@@ -15,12 +15,23 @@
               preload="auto"
               poster="/assets/hero-poster.jpg"
               class="hero-video"
+              @play="isHeroPlaying = true"
+              @pause="isHeroPlaying = false"
             >
               <source src="/assets/hero-video-optimized.mp4" type="video/mp4" />
               <source src="/assets/hero-video.webm" type="video/webm" />
             </video>
           </div>
           <div class="hero-shade"></div>
+          <button
+            type="button"
+            class="hero-toggle"
+            :aria-label="isHeroPlaying ? 'Pausar vídeo de portada' : 'Reproducir vídeo de portada'"
+            :aria-pressed="!isHeroPlaying"
+            @click="toggleHeroVideo"
+          >
+            <ion-icon :icon="isHeroPlaying ? pauseOutline : playOutline" aria-hidden="true" />
+          </button>
 
           <div class="hero-inner">
             <p class="eyebrow">Ropa y calzado para bailarines</p>
@@ -172,6 +183,8 @@ import {
   footstepsOutline,
   colorPaletteOutline,
   refreshOutline,
+  playOutline,
+  pauseOutline,
 } from 'ionicons/icons';
 import AppHeader from '@/layouts/partials/AppHeader.vue';
 import { products } from '@/data/products';
@@ -179,24 +192,33 @@ import { products } from '@/data/products';
 const router = useRouter();
 const stylesSection = ref<HTMLElement | null>(null);
 const heroVideoRef = ref<HTMLVideoElement | null>(null);
-const prefersReducedMotion =
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isHeroPlaying = ref(true);
 
 const startHeroPlayback = async () => {
   const video = heroVideoRef.value;
-  if (!video || prefersReducedMotion) return;
+  if (!video) return;
   video.muted = true;
   video.playsInline = true;
   try {
     await video.play();
+    isHeroPlaying.value = true;
   } catch {
-    // El navegador puede bloquear el autoplay; queda el póster bien encuadrado
+    isHeroPlaying.value = false;
   }
 };
 
-onMounted(() => {
-  if (prefersReducedMotion) heroVideoRef.value?.pause();
+const pauseHeroPlayback = () => {
+  heroVideoRef.value?.pause();
+  isHeroPlaying.value = false;
+};
+
+const toggleHeroVideo = () => {
+  if (isHeroPlaying.value) pauseHeroPlayback();
   else void startHeroPlayback();
+};
+
+onMounted(() => {
+  void startHeroPlayback();
 });
 
 onIonViewDidEnter(() => {
@@ -204,7 +226,7 @@ onIonViewDidEnter(() => {
 });
 
 onIonViewWillLeave(() => {
-  heroVideoRef.value?.pause();
+  pauseHeroPlayback();
 });
 
 const goToCatalog = (category?: string) =>
@@ -344,12 +366,13 @@ const values = [
     linear-gradient(
       90deg,
       var(--k-night) 0%,
-      rgba(18, 6, 31, 0.55) 18%,
-      rgba(18, 6, 31, 0.06) 42%,
-      rgba(18, 6, 31, 0.12) 84%,
+      rgba(18, 6, 31, 0.35) 7%,
+      transparent 16%,
+      transparent 88%,
+      rgba(18, 6, 31, 0.4) 95%,
       var(--k-night) 100%
     ),
-    linear-gradient(180deg, rgba(18, 6, 31, 0.22) 0%, transparent 12%, transparent 82%, var(--k-night) 100%);
+    linear-gradient(180deg, rgba(18, 6, 31, 0.18) 0%, transparent 10%, transparent 84%, var(--k-night) 100%);
 }
 
 .hero-video {
@@ -368,10 +391,43 @@ const values = [
   background: linear-gradient(
     90deg,
     rgba(18, 6, 31, 0.96) 0%,
-    rgba(18, 6, 31, 0.86) 44%,
-    rgba(18, 6, 31, 0.22) 68%,
-    transparent 100%
+    rgba(18, 6, 31, 0.88) 38%,
+    rgba(18, 6, 31, 0.18) 53%,
+    transparent 63%
   );
+}
+
+.hero-toggle {
+  position: absolute;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(18, 6, 31, 0.65);
+  color: #fff;
+  font-size: 1.15rem;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.hero-toggle:hover {
+  background: rgba(90, 36, 209, 0.85);
+  transform: scale(1.06);
+}
+
+.hero-toggle:focus-visible {
+  outline: 2px solid var(--k-orchid);
+  outline-offset: 2px;
 }
 
 .hero-inner {
