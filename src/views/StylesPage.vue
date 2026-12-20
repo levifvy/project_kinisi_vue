@@ -648,7 +648,8 @@ const deleteSaved = async (saved: SavedOutfit) => {
 
 /* ---------- Hero ---------- */
 .styles-hero {
-  background: var(--k-hero);
+  background: #2a0d45;
+  background-image: var(--k-hero);
   color: #fff;
   padding: 4rem 1.5rem 3.5rem;
 }
@@ -791,10 +792,8 @@ const deleteSaved = async (saved: SavedOutfit) => {
 
 .pill-copy span {
   font-size: 0.72rem;
+  line-height: 1.25;
   color: var(--k-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .style-summary {
@@ -993,6 +992,7 @@ const deleteSaved = async (saved: SavedOutfit) => {
 
 .mini-size {
   height: 32px;
+  line-height: 30px;
   padding: 0 0.5rem;
   border: 1px solid var(--k-border);
   border-radius: 8px;

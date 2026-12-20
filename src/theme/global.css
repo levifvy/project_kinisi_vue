@@ -105,6 +105,7 @@
 /* Contenido de las páginas de cuenta y compra */
 .k-page {
   --background: var(--k-surface);
+  background: var(--k-surface);
   color: var(--k-text);
 }
 

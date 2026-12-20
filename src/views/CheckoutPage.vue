@@ -151,7 +151,7 @@
 
 <script setup lang="ts">
 import PageShell from '@/layouts/PageShell.vue';
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { IonContent, IonIcon, IonInput, IonPage, IonSpinner, IonTextarea, onIonViewWillEnter } from '@ionic/vue';
 import {
@@ -190,7 +190,8 @@ const placing = ref(false);
 const errorMessage = ref('');
 
 // Se rellena con los datos del perfil cada vez que se entra al checkout
-onIonViewWillEnter(() => {
+// o cuando la sesión termina de restaurarse
+const fillForm = () => {
   const user = authStore.currentUser;
   form.name = user?.displayName ?? '';
   form.phone = user?.phoneNumber ?? '';
@@ -199,7 +200,9 @@ onIonViewWillEnter(() => {
   form.saveToProfile = !user?.address;
   submitted.value = false;
   errorMessage.value = '';
-});
+};
+onIonViewWillEnter(fillForm);
+watch(() => authStore.currentUser?.uid, fillForm, { immediate: true });
 
 const phoneValid = computed(() => /^[+\d][\d\s-]{6,}$/.test(form.phone.trim()));
 const formValid = computed(() => Boolean(form.name.trim() && form.address.trim() && phoneValid.value));

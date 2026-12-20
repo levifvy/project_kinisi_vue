@@ -5,10 +5,21 @@
       <PageShell>
         <!-- Portada: deja claro desde el primer vistazo que es ropa para bailar -->
         <section class="hero">
-          <video autoplay muted loop playsinline poster="/assets/hero-poster.jpg" class="hero-video" aria-hidden="true">
-            <source src="/assets/hero-video.webm" type="video/webm" />
-            <source src="/assets/hero-video-optimized.mp4" type="video/mp4" />
-          </video>
+          <div class="hero-media" aria-hidden="true">
+            <video
+              ref="heroVideoRef"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="auto"
+              poster="/assets/hero-poster.jpg"
+              class="hero-video"
+            >
+              <source src="/assets/hero-video-optimized.mp4" type="video/mp4" />
+              <source src="/assets/hero-video.webm" type="video/webm" />
+            </video>
+          </div>
           <div class="hero-shade"></div>
 
           <div class="hero-inner">
@@ -68,6 +79,13 @@
                 <span class="style-link">{{ style.linkLabel }} <ion-icon :icon="arrowForward" /></span>
               </div>
             </button>
+          </div>
+
+          <div class="center">
+            <ion-button shape="round" fill="outline" class="btn-outline" @click="router.push('/styles')">
+              Probar el combinador por estilo
+              <ion-icon slot="end" :icon="arrowForward" />
+            </ion-button>
           </div>
         </section>
 
@@ -142,8 +160,8 @@
 
 <script setup lang="ts">
 import PageShell from '@/layouts/PageShell.vue';
-import { ref } from 'vue';
-import { IonPage, IonContent, IonButton, IonIcon } from '@ionic/vue';
+import { onMounted, ref } from 'vue';
+import { IonPage, IonContent, IonButton, IonIcon, onIonViewDidEnter, onIonViewWillLeave } from '@ionic/vue';
 import { useRouter } from 'vue-router';
 import {
   arrowForward,
@@ -160,6 +178,34 @@ import { products } from '@/data/products';
 
 const router = useRouter();
 const stylesSection = ref<HTMLElement | null>(null);
+const heroVideoRef = ref<HTMLVideoElement | null>(null);
+const prefersReducedMotion =
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const startHeroPlayback = async () => {
+  const video = heroVideoRef.value;
+  if (!video || prefersReducedMotion) return;
+  video.muted = true;
+  video.playsInline = true;
+  try {
+    await video.play();
+  } catch {
+    // El navegador puede bloquear el autoplay; queda el póster bien encuadrado
+  }
+};
+
+onMounted(() => {
+  if (prefersReducedMotion) heroVideoRef.value?.pause();
+  else void startHeroPlayback();
+});
+
+onIonViewDidEnter(() => {
+  void startHeroPlayback();
+});
+
+onIonViewWillLeave(() => {
+  heroVideoRef.value?.pause();
+});
 
 const goToCatalog = (category?: string) =>
   router.push(category ? { path: '/catalog', query: { category } } : '/catalog');
@@ -272,7 +318,7 @@ const values = [
 /* ---------- Portada ---------- */
 .hero {
   position: relative;
-  min-height: min(88vh, 760px);
+  height: clamp(560px, 84vh, 760px);
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -280,29 +326,52 @@ const values = [
   color: #fff;
 }
 
-.hero-video {
+.hero-media {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  bottom: 0;
+  right: max(0px, calc((100% - 1340px) / 2));
   height: 100%;
-  object-fit: cover;
-  object-position: 70% center;
-  filter: saturate(0.85);
+  aspect-ratio: 4 / 5;
+  pointer-events: none;
 }
 
-/* Degradado violeta oscuro: el texto se lee y el vídeo queda como ambiente */
-.hero-shade {
+.hero-media::after {
+  content: '';
   position: absolute;
   inset: 0;
   background:
     linear-gradient(
       90deg,
-      rgba(18, 6, 31, 0.96) 0%,
-      rgba(42, 13, 69, 0.88) 40%,
-      rgba(42, 13, 69, 0.45) 75%,
-      rgba(18, 6, 31, 0.35) 100%
+      var(--k-night) 0%,
+      rgba(18, 6, 31, 0.55) 18%,
+      rgba(18, 6, 31, 0.06) 42%,
+      rgba(18, 6, 31, 0.12) 84%,
+      var(--k-night) 100%
     ),
-    linear-gradient(0deg, rgba(18, 6, 31, 0.85) 0%, transparent 35%);
+    linear-gradient(180deg, rgba(18, 6, 31, 0.22) 0%, transparent 12%, transparent 82%, var(--k-night) 100%);
+}
+
+.hero-video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center top;
+  filter: saturate(0.9);
+}
+
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(18, 6, 31, 0.96) 0%,
+    rgba(18, 6, 31, 0.86) 44%,
+    rgba(18, 6, 31, 0.22) 68%,
+    transparent 100%
+  );
 }
 
 .hero-inner {
@@ -773,7 +842,20 @@ const values = [
 
 @media (max-width: 640px) {
   .hero {
-    min-height: auto;
+    height: auto;
+    min-height: 540px;
+  }
+
+  .hero-media {
+    inset: 0;
+    right: 0;
+    width: 100%;
+    aspect-ratio: auto;
+  }
+
+  .hero-video {
+    object-fit: cover;
+    object-position: center top;
   }
 
   .hero-inner {

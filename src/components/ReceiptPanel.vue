@@ -7,8 +7,8 @@
       <ion-icon v-else :icon="state.icon" aria-hidden="true" />
       <span>
         {{ state.text }}
-        <strong v-if="state.email" class="email">{{ state.email }}</strong>
-        <small v-if="state.detail">{{ state.detail }}</small>
+        <strong v-if="state.email" class="email">{{ state.email }}</strong>{{ ' '
+        }}<small v-if="state.detail">{{ state.detail }}</small>
       </span>
     </p>
 

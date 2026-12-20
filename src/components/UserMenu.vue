@@ -34,7 +34,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { IonIcon, IonPopover, toastController } from '@ionic/vue';
 import { bagCheckOutline, heartOutline, logOutOutline, personCircleOutline, settingsOutline } from 'ionicons/icons';
@@ -77,10 +77,15 @@ const go = (to: string) => {
 
 const logout = async () => {
   open.value = false;
+  await nextTick();
   try {
     await authStore.logout();
     await router.push('/home');
-    const toast = await toastController.create({ message: 'Has cerrado sesión', duration: 2000 });
+    const toast = await toastController.create({
+      message: 'Has cerrado sesión',
+      duration: 2000,
+      cssClass: 'kinisi-toast',
+    });
     await toast.present();
   } catch (error) {
     console.error('Error al cerrar sesión:', error);

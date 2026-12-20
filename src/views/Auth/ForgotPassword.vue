@@ -37,7 +37,7 @@
         </form>
 
         <div class="auth-links">
-          <router-link to="/login">Volver a iniciar sesión</router-link>
+          <router-link :to="{ path: '/login', query: route.query }">Volver a iniciar sesión</router-link>
         </div>
       </ion-card-content>
     </ion-card>
@@ -46,6 +46,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useRoute } from 'vue-router';
 import {
   IonButton,
   IonCard,
@@ -63,6 +64,7 @@ import DemoModeNotice from '@/components/DemoModeNotice.vue';
 import { useAuthStore } from '@/stores/auth';
 import { getAuthErrorMessage, isValidEmail } from '@/utils/authErrors';
 
+const route = useRoute();
 const authStore = useAuthStore();
 const email = ref('');
 const loading = ref(false);

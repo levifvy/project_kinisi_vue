@@ -73,7 +73,7 @@
 
         <div class="auth-links">
           <router-link :to="{ path: '/register', query: route.query }">Crear cuenta</router-link>
-          <router-link to="/forgot-password">¿Olvidaste tu contraseña?</router-link>
+          <router-link :to="{ path: '/forgot-password', query: route.query }">¿Olvidaste tu contraseña?</router-link>
         </div>
       </ion-card-content>
     </ion-card>

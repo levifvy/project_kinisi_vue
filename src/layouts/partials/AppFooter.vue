@@ -59,6 +59,7 @@ const currentYear = new Date().getFullYear();
 const links = [
   { to: '/home', label: 'Inicio' },
   { to: '/catalog', label: 'Colección' },
+  { to: '/styles', label: 'Estilos' },
   { to: '/presentation', label: 'Nuestra historia' },
   { to: '/wishlist', label: 'Lista de deseos' },
   { to: '/profile', label: 'Mi cuenta' },

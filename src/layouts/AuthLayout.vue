@@ -35,7 +35,7 @@ import LogoKinisi from '@/components/LogoKinisi.vue';
 
 .brand-section {
   text-align: center;
-  padding: 2rem 1rem 1.5rem;
+  padding: 2.5rem 1rem 1.5rem;
   color: var(--ion-color-light);
 }
 
@@ -43,6 +43,7 @@ import LogoKinisi from '@/components/LogoKinisi.vue';
   display: block;
   max-width: 80vw;
   height: auto;
+  overflow: visible;
   margin: 0 auto 0.75rem;
 }
 
