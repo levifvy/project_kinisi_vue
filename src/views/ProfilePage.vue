@@ -97,7 +97,7 @@
                 <dl class="details">
                   <div>
                     <dt><ion-icon :icon="mailOutline" aria-hidden="true" />Correo</dt>
-                    <dd>{{ user?.email || '—' }}</dd>
+                    <dd class="email-dd" :title="user?.email || undefined">{{ user?.email || '—' }}</dd>
                   </div>
                   <div>
                     <dt><ion-icon :icon="callOutline" aria-hidden="true" />Teléfono</dt>
@@ -201,7 +201,8 @@ const handleLogout = async () => {
 <style scoped>
 /* ---------- Cabecera ---------- */
 .hero {
-  background: var(--k-hero);
+  background-color: #2a0d45;
+  background-image: var(--k-hero);
   color: #fff;
 }
 
@@ -324,7 +325,7 @@ const handleLogout = async () => {
 
 .grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.45fr) minmax(290px, 1fr);
   gap: 1.25rem;
   align-items: start;
 }
@@ -462,7 +463,14 @@ const handleLogout = async () => {
 
 .details dd {
   margin: 0.2rem 0 0 1.4rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  font-size: 0.92rem;
+}
+
+.details dd.email-dd {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .details dd.missing {

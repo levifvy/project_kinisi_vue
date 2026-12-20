@@ -19,7 +19,7 @@ export const products: Product[] = [
     price: 79.99,
     image: '/vestido_coral.jpg',
     description:
-      'Vestido midi en satén con estampado floral tropical. Escote halter y espalda drapeada. Perfecto para verano.',
+      'Vestido largo en satén liso con brillo perlado, escote halter, fajín de pedrería y abertura lateral fluida para giros amplios.',
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
   },
   {

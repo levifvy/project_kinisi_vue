@@ -7,7 +7,7 @@
       <ion-icon v-else :icon="state.icon" aria-hidden="true" />
       <span>
         {{ state.text }}
-        <strong v-if="state.email" class="email">{{ state.email }}</strong>{{ ' '
+        <strong v-if="state.email" class="email" :title="state.email">{{ state.email }}</strong>{{ ' '
         }}<small v-if="state.detail">{{ state.detail }}</small>
       </span>
     </p>
@@ -55,7 +55,7 @@
           </ion-buttons>
         </ion-toolbar>
       </ion-header>
-      <ion-content>
+      <ion-content class="receipt-content">
         <!-- Sin scripts: solo se permite acceder al documento para imprimirlo -->
         <iframe
           ref="frame"
@@ -88,7 +88,6 @@ import {
   checkmarkCircleOutline,
   closeOutline,
   documentTextOutline,
-  flaskOutline,
   mailOutline,
   printOutline,
   refreshOutline,
@@ -121,10 +120,10 @@ const state = computed(() => {
     case 'simulated':
       return {
         tone: 'demo',
-        icon: flaskOutline,
-        text: 'Modo demo: el comprobante para',
+        icon: documentTextOutline,
+        text: 'Comprobante disponible para',
         email: r.to,
-        detail: 'se ha generado, pero no sale ningún correo. Pulsa «Ver comprobante» para verlo.',
+        detail: 'listo para consultar o imprimir pulsando «Ver comprobante».',
       };
     default:
       return {
@@ -159,9 +158,9 @@ const sendTo = async (email: string) => {
     result?.status === 'sent'
       ? `Comprobante enviado a ${result.to}`
       : result?.status === 'simulated'
-        ? 'Comprobante generado (modo demo)'
+        ? `Comprobante actualizado para ${result.to}`
         : 'No se pudo enviar el comprobante';
-  const toast = await toastController.create({ message, duration: 2500 });
+  const toast = await toastController.create({ message, duration: 2500, cssClass: 'kinisi-toast' });
   await toast.present();
 };
 
@@ -185,6 +184,14 @@ const printReceipt = () => {
 .receipt-modal {
   --width: min(680px, 100%);
   --height: min(860px, 100%);
+  --background: #f4eff9;
+  --backdrop-opacity: 0.72;
+  --border-radius: 18px;
+}
+
+.receipt-content {
+  --background: #f4eff9;
+  background: #f4eff9;
 }
 
 .receipt-frame {
@@ -225,8 +232,13 @@ const printReceipt = () => {
 }
 
 .email {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
   color: var(--k-text);
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
 }
 
 .state small {
@@ -308,5 +320,12 @@ const printReceipt = () => {
   display: block;
   margin-top: 0.3rem;
   color: var(--ion-color-danger);
+}
+</style>
+
+<style>
+ion-modal.receipt-modal {
+  --background: #f4eff9;
+  --backdrop-opacity: 0.72;
 }
 </style>

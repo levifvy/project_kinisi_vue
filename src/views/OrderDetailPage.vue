@@ -131,7 +131,7 @@
 
 <script setup lang="ts">
 import PageShell from '@/layouts/PageShell.vue';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { IonContent, IonIcon, IonPage } from '@ionic/vue';
 import {
@@ -155,9 +155,21 @@ const route = useRoute();
 const authStore = useAuthStore();
 const ordersStore = useOrdersStore();
 
+const orderId = ref(typeof route.params.id === 'string' ? route.params.id : '');
+const isNew = ref(route.query.nuevo === '1');
+
+watch(
+  () => [route.name, route.params.id, route.query.nuevo],
+  () => {
+    if (route.name !== 'OrderDetail') return;
+    if (typeof route.params.id === 'string') orderId.value = route.params.id;
+    isNew.value = route.query.nuevo === '1';
+  },
+  { immediate: true },
+);
+
 // Solo se muestran pedidos de la cuenta con sesión
-const order = computed(() => ordersStore.ordersFor(authStore.currentUser?.uid).find((o) => o.id === route.params.id));
-const isNew = computed(() => route.query.nuevo === '1');
+const order = computed(() => ordersStore.ordersFor(authStore.currentUser?.uid).find((o) => o.id === orderId.value));
 const firstName = computed(() => (order.value?.contactName || authStore.currentUser?.displayName || '').split(' ')[0]);
 
 const itemCount = computed(() => order.value?.items.reduce((n, item) => n + item.quantity, 0) ?? 0);

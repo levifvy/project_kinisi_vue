@@ -1,36 +1,45 @@
 <template>
-  <button
-    type="button"
-    class="avatar-trigger"
-    :aria-label="`Menú de la cuenta de ${displayName}`"
-    aria-haspopup="menu"
-    :aria-expanded="open"
-    @click="openMenu"
-  >
-    <UserAvatar :name="user?.displayName" :email="user?.email" :photo-url="user?.photoURL" :size="36" />
-  </button>
+  <div class="user-menu-wrap">
+    <button
+      type="button"
+      class="avatar-trigger"
+      :aria-label="`Menú de la cuenta de ${displayName}`"
+      aria-haspopup="menu"
+      :aria-expanded="open"
+      @click="openMenu"
+    >
+      <UserAvatar :name="user?.displayName" :email="user?.email" :photo-url="user?.photoURL" :size="36" />
+    </button>
 
-  <ion-popover :is-open="open" :event="triggerEvent" alignment="end" class="user-menu" @did-dismiss="open = false">
-    <div class="menu-head">
-      <UserAvatar :name="user?.displayName" :email="user?.email" :photo-url="user?.photoURL" :size="44" />
-      <div class="menu-who">
-        <strong>{{ displayName }}</strong>
-        <span>{{ user?.email }}</span>
+    <ion-popover
+      ref="popoverRef"
+      :is-open="open"
+      :event="triggerEvent"
+      alignment="end"
+      class="user-menu"
+      @did-dismiss="open = false"
+    >
+      <div class="menu-head">
+        <UserAvatar :name="user?.displayName" :email="user?.email" :photo-url="user?.photoURL" :size="44" />
+        <div class="menu-who">
+          <strong>{{ displayName }}</strong>
+          <span>{{ user?.email }}</span>
+        </div>
       </div>
-    </div>
-    <nav class="menu-list" role="menu">
-      <button v-for="item in items" :key="item.to" type="button" role="menuitem" @click="go(item.to)">
-        <ion-icon :icon="item.icon" aria-hidden="true" />
-        <span>{{ item.label }}</span>
-        <span v-if="item.count" class="menu-count">{{ item.count }}</span>
-      </button>
-      <hr />
-      <button type="button" role="menuitem" class="danger" @click="logout">
-        <ion-icon :icon="logOutOutline" aria-hidden="true" />
-        <span>Cerrar sesión</span>
-      </button>
-    </nav>
-  </ion-popover>
+      <nav class="menu-list" role="menu">
+        <button v-for="item in items" :key="item.to" type="button" role="menuitem" @click="go(item.to)">
+          <ion-icon :icon="item.icon" aria-hidden="true" />
+          <span>{{ item.label }}</span>
+          <span v-if="item.count" class="menu-count">{{ item.count }}</span>
+        </button>
+        <hr />
+        <button type="button" role="menuitem" class="danger" @click="logout">
+          <ion-icon :icon="logOutOutline" aria-hidden="true" />
+          <span>Cerrar sesión</span>
+        </button>
+      </nav>
+    </ion-popover>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -65,18 +74,28 @@ const items = computed(() => [
 
 const open = ref(false);
 const triggerEvent = ref<Event>();
+const popoverRef = ref<{ $el?: HTMLIonPopoverElement } | null>(null);
+
 const openMenu = (event: Event) => {
   triggerEvent.value = event;
   open.value = true;
 };
 
-const go = (to: string) => {
+const closePopover = async () => {
+  const el = popoverRef.value?.$el;
+  if (open.value && el?.dismiss) {
+    await el.dismiss().catch(() => {});
+  }
   open.value = false;
-  router.push(to);
+};
+
+const go = async (to: string) => {
+  await closePopover();
+  await router.push(to);
 };
 
 const logout = async () => {
-  open.value = false;
+  await closePopover();
   await nextTick();
   try {
     await authStore.logout();
@@ -94,6 +113,11 @@ const logout = async () => {
 </script>
 
 <style scoped>
+.user-menu-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
 .avatar-trigger {
   display: inline-flex;
   padding: 2px;

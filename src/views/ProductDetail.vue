@@ -556,6 +556,7 @@ const goBack = () => {
   font: inherit;
   font-size: 1rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 12px 26px -12px rgba(107, 43, 217, 0.85);
   transition:
@@ -564,6 +565,7 @@ const goBack = () => {
 }
 
 .cart-btn ion-icon {
+  flex-shrink: 0;
   font-size: 1.25rem;
 }
 
