@@ -8,14 +8,17 @@ describe('Autenticación (modo demo)', () => {
     cy.visit('/profile');
     cy.url().should('include', '/login');
     cy.contains('a', 'Crear cuenta').click();
+    cy.url().should('include', '/register');
 
-    cy.get('ion-input[autocomplete="name"] input').type('Ana Prueba', { force: true });
-    cy.get('ion-input[type="email"] input').type('ana@example.com', { force: true });
-    cy.get('ion-input[autocomplete="new-password"] input').eq(0).type('secreto1', { force: true });
-    cy.get('ion-input[autocomplete="new-password"] input').eq(1).type('secreto1', { force: true });
-    cy.contains('ion-button', 'Registrarse').click();
+    cy.contains('ion-card', 'Únete a nuestra comunidad').within(() => {
+      cy.get('input[autocomplete="name"]').type('Ana Prueba', { force: true });
+      cy.get('input[autocomplete="email"]').type('ana@example.com', { force: true });
+      cy.get('input[autocomplete="new-password"]').eq(0).type('secreto1', { force: true });
+      cy.get('input[autocomplete="new-password"]').eq(1).type('secreto1', { force: true });
+      cy.contains('ion-button', 'Registrarse').click();
+    });
 
     cy.url().should('include', '/profile');
-    cy.contains('.user-name', 'Ana Prueba');
+    cy.contains('.hero-name', 'Ana Prueba');
   });
 });
